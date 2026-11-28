@@ -11,6 +11,11 @@ namespace Wrap.Caching;
 /// A simple cache over <see cref="IMemoryCache"/> that returns <see cref="Result{T}"/> objects, so a failure
 /// always reaches the caller with its reason.
 /// </summary>
+/// <remarks>
+/// Entries have no expiry unless the options you pass set one, so an <see cref="IMemoryCache"/> with no
+/// <c>MemoryCacheOptions.SizeLimit</c> keeps every key until it is removed. Pass options with an expiry, or set a
+/// size limit, when keys keep changing (for example one per user).
+/// </remarks>
 /// <typeparam name="TKey">Key type.</typeparam>
 public interface IWrapCache<TKey>
 	where TKey : notnull

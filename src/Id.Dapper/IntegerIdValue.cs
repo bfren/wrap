@@ -91,6 +91,25 @@ internal static class IntegerIdValue
 		};
 
 	/// <summary>
+	/// Convert a database value to a <typeparamref name="T"/>, or use <paramref name="fallback"/> if it is not a whole number that fits.
+	/// </summary>
+	/// <typeparam name="T">ID value type.</typeparam>
+	/// <param name="value">Database value.</param>
+	/// <param name="parse">Parses text, and the string form of any other value.</param>
+	/// <param name="fallback">Returns the value to use, or throws, when <see cref="Convert"/> gives <see cref="None"/>.</param>
+	/// <returns>The converted value, or the value returned by <paramref name="fallback"/>.</returns>
+	internal static T ConvertOr<T>(object? value, Func<string?, Maybe<T>> parse, Func<object?, T> fallback)
+		where T : struct, IBinaryInteger<T>, IMinMaxValue<T> =>
+		Convert(value, parse) switch
+		{
+			Some<T> x =>
+				x.Value,
+
+			None =>
+				fallback(value)
+		};
+
+	/// <summary>
 	/// Read text that <c>parse</c> rejected as a whole number, such as <c>"42.0"</c>, <c>"1,000"</c> or <c>"4.2E1"</c>.
 	/// </summary>
 	/// <remarks>

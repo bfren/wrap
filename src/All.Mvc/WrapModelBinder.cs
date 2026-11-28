@@ -197,6 +197,11 @@ public abstract class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 			nuint =>
 				M.ParseUIntPtr(value).Match(FNone, FSome),
 
+			// returned as it is, so it skips the JSON round trip in GetValue, which would give back the same text;
+			// checked by type because default(string) is null, which a 'string' pattern never matches
+			_ when typeof(TValue) == typeof(string) =>
+				value,
+
 			_ =>
 				null
 		};

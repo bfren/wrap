@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
+using System.Data;
 using System.Globalization;
 using Dapper;
 
@@ -16,6 +17,36 @@ public abstract class IdTypeHandler<TId, TIdValue> : SqlMapper.TypeHandler<TId>
 	where TId : Id<TId, TIdValue>, new()
 	where TIdValue : struct
 {
+	/// <summary>
+	/// The <see cref="DbType"/> of <typeparamref name="TIdValue"/>, set on every parameter.
+	/// </summary>
+	private readonly DbType dbType;
+
+	/// <summary>
+	/// Create a handler that writes parameters with <paramref name="dbType"/>.
+	/// </summary>
+	/// <param name="dbType">The <see cref="DbType"/> of <typeparamref name="TIdValue"/>, not of <typeparamref name="TId"/>.</param>
+	protected IdTypeHandler(DbType dbType) =>
+		this.dbType = dbType;
+
+	/// <summary>
+	/// Set a parameter to the ID value, with the <see cref="DbType"/> of the ID value type.
+	/// </summary>
+	/// <param name="parameter">Parameter to set.</param>
+	/// <param name="value">ID to write, or <see langword="null"/> to write <see cref="DBNull.Value"/>.</param>
+	public override void SetValue(IDbDataParameter parameter, TId? value)
+	{
+		parameter.DbType = dbType;
+		parameter.Value = value switch
+		{
+			TId id =>
+				id.Value,
+
+			_ =>
+				DBNull.Value
+		};
+	}
+
 	/// <summary>
 	/// Return the default ID value for a database value that could not be parsed, unless it is a number.
 	/// </summary>

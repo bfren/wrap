@@ -11,7 +11,7 @@ namespace Wrap.Dapper;
 /// Dapper type handler that reads and writes <see cref="GuidId{TId}"/> values.
 /// </summary>
 /// <typeparam name="T"><see cref="GuidId{TId}"/> implementation type.</typeparam>
-public sealed class GuidIdTypeHandler<T> : IdTypeHandler<T, Guid>
+public sealed class GuidIdTypeHandler<T>() : IdTypeHandler<T, Guid>(DbType.Guid)
 	where T : GuidId<T>, new()
 {
 	/// <summary>
@@ -45,25 +45,4 @@ public sealed class GuidIdTypeHandler<T> : IdTypeHandler<T, Guid>
 					}
 			}
 		};
-
-	/// <summary>
-	/// Set a parameter to the ID value, with the matching <see cref="DbType"/>.
-	/// </summary>
-	/// <param name="parameter">Parameter to set.</param>
-	/// <param name="value">ID to write, or <see langword="null"/> to write <see cref="DBNull.Value"/>.</param>
-	public override void SetValue(IDbDataParameter parameter, T? value)
-	{
-		// Set DbType according to the ID value type rather than the StrongId type
-		parameter.DbType = DbType.Guid;
-
-		// If the value is null, use default ID value
-		parameter.Value = value switch
-		{
-			T id =>
-				id.Value,
-
-			_ =>
-				DBNull.Value
-		};
-	}
 }
