@@ -99,3 +99,11 @@ public static partial class ConstrainedFailures<T>
 	[Failure("Constrained exception.")]
 	public static partial Failure FromConstrained(T ex);
 }
+
+// a nullable constraint made the generated R.Fail call fail with CS8631, so this class doesn't compile if that comes back
+public static partial class NullableConstrainedFailures<T>
+	where T : Exception?
+{
+	[Failure("Nullable constrained exception.")]
+	public static partial Failure FromNullableConstrained(T ex);
+}

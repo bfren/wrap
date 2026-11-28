@@ -16,6 +16,7 @@ Last checked against the code on 26 November 2026.
 ### At release
 
 - [ ] Write the wiki docs and the 1.x to 2.0 migration guide. They were held until the API settled.
+- [ ] Bring `docs/release-notes-v2.0.0.md` up to date with every CHANGELOG entry since it was last changed, and point its Full Changelog link at `v2.0.0` (it points at `v2.0.0-rc.1`).
 - [ ] Say in the README that the Testing packages are for xunit v3 projects only. They reference `xunit.v3.assert` with `PrivateAssets="All"`.
 - [ ] After 2.0.0 is published, set `EnablePackageValidation` back to `true` in `src/Directory.Build.props`. `PackageValidationBaselineVersion` is already `2.0.0`.
 

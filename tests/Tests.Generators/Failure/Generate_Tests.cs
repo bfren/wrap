@@ -346,6 +346,23 @@ public class Generate_Tests
 	}
 
 	[Fact]
+	public void Nullable_Constrained_Type_Parameter__Is_The_Exception()
+	{
+		// Arrange
+		var ex = new ArgumentException(Rnd.Str);
+
+		// Act
+		var withException = NullableConstrainedFailures<ArgumentException>.FromNullableConstrained(ex);
+		var withNull = NullableConstrainedFailures<ArgumentException?>.FromNullableConstrained(null);
+
+		// Assert
+		Assert.Same(ex, withException.Exception);
+		Assert.Equal(LogLevel.Error, withException.Level);
+		Assert.Null(withNull.Exception);
+		Assert.Equal("Nullable constrained exception.", withNull.Message);
+	}
+
+	[Fact]
 	public void Exception_Failure__Matches_R_Fail_Apart_From_Context()
 	{
 		// Arrange

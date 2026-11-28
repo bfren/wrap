@@ -1,6 +1,6 @@
 Wrap 2 is built on C# 15 union types and targets .NET 11 only. Wrap 1.x stays on a maintenance branch for .NET 8, 9, 10 and 11, and gets fixes only.
 
-These notes cover every change since 1.4.0, including the five 2.0.0 betas. The [CHANGELOG](https://github.com/bfren/wrap/blob/main/CHANGELOG.md) has the detail and what to use instead of each removed member.
+These notes cover every change since 1.4.0, including the five 2.0.0 betas and the release candidates. The [CHANGELOG](https://github.com/bfren/wrap/blob/main/CHANGELOG.md) has the detail and what to use instead of each removed member.
 
 ## Breaking changes
 * Targeting .NET 11 only
@@ -21,13 +21,15 @@ These notes cover every change since 1.4.0, including the five 2.0.0 betas. The 
 * Running `Bind` and `Map` on every item in lists of `Maybe<T>`
 * Writing values with `F.DefaultCulture` instead of the current culture in `ToString()`, `HiddenForMonad`, `F.Format` and exception messages
 * Throwing `OverflowException` in Dapper ID handlers for text that is a number but doesn't fit the ID type
+* Writing parameters in `IdTypeHandler` itself, so a handler derived from it passes the `DbType` to the base constructor
 * Matching parameter names across each sync and async family (breaks named arguments only)
 * Removing failure logging (`F.Log`, the logging hooks, logging in `Audit`, and `R.Pass`)
 * Removing the implicit conversions from `TLeft` and `TRight` to `Either<TLeft, TRight>`
 * Removing the one-callback `Audit` overloads, the `Maybe` to `Result` `Select` methods, `ContinueIf`, `F.Bind`, `Monad.Bind`, `Unwrap(Func<None, T>)`, `GetSingle<TList, TSingle>()`, and the `FailureGenerator` and `NoneGenerator` testing helpers
 
 ## Major changes
-* Adding the `[Failure]` source generator, which writes `Failure` methods from a message template at compile time, with diagnostics `WRAP001` to `WRAP006`
+* Adding the `[Failure]` source generator, which writes `Failure` methods from a message template at compile time, with diagnostics `WRAP001` to `WRAP007`
+* Letting a `[Failure]` method take an `Exception` parameter, so the failure holds the exception with its level and kind
 * Adding `FailureKind` and `Failure.Kind`, an open set of transport-neutral failure kinds, with `WithKind()`, `AssertKind()` and JSON support
 * Adding `Unsafe()` for `Either`, and `UnwrapSingle` for `Result` and `Either`
 * Adding every mix of sync and async callbacks to the `MatchAsync` extensions on `Maybe`, `Result` and `Either`
@@ -44,7 +46,8 @@ These notes cover every change since 1.4.0, including the five 2.0.0 betas. The 
 * Keeping UTC times as UTC in `M.ParseDateTime`, and reading input with no offset as UTC in `M.ParseDateTimeOffset`
 * Leaving `Failure.Exception` out of JSON
 * Reading whole `decimal` values and 16-byte Guid arrays in the Dapper ID handlers
-* Fixing `GetOrCreate` when `IMemoryCache` has a `SizeLimit`
+* Fixing `GetOrCreate` when `IMemoryCache` has a `SizeLimit`, and saying in the docs that entries have no expiry unless the options set one
+* Binding MVC string values directly, without a JSON round trip
 * Fixing `F.Format` with mixed numbered and named placeholders, and with a `null` argument
 * Fixing `FileNotFoundException` in `Wrap.Id.Testing` by packaging the `Rnd` dependency, now 11.0.0
 * Fixing `ToString()` on an unset `Monad<string>` and `HiddenForMonad` with a `null` ID

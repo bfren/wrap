@@ -12,6 +12,10 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed five beta
 - The MVC binders return a string value as it is, rather than sending it through JSON and back. The bound value is the same.
 - The `IWrapCache` docs say that entries have no expiry unless the options you pass set one.
 
+### Fixed
+
+- A `[Failure]` method with an exception parameter didn't compile in a generic class whose type parameter is constrained to `Exception?` (CS8631 in the generated code).
+
 ## [2.0.0-rc.2] - 2026-11-27
 
 ### Added
@@ -215,7 +219,8 @@ Wrap 2 is built on C# 15 union types. Wrap 1.x stays on a maintenance branch for
 
 First release. Wrap C# values in monads: `Maybe<T>` (`Some<T>` or `None`), `Result<T>` (`Ok<T>` or `Failure`) and `Id<T>` strong IDs, composed with `Map`, `Bind` and LINQ query syntax. It followed 28 beta releases, from `1.0.0-beta.23092207` (22 September 2023) to `1.0.0-beta.26012610` (27 January 2026), which had no release notes.
 
-[Unreleased]: https://github.com/bfren/wrap/compare/v2.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/bfren/wrap/compare/v2.0.0-rc.2...HEAD
+[2.0.0-rc.2]: https://github.com/bfren/wrap/compare/v2.0.0-rc.1...v2.0.0-rc.2
 [2.0.0-rc.1]: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0-rc.1
 [1.4.0]: https://github.com/bfren/wrap/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bfren/wrap/compare/v1.2.10...v1.3.0

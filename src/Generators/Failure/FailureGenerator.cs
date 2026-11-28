@@ -217,8 +217,10 @@ public sealed class FailureGenerator : IIncrementalGenerator
 		var fromMessage = $"global::Wrap.R.Fail({message}{argList})";
 		var create = model.Parameters.FirstOrDefault(p => p.IsException) switch
 		{
+			// cast so R.Fail infers Exception: inferred from 'T : Exception?' it would be nullable, which its constraint rejects (CS8631);
+			// naming the type argument instead would pick R.Fail<T>(Exception), which returns a Result
 			{ } p =>
-				$"(@{p.Name} is null ? {fromMessage} : global::Wrap.R.Fail(@{p.Name}).WithMessage({message}{argList}))",
+				$"(@{p.Name} is null ? {fromMessage} : global::Wrap.R.Fail((global::System.Exception)@{p.Name}).WithMessage({message}{argList}))",
 
 			null =>
 				fromMessage
