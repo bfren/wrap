@@ -48,6 +48,7 @@ These notes cover every change since 1.4.0, including the five 2.0.0 betas and t
 * Reading whole `decimal` values and 16-byte Guid arrays in the Dapper ID handlers
 * Fixing `GetOrCreate` when `IMemoryCache` has a `SizeLimit`, and saying in the docs that entries have no expiry unless the options set one
 * Binding MVC string values directly, without a JSON round trip
+* Fixing CS8631 in generated `[Failure]` methods with an `Exception` parameter in a generic class constrained to `Exception?`
 * Fixing `F.Format` with mixed numbered and named placeholders, and with a `null` argument
 * Fixing `FileNotFoundException` in `Wrap.Id.Testing` by packaging the `Rnd` dependency, now 11.0.0
 * Fixing `ToString()` on an unset `Monad<string>` and `HiddenForMonad` with a `null` ID
@@ -58,4 +59,4 @@ These notes cover every change since 1.4.0, including the five 2.0.0 betas and t
 * Trimming `.editorconfig` to the settings that differ from the .NET defaults
 
 
-**Full Changelog**: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0-rc.1
+**Full Changelog**: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0-rc.3

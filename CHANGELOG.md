@@ -6,6 +6,8 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed five beta
 
 ## [Unreleased]
 
+## [2.0.0-rc.3] - 2026-11-28
+
 ### Changed
 
 - **Breaking:** `IdTypeHandler<TId, TIdValue>` writes parameters itself, so its constructor takes the `DbType` of the ID value type. A handler derived from it outside Wrap passes that `DbType` to the base constructor and no longer needs its own `SetValue`.
@@ -219,7 +221,8 @@ Wrap 2 is built on C# 15 union types. Wrap 1.x stays on a maintenance branch for
 
 First release. Wrap C# values in monads: `Maybe<T>` (`Some<T>` or `None`), `Result<T>` (`Ok<T>` or `Failure`) and `Id<T>` strong IDs, composed with `Map`, `Bind` and LINQ query syntax. It followed 28 beta releases, from `1.0.0-beta.23092207` (22 September 2023) to `1.0.0-beta.26012610` (27 January 2026), which had no release notes.
 
-[Unreleased]: https://github.com/bfren/wrap/compare/v2.0.0-rc.2...HEAD
+[Unreleased]: https://github.com/bfren/wrap/compare/v2.0.0-rc.3...HEAD
+[2.0.0-rc.3]: https://github.com/bfren/wrap/compare/v2.0.0-rc.2...v2.0.0-rc.3
 [2.0.0-rc.2]: https://github.com/bfren/wrap/compare/v2.0.0-rc.1...v2.0.0-rc.2
 [2.0.0-rc.1]: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0-rc.1
 [1.4.0]: https://github.com/bfren/wrap/compare/v1.3.0...v1.4.0
