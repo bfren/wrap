@@ -5,11 +5,11 @@ What is still to do for Wrap 2.0.0, and the decisions that explain why the code 
 This file replaces four documents, which are kept in the git history at [`06396aa`](https://github.com/bfren/wrap/tree/06396aaa58534d937fbe6eebcbaf78bd7006cd1f/docs):
 
 - `union-types-analysis.md`: the move to C# 15 union types, with the benchmark reasoning in section 10.
-- `audit-plan.md`: six audits for bugs, all fixed or decided.
+- `audit-plan.md`: six audits for bugs, all fixed or decided. A seventh audit, on 28 November 2026, is recorded in #157.
 - `api-review.md`: the public API review behind #146 and #147, both done.
 - `style-checks-plan.md`: making the build the only style gate, done.
 
-Last checked against the code on 26 November 2026.
+Last checked against the code on 28 November 2026.
 
 ## To do
 
@@ -27,7 +27,7 @@ Last checked against the code on 26 November 2026.
 ## Never checked
 
 - The cache under load.
-- Packages packed from the repo, installed in a separate consumer project.
+- Code since 2.0.0-rc.2 in a consumer project. The rc packages run live on six websites, but the `IdTypeHandler` constructor change (#157) is newer.
 - The Testing packages inside a real xunit v3 test project.
 - MVC binding with `[ApiController]`. It was checked in a scratch app (a bad value gives a 400), but there is no test for it in the repo.
 - `Html.TextBoxForMaybe` and `Html.CheckBoxForMaybe` rendered in a real view. Their tests check the arguments passed to MVC's helpers.
@@ -78,6 +78,7 @@ Each of these was looked at and kept on purpose. Change one only for a new reaso
 
 - **`WrapCache` has no locking.** Calls for a missing key that arrive together each run their value factory, and the last value stored wins. A `shortcut:` comment in `WrapCache.cs` says when to add per-key de-duplication.
 - **Options you pass must set `Size`.** Calls without options use `Size = 1`, which `MemoryCache` ignores when there is no size limit (#129).
+- **Entries have no default expiry**, the same as `IMemoryCache` used directly, so with no size limit every key stays until it is removed. The `IWrapCache` docs say so. A default expiry was not added, because it would change behaviour (#157).
 - **The sync and async `GetOrCreate` bodies stay as near-copies.** Merging them would mean blocking on async code.
 
 ### Dapper
