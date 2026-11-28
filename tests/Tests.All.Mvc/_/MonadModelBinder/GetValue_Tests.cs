@@ -102,5 +102,42 @@ public class GetValue_Tests
 				Assert.Equal(v.Value, m.Value);
 			}
 		}
+
+		public class String_Type : MonadModelBinder_Tests<string>
+		{
+			[Theory]
+			[InlineData("SW1A 1AA")]
+			[InlineData("say \"hi\"")]
+			[InlineData(@"C:\path\to")]
+			[InlineData("{\"a\":1}")]
+			[InlineData(" padded ")]
+			public void Returns_Model_Value_Unchanged(string input)
+			{
+				// Arrange
+				var (binder, v) = Setup(input);
+
+				// Act
+				var (_, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
+
+				// Assert
+				Assert.True(bindingResult.IsModelSet);
+				var m = Assert.IsType<TestMonad>(bindingResult.Model);
+				Assert.Equal(input, m.Value);
+			}
+
+			[Fact]
+			public void Parse_Returns_Text__Skips_Json()
+			{
+				// Arrange
+				var (binder, _) = Setup(Rnd.Str);
+				var input = Rnd.Str;
+
+				// Act
+				var result = binder.Parse(input);
+
+				// Assert
+				Assert.Same(input, result);
+			}
+		}
 	}
 }

@@ -11,7 +11,7 @@ namespace Wrap.Dapper;
 /// Dapper type handler that reads and writes <see cref="UIntId{TId}"/> values.
 /// </summary>
 /// <typeparam name="T"><see cref="UIntId{TId}"/> implementation type.</typeparam>
-public sealed class UIntIdTypeHandler<T> : IdTypeHandler<T, uint>
+public sealed class UIntIdTypeHandler<T>() : IdTypeHandler<T, uint>(DbType.UInt32)
 	where T : UIntId<T>, new()
 {
 	/// <summary>
@@ -23,34 +23,6 @@ public sealed class UIntIdTypeHandler<T> : IdTypeHandler<T, uint>
 	public override T Parse(object value) =>
 		new()
 		{
-			Value = IntegerIdValue.Convert(value, M.ParseUInt32) switch
-			{
-				Some<uint> x =>
-					x.Value,
-
-				None =>
-					DefaultOrThrow(value)
-			}
+			Value = IntegerIdValue.ConvertOr(value, M.ParseUInt32, DefaultOrThrow)
 		};
-
-	/// <summary>
-	/// Set a parameter to the ID value, with the matching <see cref="DbType"/>.
-	/// </summary>
-	/// <param name="parameter">Parameter to set.</param>
-	/// <param name="value">ID to write, or <see langword="null"/> to write <see cref="DBNull.Value"/>.</param>
-	public override void SetValue(IDbDataParameter parameter, T? value)
-	{
-		// Set DbType according to the ID value type rather than the StrongId type
-		parameter.DbType = DbType.UInt32;
-
-		// If the value is null, use default ID value
-		parameter.Value = value switch
-		{
-			T id =>
-				id.Value,
-
-			_ =>
-				DBNull.Value
-		};
-	}
 }

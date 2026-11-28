@@ -26,4 +26,18 @@ public abstract class SetValue_Tests<TId, TIdValue, TIdTypeHandler>
 		Assert.Equal(expectedType, parameter.DbType);
 		Assert.Equal(id.Value, parameter.Value);
 	}
+
+	[Fact]
+	public void Test01_Null_Id__Sets_Parameter_To_DBNull()
+	{
+		// Arrange
+		var handler = new TIdTypeHandler();
+		var parameter = Substitute.For<IDbDataParameter>();
+
+		// Act
+		handler.SetValue(parameter, null);
+
+		// Assert
+		Assert.Equal(System.DBNull.Value, parameter.Value);
+	}
 }

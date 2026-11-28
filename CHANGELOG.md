@@ -6,6 +6,12 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed five beta
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `IdTypeHandler<TId, TIdValue>` writes parameters itself, so its constructor takes the `DbType` of the ID value type. A handler derived from it outside Wrap passes that `DbType` to the base constructor and no longer needs its own `SetValue`.
+- The MVC binders return a string value as it is, rather than sending it through JSON and back. The bound value is the same.
+- The `IWrapCache` docs say that entries have no expiry unless the options you pass set one.
+
 ## [2.0.0-rc.2] - 2026-11-27
 
 ### Added
