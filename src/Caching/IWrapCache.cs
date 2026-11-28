@@ -12,9 +12,8 @@ namespace Wrap.Caching;
 /// always reaches the caller with its reason.
 /// </summary>
 /// <remarks>
-/// Entries have no expiry unless the options you pass set one, so an <see cref="IMemoryCache"/> with no
-/// <c>MemoryCacheOptions.SizeLimit</c> keeps every key until it is removed. Pass options with an expiry, or set a
-/// size limit, when keys keep changing (for example one per user).
+/// Without options an entry expires one hour after it is stored, however often it is read. Options you pass are used
+/// as they are, with nothing from the defaults added, so options with no expiry keep the entry until it is removed.
 /// </remarks>
 /// <typeparam name="TKey">Key type.</typeparam>
 public interface IWrapCache<TKey>
@@ -38,8 +37,8 @@ public interface IWrapCache<TKey>
 	/// Create or replace a cache entry.
 	/// </summary>
 	/// <remarks>
-	/// Without options the entry has a <see cref="MemoryCacheEntryOptions.Size"/> of 1, so a
-	/// <c>MemoryCacheOptions.SizeLimit</c> on the <see cref="IMemoryCache"/> works as a maximum number of entries.
+	/// Without options the entry expires one hour after it is stored, and has a <see cref="MemoryCacheEntryOptions.Size"/>
+	/// of 1, so a <c>MemoryCacheOptions.SizeLimit</c> on the <see cref="IMemoryCache"/> works as a maximum number of entries.
 	/// </remarks>
 	/// <typeparam name="TValue">Value type.</typeparam>
 	/// <param name="key">Entry key.</param>
@@ -56,8 +55,8 @@ public interface IWrapCache<TKey>
 	/// Create or replace a cache entry with the value returned by <paramref name="valueFactory"/>.
 	/// </summary>
 	/// <remarks>
-	/// Without options the entry has a <see cref="MemoryCacheEntryOptions.Size"/> of 1, so a
-	/// <c>MemoryCacheOptions.SizeLimit</c> on the <see cref="IMemoryCache"/> works as a maximum number of entries.
+	/// Without options the entry expires one hour after it is stored, and has a <see cref="MemoryCacheEntryOptions.Size"/>
+	/// of 1, so a <c>MemoryCacheOptions.SizeLimit</c> on the <see cref="IMemoryCache"/> works as a maximum number of entries.
 	/// </remarks>
 	/// <typeparam name="TValue">Value type.</typeparam>
 	/// <param name="key">Entry key.</param>
@@ -90,8 +89,8 @@ public interface IWrapCache<TKey>
 	/// for example a database query.
 	/// </para>
 	/// <para>
-	/// Without options the entry has a <see cref="MemoryCacheEntryOptions.Size"/> of 1, so a
-	/// <c>MemoryCacheOptions.SizeLimit</c> on the <see cref="IMemoryCache"/> works as a maximum number of entries.
+	/// Without options the entry expires one hour after it is stored, and has a <see cref="MemoryCacheEntryOptions.Size"/>
+	/// of 1, so a <c>MemoryCacheOptions.SizeLimit</c> on the <see cref="IMemoryCache"/> works as a maximum number of entries.
 	/// </para>
 	/// </remarks>
 	/// <typeparam name="TValue">Value type.</typeparam>
