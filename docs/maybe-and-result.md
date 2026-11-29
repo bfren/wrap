@@ -1,0 +1,110 @@
+# Maybe and Result
+
+`Maybe<T>`, `Result<T>` and `Either<TLeft, TRight>` are structs, so they are never `null`. `default(Maybe<T>)` is `None`, and `default(Result<T>)` is a failure.
+
+## Maybe
+
+```csharp
+Maybe<string> name = "Ann";               // Some("Ann")
+Maybe<string> nobody = M.None;            // None
+var fromNullable = M.Wrap(Lookup("x"));   // a null value becomes None
+var age = M.ParseInt32("42");             // Some(42); "abc" gives None
+```
+
+There is an `M.Parse…` function for each number type, `bool`, `char`, `Guid`, `DateTime` and `DateTimeOffset`. They all use `F.DefaultCulture`.
+
+## Result
+
+```csharp
+Result<int> ok = 42;                                         // Ok(42)
+Result<int> failed = R.Fail("Age {Age} is too high", 200);   // a Failure
+var parsed = R.Try(() => int.Parse("42", F.DefaultCulture)); // an exception becomes a Failure
+```
+
+`R.Ok()` is a `Result<bool>` holding `true`, for "it worked" when there is no value to return.
+
+## Reading the value
+
+Use a `switch`. The compiler checks that it covers every case:
+
+```csharp
+var text = parsed switch
+{
+    Ok<int>(var x) => $"Got {x}",
+    Failure f => f.Message
+};
+
+var label = name switch
+{
+    Some<string>(var x) => x,
+    None => "(no name)"
+};
+```
+
+Or use `Match`, `Unwrap` or an `If…` method:
+
+```csharp
+var label2 = name.Match(fNone: () => "(no name)", fSome: x => x);
+var value = parsed.Unwrap(fFail: _ => 0);
+_ = parsed.IfFailed(f => Console.WriteLine(f.Message));
+```
+
+## What a Failure holds
+
+| Property | What it is |
+|---|---|
+| `Message` | A template such as `"Age {Age} is too high"`, kept as written |
+| `Args` | The values for the template, such as `[200]` |
+| `Context` | Where it happened, such as `"Users.Get()"` |
+| `Level` | How serious it is, as a `LogLevel` (`Warning` unless set) |
+| `Kind` | What sort of failure it is, such as `FailureKind.NotFound` |
+| `Exception` | The exception, when it came from one |
+
+`failure.ToString()` fills in the template. Each `With…` method returns a changed copy:
+
+```csharp
+var failure = R.Fail("Order {Id} was not found", 7)
+    .WithContext("Orders", "Get")
+    .WithKind(FailureKind.NotFound)
+    .WithLevel(LogLevel.Information);
+```
+
+The kinds are `Invalid`, `NotFound`, `Conflict`, `Unauthenticated`, `Forbidden`, `Unavailable`, `Timeout`, `Cancelled` and `Unexpected`. A failure made from an exception gets `Timeout`, `Cancelled` or `Unexpected` on its own. To add your own kind, prefix it with your app's name:
+
+```csharp
+public static readonly FailureKind PayloadTooLarge =
+    new("MyApp.PayloadTooLarge");
+```
+
+Wrap doesn't log failures: use `Level` to log them yourself. `failure.Level.ToMsLevel()` converts it for `Microsoft.Extensions.Logging`.
+
+## Writing failures with [Failure]
+
+Put `[Failure]` on a `static partial` method, and Wrap writes the body when you build. The placeholders must match the parameter names:
+
+```csharp
+public static partial class Fail
+{
+    [Failure("User {UserId} was not found", Kind = nameof(FailureKind.NotFound))]
+    public static partial Failure UserNotFound(int userId);
+
+    [Failure("Unable to read {Path}")]
+    public static partial Failure Unreadable(Exception ex, string path);
+}
+```
+
+- The context is set for you, to `Fail.UserNotFound()`.
+- The message ends with one full stop: `"User {UserId} was not found."`. A message ending with `?` or `!` is kept as it is.
+- An `Exception` parameter is stored in the failure rather than used in the message, and makes the level `Error`.
+- Mistakes are build errors, `WRAP001` to `WRAP007`, such as a placeholder with no matching parameter.
+
+## Either
+
+`Either<TLeft, TRight>` holds one of two values, with no meaning attached to either side:
+
+```csharp
+var either = E.WrapRight<string, int>(42);
+var length = either.Match(fLeft: x => x.Length, fRight: x => x);
+```
+
+Next: [Chaining](chaining.md).

@@ -1,0 +1,43 @@
+# Typed IDs
+
+A typed ID wraps a number or a `Guid`, so `GetOrder(userId)` doesn't compile.
+
+```csharp
+public sealed record class UserId : IntId<UserId>;
+public sealed record class OrderId : GuidId<OrderId>;
+```
+
+The base types are `IntId`, `UIntId`, `LongId`, `ULongId` and `GuidId`.
+
+```csharp
+var userId = new UserId { Value = 42 };
+var same = 42.WrapId<UserId>();
+var raw = userId.Value;              // 42
+```
+
+IDs are records, so two IDs with the same value are equal.
+
+## Dapper
+
+Add `Wrap.Id.Dapper` and register a handler for each ID type once at startup:
+
+```csharp
+SqlMapper.AddTypeHandler(new IntIdTypeHandler<UserId>());
+SqlMapper.AddTypeHandler(new GuidIdTypeHandler<OrderId>());
+```
+
+Then use IDs as parameters and in the types you read:
+
+```csharp
+var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users WHERE id = @Id", new { Id = userId });
+```
+
+- A `null` ID is written as `DBNull`.
+- A number that doesn't fit the ID type throws `OverflowException`, even when it is stored as text.
+- Text that isn't a number reads as the default ID (`0` or `Guid.Empty`).
+
+## JSON
+
+With the Wrap converters (see [JSON](json-mvc-caching.md#json)), an ID is written as its value, `42`, and can be a dictionary key.
+
+Next: [JSON, MVC and caching](json-mvc-caching.md).

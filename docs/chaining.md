@@ -1,0 +1,63 @@
+# Chaining
+
+Each method runs only on a value. A `None` or a `Failure` skips the rest of the chain and comes out at the end, so you check once.
+
+| Method | What it does with a value |
+|---|---|
+| `Map(x => …)` | Changes it |
+| `Bind(x => …)` | Runs something that returns another `Maybe` or `Result` |
+| `Filter(x => …)` | Keeps it only if the test passes |
+| `If(test, fTrue, fFalse)` | Picks one of two `Bind`s |
+| `IfSome`, `IfOk` | Runs an action and keeps the value |
+| `IfNone`, `IfFailed` | Runs an action when there is no value |
+| `Match(…)` | Ends the chain: one function for each case |
+| `Unwrap(…)` | Ends the chain: the value, or what to use instead |
+
+```csharp
+var total = M.ParseInt32(input)
+    .Filter(x => x > 0)
+    .Map(x => x * price)
+    .ToResult(() => R.Fail("Quantity {Input} is not valid", input))
+    .Bind(Checkout);
+```
+
+## LINQ
+
+With `using Wrap.Linq;`, query syntax works the same way. It stops at the first `None` or `Failure`:
+
+```csharp
+var order =
+    from user in GetUser(1)
+    from basket in GetBasket(user)
+    select new Order(user, basket);
+```
+
+## Async
+
+Every method has an `…Async` form. It takes sync and async callbacks in any mix, and works on a `Task<Maybe<T>>` or `Task<Result<T>>` too, so you can keep chaining after an `await`able call:
+
+```csharp
+var sent = await GetUserAsync(1)
+    .MapAsync(user => user.Email)
+    .BindAsync(email => SendAsync(email));
+```
+
+## Lists
+
+| Method | What it does |
+|---|---|
+| `list.FirstOrNone()`, `LastOrNone()`, `SingleOrNone()`, `ElementAtOrNone(i)` | `None` instead of an exception |
+| `dictionary.GetValueOrNone(key)` | `None` for a missing key |
+| `maybes.Filter()` | Only the `Some` items |
+| `maybes.FilterMap(test, f)`, `FilterBind(test, f)` | `Map` or `Bind` the values that pass a test |
+| `maybes.Iterate(f)` | Runs an action on each value |
+
+## When you must have the value
+
+`Unsafe()` gives a value or throws an `UnsafeUnwrapException`. Use it only where a missing value is a bug, such as in tests:
+
+```csharp
+var id = M.ParseInt32("7").Unsafe().Unwrap();
+```
+
+Next: [Typed IDs](ids.md).

@@ -41,7 +41,7 @@ static string Greet(string? name) =>
         .Match(fNone: () => "Hello, stranger!", fSome: x => x);
 ```
 
-View the [Wiki](https://github.com/bfren/wrap/wiki) for full documentation.
+Read the [documentation](https://github.com/bfren/wrap/blob/main/docs/README.md) to get started.
 
 ## Packages
 
