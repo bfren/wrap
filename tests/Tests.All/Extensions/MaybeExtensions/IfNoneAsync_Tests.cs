@@ -16,9 +16,9 @@ public class IfNoneAsync_Tests
 			f.Invoke().Returns(Task.CompletedTask);
 
 			// Act
-			var r0 = await input.IfNoneAsync(f);
-			var r1 = await input.AsTask().IfNoneAsync(() => { });
-			var r2 = await input.AsTask().IfNoneAsync(f);
+			_ = await input.IfNoneAsync(f);
+			_ = await input.AsTask().IfNoneAsync(() => { });
+			_ = await input.AsTask().IfNoneAsync(f);
 
 			// Assert
 			await f.Received(2).Invoke();

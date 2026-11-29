@@ -8,7 +8,6 @@ public partial class FilterMapAsync_Tests
 	private static MaybeVars SetupMaybe(bool predicateReturn, bool withValues, bool mixed = false)
 	{
 		var fTest = Substitute.For<Func<string, bool>>();
-		var predicateAsync = Substitute.For<Func<string, Task<bool>>>();
 		fTest.Invoke(Arg.Any<string>()).Returns(predicateReturn);
 
 		var list = new[] { Rnd.Str, Rnd.Str, Rnd.Str };
