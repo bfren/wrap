@@ -22,6 +22,13 @@ Last checked against the code on 28 November 2026.
 
 - [ ] Decide whether to add `Microsoft.CodeAnalysis.PublicApiAnalyzers`, so every change to the public API shows in review.
 - [x] Once 1.4.1 is released from `v1` (#161), copy its CHANGELOG entry to `main`, between 2.0.0 and 1.4.0.
+- [ ] Decide how far to support trimming and native AOT (#164). No project sets `IsAotCompatible`, so apps that publish with AOT get no warning from Wrap. Building with `-p:IsAotCompatible=true` (29 November 2026) gave no warnings in Maybe, Result, Either, Id or Caching, and warnings in:
+  - **All, JSON:** `MaybeJsonConverterFactory` and `MonadJsonConverterFactory` create converters with `MakeGenericType` and `Activator.CreateInstance`, and `MonadJsonConverterFactory` calls `GetConstructor` without annotations. The converters call `JsonSerializer` and `options.GetConverter` without type info, so they only work with a source-generated context that covers `T`. The source generator can't use these factories at all.
+  - **All.Mvc:** both binder providers use `MakeGenericType` and `Activator`. `WrapModelBinder` copies a value by serialising it to JSON and reading it back, and creates a non-generic `JsonStringEnumConverter`. `HiddenForMonad` calls `expression.Compile()`, which falls back to the interpreter. MVC itself doesn't support AOT.
+  - **Common:** `F.Format` finds named placeholders with `typeof(T).GetProperty`, so a trimmed property quietly formats as empty. `F.GetGenericTypeArguments` calls `GetInterfaces()` without annotations.
+  - **Id.Dapper:** Dapper emits IL at runtime. Apps would need Dapper.AOT.
+
+  The cheapest step is to set `IsAotCompatible` on the projects with no warnings (Common needs its two helpers annotated first), and mark the JSON and MVC entry points `[RequiresDynamicCode]` and `[RequiresUnreferencedCode]`. Proper AOT JSON support would mean converters registered for each type instead of the factories.
 
 ## Never checked
 
@@ -30,6 +37,7 @@ Last checked against the code on 28 November 2026.
 - `Html.TextBoxForMaybe` and `Html.CheckBoxForMaybe` rendered in a real view. Their tests check the arguments passed to MVC's helpers.
 - The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`).
 - The vendored JavaScript under `apps/AppMvc/wwwroot`.
+- A native AOT publish of an app that uses Wrap. Only the analyzers have been run (see the AOT item above).
 - Binary compatibility with the 2.0.0 betas, which only matters if anyone ships against them.
 
 ## Decisions
