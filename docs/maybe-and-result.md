@@ -49,6 +49,12 @@ var value = parsed.Unwrap(fFail: _ => 0);
 _ = parsed.IfFailed(f => Console.WriteLine(f.Message));
 ```
 
+To try another source when a Maybe is `None`, use `OrElse`. The fallback is a Maybe too, so it can also be `None`:
+
+```csharp
+var someone = nobody.OrElse(() => name); // Some("Ann")
+```
+
 ## What a Failure holds
 
 | Property | What it is |
