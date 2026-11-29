@@ -1,0 +1,9 @@
+[*.{cs,csx,cake,vb,vbx}]
+
+# Test code: underscores in test names, as in tests/.editorconfig
+
+# CA1707: Identifiers should not contain underscores
+dotnet_diagnostic.CA1707.severity = none
+
+# CA1869: Cache and reuse 'JsonSerializerOptions' instances
+dotnet_diagnostic.CA1869.severity = none

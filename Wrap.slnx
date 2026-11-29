@@ -24,6 +24,15 @@
     <File Path="apps/Benchmarks/README.md" />
     <File Path="apps/Benchmarks/ResultBenchmarks.cs" />
   </Folder>
+  <!-- files, not a project: it builds only from the packages run.sh packs, so the solution must not restore it -->
+  <Folder Name="/apps/PackageSmoke/">
+    <File Path="apps/PackageSmoke/Directory.Build.props" />
+    <File Path="apps/PackageSmoke/Directory.Packages.props" />
+    <File Path="apps/PackageSmoke/nuget.config" />
+    <File Path="apps/PackageSmoke/PackageSmoke.csproj" />
+    <File Path="apps/PackageSmoke/run.sh" />
+    <File Path="apps/PackageSmoke/SmokeTests.cs" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path=".github/FUNDING.yml" />

@@ -1,0 +1,38 @@
+name: Package smoke test
+
+on:
+  push:
+    branches-ignore:
+      - 'main'
+    tags-ignore:
+      - '**'
+    paths:
+      - 'src/**'
+      - 'apps/PackageSmoke/**'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - 'Version'
+      - '.github/workflows/package-smoke.yml'
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: true                     # Disable the .NET logo in the console output
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true # Disable the .NET first time experience to skip caching NuGet packages and speed up the build
+  DOTNET_CLI_TELEMETRY_OPTOUT: true       # Disable sending .NET CLI telemetry to Microsoft
+
+jobs:
+  package-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    -
+      name: Checkout
+      uses: actions/checkout@v7
+    -
+      name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+    -
+      name: Pack, install and test the packages # catches packaging mistakes and APIs that only work through InternalsVisibleTo
+      run: bash apps/PackageSmoke/run.sh
