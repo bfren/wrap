@@ -59,7 +59,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddWrapCache<string>();
 ```
 
-Inject `IWrapCache<string>`. Every method returns a `Result<T>`:
+Inject `IWrapCache<string>`. `GetValue` and `GetOrCreate` return a `Result<T>`:
 
 ```csharp
 var user = cache.GetOrCreate("user:1", () => LoadUser(1));
