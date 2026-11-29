@@ -55,6 +55,8 @@ View the [Wiki](https://github.com/bfren/wrap/wiki) for full documentation.
 
 The core types are also published on their own: `Wrap.Common`, `Wrap.Maybe`, `Wrap.Result`, `Wrap.Either` and `Wrap.Id`, each with a matching `.Testing` package.
 
+The Testing packages are for [xunit v3](https://xunit.net) test projects only. Their assertions are built against `xunit.v3.assert` but don't install it, so your test project must reference xunit v3 itself. `Wrap.Id.Testing` only generates values, and works with any test framework.
+
 ## Requirements
 
 Wrap 2 targets **.NET 11** and needs C# 15, which comes with the .NET 11 SDK.
