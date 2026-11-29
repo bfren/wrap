@@ -49,10 +49,11 @@ var value = parsed.Unwrap(fFail: _ => 0);
 _ = parsed.IfFailed(f => Console.WriteLine(f.Message));
 ```
 
-To try another source when a Maybe is `None`, use `OrElse`. The fallback is a Maybe too, so it can also be `None`:
+To try another source when a Maybe is `None`, or recover when a Result is a `Failure`, use `OrElse`. The fallback is a Maybe or a Result too, so it can also be `None` or a `Failure`:
 
 ```csharp
-var someone = nobody.OrElse(() => name); // Some("Ann")
+var someone = nobody.OrElse(() => name);        // Some("Ann")
+var recovered = failed.OrElse(_ => R.Wrap(18)); // Ok(18)
 ```
 
 ## What a Failure holds

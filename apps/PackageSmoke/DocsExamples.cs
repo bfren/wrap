@@ -113,6 +113,7 @@ public static class Snippets
 		_ = parsed.IfFailed(f => Console.WriteLine(f.Message));
 
 		var someone = nobody.OrElse(() => name); // Some("Ann")
+		var recovered = failed.OrElse(_ => R.Wrap(18)); // Ok(18)
 
 		var failure = R.Fail("Order {Id} was not found", 7)
 			.WithContext("Orders", "Get")
@@ -124,7 +125,7 @@ public static class Snippets
 		var either = E.WrapRight<string, int>(42);
 		var length = either.Match(fLeft: x => x.Length, fRight: x => x);
 
-		GC.KeepAlive(new object?[] { nobody, fromNullable, age, ok, failed, text, label, label2, value, someone, msLevel, length });
+		GC.KeepAlive(new object?[] { nobody, fromNullable, age, ok, failed, text, label, label2, value, someone, recovered, msLevel, length });
 	}
 
 	public static async Task Chaining(string input, int price)
