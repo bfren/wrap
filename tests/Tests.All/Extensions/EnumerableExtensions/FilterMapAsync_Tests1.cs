@@ -163,13 +163,13 @@ public partial class FilterMapAsync_Tests
 			{
 				// Arrange
 				var v = SetupResult(true, true);
-				v.Map.Invoke(Arg.Any<string>()).Returns(c => c.Arg<string>().ToString());
-				v.MapAsync.Invoke(Arg.Any<string>()).Returns(c => c.Arg<string>().ToString());
+				v.Map.Invoke(Arg.Any<string>()).Returns(c => c.Arg<string>());
+				v.MapAsync.Invoke(Arg.Any<string>()).Returns(c => c.Arg<string>());
 				var assertCollection = (IEnumerable<Result<string>> list) =>
 					Assert.Collection(list,
-						x => x.AssertOk(v.Values[0].ToString()),
-						x => x.AssertOk(v.Values[1].ToString()),
-						x => x.AssertOk(v.Values[2].ToString())
+						x => x.AssertOk(v.Values[0]),
+						x => x.AssertOk(v.Values[1]),
+						x => x.AssertOk(v.Values[2])
 					);
 
 				// Act
