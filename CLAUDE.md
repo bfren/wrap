@@ -170,6 +170,7 @@ Exceptions:
 4. Ensure all tests pass
 5. Update related Testing projects if public APIs change
 6. For a new public feature, add one check to `apps/PackageSmoke/SmokeTests.cs` and run `apps/PackageSmoke/run.sh`, which tests the packed packages from outside the repo
+7. Update the page in `docs/` that covers it, keeping it short: the XML docs hold the detail
 
 ### When Fixing Bugs
 1. Add a test case that reproduces the bug first

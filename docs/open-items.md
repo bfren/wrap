@@ -15,7 +15,7 @@ Last checked against the code on 28 November 2026.
 
 ### At release
 
-- [ ] Write the wiki docs. They were held until the API settled. The 1.x to 2.0 migration guide is in `docs/migration-v2.md`.
+- [ ] Once #159 is merged, replace the wiki Home page (it still describes Wrap 1) with links to `docs/`, where the documentation now lives. Its links point at `main`, so pushing it earlier would leave them broken.
 - [ ] After 2.0.0 is published, set `EnablePackageValidation` back to `true` in `src/Directory.Build.props`. `PackageValidationBaselineVersion` is already `2.0.0`.
 
 ### After 2.0.0
