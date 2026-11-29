@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- replaces the root Directory.Packages.props, so the Wrap packages resolve to the version being released -->
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1902;NU1903;NU1904</WarningsAsErrors>
+    <!-- low-severity vulnerabilities stay warnings, as in the root Directory.Packages.props -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901</WarningsNotAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <PackageVersion Include="Wrap" Version="$(WrapVersion)" />
+    <PackageVersion Include="Wrap.Caching" Version="$(WrapVersion)" />
+    <PackageVersion Include="Wrap.Id.Dapper" Version="$(WrapVersion)" />
+    <PackageVersion Include="Wrap.Mvc" Version="$(WrapVersion)" />
+    <PackageVersion Include="Wrap.Testing" Version="$(WrapVersion)" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+</Project>

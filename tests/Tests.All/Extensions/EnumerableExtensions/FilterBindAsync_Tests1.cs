@@ -8,7 +8,6 @@ public partial class FilterBindAsync_Tests
 	private static ResultVars SetupResult(bool predicateReturn, bool withValues, bool mixed = false)
 	{
 		var fTest = Substitute.For<Func<int, bool>>();
-		var predicateAsync = Substitute.For<Func<int, Task<bool>>>();
 		fTest.Invoke(Arg.Any<int>()).Returns(predicateReturn);
 
 		var list = new[] { Rnd.Int, Rnd.Int, Rnd.Int };

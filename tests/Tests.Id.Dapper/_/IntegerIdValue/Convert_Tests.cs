@@ -125,7 +125,7 @@ public class Convert_Tests
 		_ = IntegerIdValue.Convert(input, parse);
 
 		// Assert
-		parse.Received(1).Invoke(input.ToString());
+		parse.Received(1).Invoke(Convert.ToString(input, F.DefaultCulture));
 	}
 
 	[Fact]
@@ -139,7 +139,7 @@ public class Convert_Tests
 		_ = IntegerIdValue.Convert(input, parse);
 
 		// Assert
-		parse.Received(1).Invoke(input.ToString());
+		parse.Received(1).Invoke(Convert.ToString(input, F.DefaultCulture));
 	}
 
 	[Fact]

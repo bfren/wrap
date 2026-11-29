@@ -7,8 +7,8 @@ public class ParseDouble_Tests : Abstracts.Parse_Tests<double>
 {
 	public static TheoryData<string> Extreme_Double_Input() =>
 		[
-			double.MinValue.ToString(),
-			double.MaxValue.ToString()
+			double.MinValue.ToString(F.DefaultCulture),
+			double.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]

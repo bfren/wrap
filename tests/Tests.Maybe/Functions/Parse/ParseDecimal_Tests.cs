@@ -7,8 +7,8 @@ public class ParseDecimal_Tests : Abstracts.Parse_Tests<decimal>
 {
 	public static TheoryData<string> Extreme_Decimal_Input() =>
 		[
-			decimal.MinValue.ToString(),
-			decimal.MaxValue.ToString()
+			decimal.MinValue.ToString(F.DefaultCulture),
+			decimal.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]

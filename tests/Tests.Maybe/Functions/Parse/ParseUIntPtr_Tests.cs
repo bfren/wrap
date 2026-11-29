@@ -7,8 +7,8 @@ public class ParseUIntPtr_Tests : Abstracts.Parse_Tests<nuint>
 {
 	public static TheoryData<string> Extreme_NUInt_Input() =>
 		[
-			nuint.MinValue.ToString(),
-			nuint.MaxValue.ToString()
+			nuint.MinValue.ToString(F.DefaultCulture),
+			nuint.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]

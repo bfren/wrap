@@ -98,9 +98,9 @@ public static partial class EnumerableExtensions
 	{
 		foreach (var item in @this)
 		{
-			if (item.Filter(fTest) is Ok<T>(var value))
+			if (item.Filter(fTest) is Ok<T>(var x))
 			{
-				yield return value;
+				yield return x;
 			}
 		}
 	}
@@ -112,9 +112,9 @@ public static partial class EnumerableExtensions
 
 		foreach (var item in @this)
 		{
-			if ((await item.FilterAsync(fTest)) is Ok<T>(var value))
+			if ((await item.FilterAsync(fTest)) is Ok<T>(var x))
 			{
-				list.Add(value);
+				list.Add(x);
 			}
 		}
 

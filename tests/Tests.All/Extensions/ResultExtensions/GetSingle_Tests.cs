@@ -99,7 +99,7 @@ public class GetSingle_Tests
 			// Arrange
 			var input = R.Wrap(new List<int>());
 			var handlerCalled = false;
-			R.ErrorHandler handler = (_, __) => { handlerCalled = true; return R.Fail(Rnd.Str); };
+			R.ErrorHandler handler = (_, _) => { handlerCalled = true; return R.Fail(Rnd.Str); };
 
 			// Act
 			_ = input.GetSingle(f => f.Value<int>(), handler);
@@ -114,7 +114,7 @@ public class GetSingle_Tests
 			// Arrange
 			var customMessage = Rnd.Str;
 			var input = R.Wrap(new List<int>());
-			R.ErrorHandler handler = (_, __) => R.Fail(new Exception(customMessage));
+			R.ErrorHandler handler = (_, _) => R.Fail(new Exception(customMessage));
 
 			// Act
 			var result = input.GetSingle(f => f.Value<int>(), handler);
@@ -129,7 +129,7 @@ public class GetSingle_Tests
 			// Arrange
 			var input = R.Wrap(new List<int> { Rnd.Int, Rnd.Int });
 			var handlerCalled = false;
-			R.ErrorHandler handler = (_, __) => { handlerCalled = true; return R.Fail(Rnd.Str); };
+			R.ErrorHandler handler = (_, _) => { handlerCalled = true; return R.Fail(Rnd.Str); };
 
 			// Act
 			_ = input.GetSingle(f => f.Value<int>(), handler);
@@ -145,7 +145,7 @@ public class GetSingle_Tests
 			var value = Rnd.Int;
 			var input = R.Wrap(new List<int> { value });
 			var handlerCalled = false;
-			R.ErrorHandler handler = (_, __) => { handlerCalled = true; return R.Fail(Rnd.Str); };
+			R.ErrorHandler handler = (_, _) => { handlerCalled = true; return R.Fail(Rnd.Str); };
 
 			// Act
 			var result = input.GetSingle(f => f.Value<int>(), handler);

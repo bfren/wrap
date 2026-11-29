@@ -1,0 +1,135 @@
+// Wrap: Test Apps
+// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
+
+using System.Text.Json;
+using Dapper;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Caching.Memory;
+using Wrap;
+using Wrap.Caching;
+using Wrap.Dapper;
+using Wrap.Extensions;
+using Wrap.Ids;
+using Wrap.Json;
+using Wrap.Linq;
+using Wrap.Testing;
+using Xunit;
+
+namespace PackageSmoke;
+
+// One check per package feature, run against the packed packages: the unit tests cover the details
+
+public sealed record class UserId : IntId<UserId>;
+
+public sealed record class User(UserId Id, string Name);
+
+public static partial class Fails
+{
+	[Failure("User {UserId} was not found", Kind = nameof(FailureKind.NotFound))]
+	public static partial Failure UserNotFound(int userId);
+
+	[Failure("Is {Path} locked?")]
+	public static partial Failure Question(string path);
+
+	[Failure("Unable to read {Path}.")]
+	public static partial Failure Unreadable(Exception ex, string path);
+}
+
+public class SmokeTests
+{
+	[Fact]
+	public void Maybe_And_Result_Work_With_Switch_And_Linq()
+	{
+		var none = M.Wrap((string?)null);
+		none.AssertNone();
+		M.Wrap("bob").Map(x => x.ToUpperInvariant()).AssertSome("BOB");
+
+		var sum =
+			from a in R.Wrap(1)
+			from b in R.Wrap(2)
+			select a + b;
+		Assert.Equal(3, sum.AssertOk());
+
+		var text = sum switch
+		{
+			Ok<int>(var x) => $"ok {x}",
+			Failure f => f.Message
+		};
+		Assert.Equal("ok 3", text);
+	}
+
+	[Fact]
+	public async Task Async_Extensions_Work()
+	{
+		var called = false;
+		var result = await M.Wrap(1).AsTask().IfNoneAsync(() => called = true);
+		Assert.False(called);
+		result.AssertSome(1);
+
+		var mapped = await R.Wrap(2).MapAsync(async x => { await Task.Yield(); return x * 2; });
+		mapped.AssertOk(4);
+	}
+
+	[Fact]
+	public void Failure_Generator_Writes_Methods()
+	{
+		Fails.UserNotFound(42)
+			.AssertMessage("User {UserId} was not found.", 42)
+			.AssertKind(FailureKind.NotFound);
+		Assert.Equal("Is {Path} locked?", Fails.Question("/x").Message);
+
+		var ex = new IOException("disk");
+		var f = Fails.Unreadable(ex, "/tmp/x");
+		Assert.Same(ex, f.Exception);
+		Assert.Equal("Fails.Unreadable()", f.Context);
+	}
+
+	[Fact]
+	public void Json_Round_Trips_Maybe_Id_And_Failure()
+	{
+		var options = new JsonSerializerOptions();
+		options.Converters.AddWrapConverters();
+
+		var json = JsonSerializer.Serialize(new { Id = new UserId { Value = 7 }, Nick = M.Wrap("b"), None = default(Maybe<string>) }, options);
+		Assert.Equal("""{"Id":7,"Nick":"b","None":null}""", json);
+
+		var back = JsonSerializer.Deserialize<Dictionary<UserId, Maybe<int>>>("""{"7":3,"8":null}""", options)!;
+		back[new UserId { Value = 7 }].AssertSome(3);
+		back[new UserId { Value = 8 }].AssertNone();
+
+		var failure = JsonSerializer.Serialize(Fails.UserNotFound(1), options);
+		Assert.Contains("\"Kind\":\"NotFound\"", failure, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void Dapper_Handler_Writes_And_Reads_Ids()
+	{
+		SqlMapper.AddTypeHandler(new IntIdTypeHandler<UserId>());
+		using var db = new SqliteConnection("Data Source=:memory:");
+		db.Open();
+		_ = db.Execute("CREATE TABLE users (id INTEGER, name TEXT)");
+		_ = db.Execute("INSERT INTO users VALUES (@Id, @Name)", new User(new UserId { Value = 5 }, "Ann"));
+
+		var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users");
+		Assert.Equal(5, user.Id.Value);
+		Assert.Equal("Ann", user.Name);
+	}
+
+	[Fact]
+	public void Cache_Returns_Results_And_Does_Not_Cache_Failures()
+	{
+		var cache = new WrapCache<string>(new MemoryCache(new MemoryCacheOptions()));
+		cache.GetOrCreate("a", () => 1).AssertOk(1);
+		cache.GetOrCreate("a", () => 2).AssertOk(1);
+
+		cache.GetOrCreate("b", () => R.Fail<int>("nope")).AssertFailure("nope");
+		cache.GetOrCreate("b", () => 3).AssertOk(3);
+	}
+
+	[Fact]
+	public void Testing_Assertions_Fail_When_They_Should()
+	{
+		_ = Assert.ThrowsAny<Exception>(() => M.Wrap(1).AssertNone());
+		_ = Assert.ThrowsAny<Exception>(() => R.Fail<int>("x").AssertOk());
+	}
+}

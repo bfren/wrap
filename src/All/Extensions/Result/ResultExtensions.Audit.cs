@@ -28,9 +28,9 @@ public static partial class ResultExtensions
 			{
 				fFail(y);
 			}
-			else if (@this is Ok<T> x && fOk is not null)
+			else if (@this is Ok<T>(var x) && fOk is not null)
 			{
-				fOk(x.Value);
+				fOk(x);
 			}
 		}
 		catch
@@ -75,9 +75,9 @@ public static partial class ResultExtensions
 			{
 				await fFail(y);
 			}
-			else if (@this is Ok<T> x && fOk is not null)
+			else if (@this is Ok<T>(var x) && fOk is not null)
 			{
-				await fOk(x.Value);
+				await fOk(x);
 			}
 		}
 		catch

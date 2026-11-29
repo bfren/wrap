@@ -7,8 +7,8 @@ public class ParseInt128_Tests : Abstracts.Parse_Tests<Int128>
 {
 	public static TheoryData<string> Extreme_Long_Input() =>
 		[
-			Int128.MinValue.ToString(),
-			Int128.MaxValue.ToString()
+			Int128.MinValue.ToString(F.DefaultCulture),
+			Int128.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]

@@ -8,7 +8,6 @@ public partial class FilterMapAsync_Tests
 	private static MaybeVars SetupMaybe(bool predicateReturn, bool withValues, bool mixed = false)
 	{
 		var fTest = Substitute.For<Func<string, bool>>();
-		var predicateAsync = Substitute.For<Func<string, Task<bool>>>();
 		fTest.Invoke(Arg.Any<string>()).Returns(predicateReturn);
 
 		var list = new[] { Rnd.Str, Rnd.Str, Rnd.Str };
@@ -162,13 +161,13 @@ public partial class FilterMapAsync_Tests
 			{
 				// Arrange
 				var v = SetupMaybe(true, true);
-				v.Map.Invoke(Arg.Any<string>()).Returns(c => c.Arg<string>().ToString());
-				v.MapAsync.Invoke(Arg.Any<string>()).Returns(c => c.Arg<string>().ToString());
+				v.Map.Invoke(Arg.Any<string>()).Returns(c => c.Arg<string>());
+				v.MapAsync.Invoke(Arg.Any<string>()).Returns(c => c.Arg<string>());
 				var assertCollection = (IEnumerable<Maybe<string>> list) =>
 					Assert.Collection(list,
-						x => x.AssertSome(v.Values[0].ToString()),
-						x => x.AssertSome(v.Values[1].ToString()),
-						x => x.AssertSome(v.Values[2].ToString())
+						x => x.AssertSome(v.Values[0]),
+						x => x.AssertSome(v.Values[1]),
+						x => x.AssertSome(v.Values[2])
 					);
 
 				// Act

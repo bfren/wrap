@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- DocsExamples.cs uses WebApplication, as the MVC and JSON docs do -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Wrap" />
+    <PackageReference Include="Wrap.Caching" />
+    <PackageReference Include="Wrap.Id.Dapper" />
+    <PackageReference Include="Wrap.Mvc" />
+    <PackageReference Include="Wrap.Testing" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+</Project>

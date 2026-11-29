@@ -33,8 +33,8 @@ public class ParseUInt16_Tests : Abstracts.Parse_Tests<ushort>
 
 	public static TheoryData<string> Extreme_UShort_Input() =>
 		[
-			ushort.MinValue.ToString(),
-			ushort.MaxValue.ToString()
+			ushort.MinValue.ToString(F.DefaultCulture),
+			ushort.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]

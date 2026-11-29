@@ -2,35 +2,18 @@
 
 All notable changes to Wrap are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed five betas (`2.0.0-beta.1` to `2.0.0-beta.5`, 13 to 26 November 2026), which are not listed separately: the 2.0.0 entry lists every change since 1.4.0. Its entries come from the commits, pull requests and [audit plan](https://github.com/bfren/wrap/blob/06396aaa58534d937fbe6eebcbaf78bd7006cd1f/docs/audit-plan.md).
+Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various betas and release candidates from 13 to 28 November 2026, which are not listed separately: the 2.0.0 entry lists every change since 1.4.0.
 
 ## [Unreleased]
 
-## [2.0.0-rc.3] - 2026-11-28
+## [2.0.0] - 2026-11-29
 
-### Changed
-
-- **Breaking:** `IdTypeHandler<TId, TIdValue>` writes parameters itself, so its constructor takes the `DbType` of the ID value type. A handler derived from it outside Wrap passes that `DbType` to the base constructor and no longer needs its own `SetValue`.
-- The MVC binders return a string value as it is, rather than sending it through JSON and back. The bound value is the same.
-- The `IWrapCache` docs say that entries have no expiry unless the options you pass set one.
-
-### Fixed
-
-- A `[Failure]` method with an exception parameter didn't compile in a generic class whose type parameter is constrained to `Exception?` (CS8631 in the generated code).
-
-## [2.0.0-rc.2] - 2026-11-27
+Wrap 2 targets .NET 11 only, using C# 15 union types. Wrap 1.x stays as a maintenance branch targeting .NET 8, 9, 10 and 11, and gets fixes only.
 
 ### Added
 
+- The `[Failure]` source generator: put `[Failure("User {UserId} was not found")]` on a `static partial` method returning `Failure`, and the method body is written at compile time, with the context set to `Class.Method()`. The message ends with one full stop (`"User {UserId} was not found."`), unless it ends with `?` or `!`. It takes an optional `Kind`, for example `Kind = nameof(FailureKind.NotFound)`. It ships inside `Wrap.Result`, so installing `Wrap` is enough. It reports `WRAP001` to `WRAP006` for an invalid method, an empty message or kind, placeholders that don't match the parameters, and methods it can't implement (generic, `params`, `ref`/`out`/`in`, or in a `file` type).
 - A `[Failure]` method can take an `Exception` parameter (or a type derived from it, or a type parameter constrained to it). The failure is created by `R.Fail(ex)`, so it holds the exception and has its level (`Error`) and kind, unless the attribute sets them. The exception is left out of the message placeholders, and a `null` exception gives a plain message failure: `[Failure("Unable to read {Path}.")] static partial Failure UnreadableFile(Exception ex, string path);`. A method with more than one exception parameter is reported as `WRAP007`.
-
-## [2.0.0-rc.1] - 2026-11-26
-
-Wrap 2 is built on C# 15 union types. Wrap 1.x stays on a maintenance branch for .NET 8, 9, 10 and 11, and gets fixes only.
-
-### Added
-
-- The `[Failure]` source generator: put `[Failure("User {UserId} was not found")]` on a `static partial` method returning `Failure`, and the method body is written at compile time, with the context set to `Class.Method()`. It takes an optional `Kind`, for example `Kind = nameof(FailureKind.NotFound)`. It ships inside `Wrap.Result`, so installing `Wrap` is enough. It reports `WRAP001` to `WRAP006` for an invalid method, an empty message or kind, placeholders that don't match the parameters, and methods it can't implement (generic, `params`, `ref`/`out`/`in`, or in a `file` type).
 - `FailureKind` and `Failure.Kind` say what sort of failure a `Failure` is, in terms that make sense outside any one transport: `Invalid`, `NotFound`, `Conflict`, `Unauthenticated`, `Forbidden`, `Unavailable`, `Timeout`, `Cancelled` or `Unexpected`. The default is `Unspecified`. The set is open: define your own kinds as static members, prefixed with your library or app name (for example `"Merlin.PayloadTooLarge"`). Set it with `Failure.WithKind()`, and check it in tests with `AssertKind()` in `Wrap.Result.Testing`.
 - `Kind` is written to JSON as its name, or `null` when it is `Unspecified`. A kind that is missing, empty or only whitespace reads as `Unspecified`. `FailureKindJsonConverter` is public, in the `Wrap.Json` namespace, and `AddWrapConverters()` registers it, so a `Failure` also works with a System.Text.Json source-generated `JsonSerializerContext`.
 - `Unsafe()` for `Either` types.
@@ -59,6 +42,7 @@ Wrap 2 is built on C# 15 union types. Wrap 1.x stays on a maintenance branch for
 - **Breaking:** `UnwrapSingle` is under `Unsafe()` and throws `UnsafeUnwrapSingleException`, which names the two types, when the list doesn't have exactly one item.
 - **Breaking:** `F.GetMonadTypes`, `F.GetMonadValueType`, `F.IsNullableValueType` and `F.Wrap` are internal, and `IdTypeHandler.DefaultOrThrow` is `private protected`. They were implementation helpers.
 - **Breaking:** `WrapCache` `GetValue`, `GetOrCreate` and `GetOrCreateAsync` return `Result<TValue>`, and `LastFailure` is removed, because every caller shared it. Value factories return `T` or `Result<T>` instead of `Maybe<T>`, and a `Failure` from a factory reaches the caller and is not cached. There is no locking any more: a factory can run more than once when calls for a missing key arrive together.
+- **Breaking:** `IdTypeHandler<TId, TIdValue>` writes parameters itself, so its constructor takes the `DbType` of the ID value type. A handler derived from it outside Wrap passes that `DbType` to the base constructor and no longer needs its own `SetValue`.
 - **Breaking:** invalid JSON for a `Maybe<T>` or a typed ID throws `JsonException`, instead of reading as `0` or `Guid.Empty`. JSON `null` is still `None`.
 - **Breaking:** an MVC value that is present but doesn't parse fails binding with a ModelState error (a 400 with `[ApiController]`), instead of binding as `None`. Missing or empty values still bind as `None`.
 - **Breaking:** `ToResult` no longer catches exceptions thrown by its `fNone` handler, or from awaiting a faulted task, so they reach the caller the same way as in `Bind`.
@@ -67,11 +51,15 @@ Wrap 2 is built on C# 15 union types. Wrap 1.x stays on a maintenance branch for
 - **Breaking:** Dapper ID handlers throw `OverflowException` for a number stored as text that doesn't fit the ID type, such as `"3000000000"` for an `IntId` or `"5.5"`. Before, it silently became the default ID (0 or `Guid.Empty`). A whole number stored as text is read as that number, so `"42.0"`, `"1,000"` and `"4.2E1"` give an integer ID of 42, 1000 and 42. Text that isn't a number still reads as the default ID. The handlers also read whole `decimal` values (`5.0m`), and the Guid handler reads 16-byte arrays.
 - Parameter names match across each sync and async family. This only breaks calls that use named arguments: `Unwrap` and `UnwrapAsync` take `fNone` on a `Maybe`, and `fFail` and `fValue` on a `Result`, where they took `getValue`, `ifFailed` and `returnThis`. `Unwrap` on an `Either` takes `fLeft` (was `getValue`). `ToResult` takes `fNone` (was `noneHandler`), `ToMaybe` takes `fFail` (was `fFailureHandler`), `R.Try` and `Map` take `handler` (was `e`), `IWrapCache` takes `options` (was `opt`), `WithContext` and `ToResult` take `className` and `functionName` (was `@class` and `function`), and the `Audit` and `AuditAsync` callback that receives the whole value is `f` (was `either`).
 - `F.Format`, and so `Failure.ToString()`, never throws: literal braces are kept, `{{name}}` is literal text, and unsupported input returns the format string unchanged. A format with a single value, such as `F.Format("{0:0.00}", 1.5m)`, now applies the format, which it ignored before, so an invalid one, such as `F.Format("Total {0:Q}", 1.5m)`, returns the format string unchanged, as it already did for several values.
+- The MVC binders return a string value as it is, rather than sending it through JSON and back. The bound value is the same.
+- The `IWrapCache` docs say that entries have no expiry unless the options you pass set one.
 - `M.ParseDateTime` keeps UTC times as UTC, instead of converting them to server local time. `M.ParseDateTimeOffset` reads input with no offset as UTC.
 - `Failure.Exception` is left out of JSON, so a failed `Result` holding an exception can be written, and stack traces stay out of responses.
 - `Some` and `Ok` values no longer allocate, and `Result<T>` stays small by keeping its failure in a box.
 - `Wrap.Id.Testing` depends on `Rnd` 11.0.0.
 - For contributors only, with no change to the packages: the build is now the only style check. `AnalysisLevel` is pinned to `11.0-recommended`, so a newer SDK can't add rules that fail CI, and CI fails on any warning except low-severity package vulnerabilities (NU1901). CI no longer runs `dotnet format`. Run `dotnet build -warnaserror` to see what CI will reject. `.editorconfig` now only holds settings that differ from the .NET defaults, and most style preferences are suggestions.
+- For contributors only, with no change to the packages: the tests run in the `sv-SE` culture (decimal comma, Unicode minus), set in `tests/xunit.runner.json`, so a test or a value that uses the current culture instead of `F.DefaultCulture` fails on every machine, not only on one with a different locale. Fourteen tests that only passed in an English culture are fixed.
+- For contributors only, with no change to the packages: the `Package smoke test` workflow packs every package, installs them in a separate xunit v3 project and runs one check per feature, so packaging mistakes and APIs that only work inside the repo fail CI. It also compiles every example in `docs/`. Run it locally with `apps/PackageSmoke/run.sh`.
 
 ### Removed
 
@@ -221,10 +209,8 @@ Wrap 2 is built on C# 15 union types. Wrap 1.x stays on a maintenance branch for
 
 First release. Wrap C# values in monads: `Maybe<T>` (`Some<T>` or `None`), `Result<T>` (`Ok<T>` or `Failure`) and `Id<T>` strong IDs, composed with `Map`, `Bind` and LINQ query syntax. It followed 28 beta releases, from `1.0.0-beta.23092207` (22 September 2023) to `1.0.0-beta.26012610` (27 January 2026), which had no release notes.
 
-[Unreleased]: https://github.com/bfren/wrap/compare/v2.0.0-rc.3...HEAD
-[2.0.0-rc.3]: https://github.com/bfren/wrap/compare/v2.0.0-rc.2...v2.0.0-rc.3
-[2.0.0-rc.2]: https://github.com/bfren/wrap/compare/v2.0.0-rc.1...v2.0.0-rc.2
-[2.0.0-rc.1]: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0-rc.1
+[Unreleased]: https://github.com/bfren/wrap/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/bfren/wrap/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bfren/wrap/compare/v1.2.10...v1.3.0
 [1.2.10]: https://github.com/bfren/wrap/compare/v1.2.9...v1.2.10

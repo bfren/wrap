@@ -136,16 +136,16 @@ public partial class FilterMap_Tests
 			{
 				// Arrange
 				var v = SetupResult(true, true);
-				v.Map.Invoke(Arg.Any<string>()).Returns(c => c.Arg<string>().ToString());
+				v.Map.Invoke(Arg.Any<string>()).Returns(c => c.Arg<string>());
 
 				// Act
 				var result = v.List.FilterMap(v.Test, v.Map);
 
 				// Assert
 				Assert.Collection(result,
-					x => x.AssertOk(v.Values[0].ToString()),
-					x => x.AssertOk(v.Values[1].ToString()),
-					x => x.AssertOk(v.Values[2].ToString())
+					x => x.AssertOk(v.Values[0]),
+					x => x.AssertOk(v.Values[1]),
+					x => x.AssertOk(v.Values[2])
 				);
 			}
 		}

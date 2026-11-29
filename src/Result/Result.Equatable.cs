@@ -29,8 +29,8 @@ public readonly partial struct Result<T>
 	public bool Equals(Result<T> other) =>
 		other switch
 		{
-			Ok<T> x when this is Ok<T> y =>
-				EqualityComparer<T>.Default.Equals(x.Value, y.Value),
+			Ok<T>(var x) when this is Ok<T>(var y) =>
+				EqualityComparer<T>.Default.Equals(x, y),
 
 			Failure x when this is Failure y =>
 				EqualityComparer<Failure>.Default.Equals(x, y),
@@ -44,7 +44,7 @@ public readonly partial struct Result<T>
 	/// </summary>
 	/// <returns>Hash code.</returns>
 	public override int GetHashCode() =>
-		this is Ok<T> s ? s.Value?.GetHashCode() ?? 0 : 0;
+		this is Ok<T>(var s) ? s?.GetHashCode() ?? 0 : 0;
 
 	/// <summary>
 	/// Compare two <see cref="Result{T}"/> objects - see <see cref="Equals(Result{T})"/>.
@@ -71,7 +71,7 @@ public readonly partial struct Result<T>
 	/// <param name="r">Value.</param>
 	/// <returns><see langword="true"/> if <paramref name="l"/> is an <see cref="Ok{T}"/> and its value equals <paramref name="r"/>.</returns>
 	public static bool operator ==(Result<T> l, T r) =>
-		l is Ok<T> s && EqualityComparer<T>.Default.Equals(s.Value, r);
+		l is Ok<T>(var s) && EqualityComparer<T>.Default.Equals(s, r);
 
 	/// <summary>
 	/// Compare a <see cref="Result{T}"/> with a <typeparamref name="T"/> value.
@@ -80,7 +80,7 @@ public readonly partial struct Result<T>
 	/// <param name="r">Value.</param>
 	/// <returns><see langword="true"/> if <paramref name="l"/> is a <see cref="Failure"/>, or an <see cref="Ok{T}"/> whose value does not equal <paramref name="r"/>.</returns>
 	public static bool operator !=(Result<T> l, T r) =>
-		!(l is Ok<T> s && EqualityComparer<T>.Default.Equals(s.Value, r));
+		!(l is Ok<T>(var s) && EqualityComparer<T>.Default.Equals(s, r));
 
 	/// <summary>
 	/// Compare a <typeparamref name="T"/> value with a <see cref="Result{T}"/>.
@@ -89,7 +89,7 @@ public readonly partial struct Result<T>
 	/// <param name="r">Result.</param>
 	/// <returns><see langword="true"/> if <paramref name="r"/> is an <see cref="Ok{T}"/> and its value equals <paramref name="l"/>.</returns>
 	public static bool operator ==(T l, Result<T> r) =>
-		r is Ok<T> s && EqualityComparer<T>.Default.Equals(s.Value, l);
+		r is Ok<T>(var s) && EqualityComparer<T>.Default.Equals(s, l);
 
 	/// <summary>
 	/// Compare a <typeparamref name="T"/> value with a <see cref="Result{T}"/>.
@@ -98,5 +98,5 @@ public readonly partial struct Result<T>
 	/// <param name="r">Result.</param>
 	/// <returns><see langword="true"/> if <paramref name="r"/> is a <see cref="Failure"/>, or an <see cref="Ok{T}"/> whose value does not equal <paramref name="l"/>.</returns>
 	public static bool operator !=(T l, Result<T> r) =>
-		!(r is Ok<T> s && EqualityComparer<T>.Default.Equals(s.Value, l));
+		!(r is Ok<T>(var s) && EqualityComparer<T>.Default.Equals(s, l));
 }

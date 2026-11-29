@@ -169,6 +169,8 @@ Exceptions:
 3. Build with `-warnaserror` and fix every warning
 4. Ensure all tests pass
 5. Update related Testing projects if public APIs change
+6. For a new public feature, add one check to `apps/PackageSmoke/SmokeTests.cs` and run `apps/PackageSmoke/run.sh`, which tests the packed packages from outside the repo
+7. Update the page in `docs/` that covers it, keeping it short: the XML docs hold the detail. Copy any new or changed example into `apps/PackageSmoke/DocsExamples.cs`, so the smoke test compiles it. Link between docs pages with relative links. Only `README.md` and the release notes use full links, because they are shown on NuGet and GitHub releases
 
 ### When Fixing Bugs
 1. Add a test case that reproduces the bug first

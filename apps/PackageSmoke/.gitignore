@@ -1,0 +1,2 @@
+# the package cache run.sh fills (packages/ is ignored by the root .gitignore)
+.packages/
