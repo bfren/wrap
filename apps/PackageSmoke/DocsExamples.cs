@@ -67,10 +67,12 @@ public static class Snippets
 	static Result<Basket> GetBasket(User user) => new Basket(user.Name.Length);
 	static Result<int> Checkout(int total) => total;
 	static Task<Result<User>> GetUserAsync(int id) => Task.FromResult(GetUser(id));
-	static Task<Result<bool>> SendAsync(string _) => Task.FromResult(R.Ok());
-	static User LoadUser(int _) => new("Ann");
+	static Task<Result<bool>> SendAsync(string email) => Task.FromResult<Result<bool>>(email.Contains('@', StringComparison.Ordinal));
+	static User LoadUser(int id) => id == 1 ? new("Ann") : new("Bob");
 
-	public static async Task All(string input, int price, SqliteConnection db, IWrapCache<string> cache, IHtmlHelper<Model> html)
+	// One method per docs page; each ends with GC.KeepAlive, so values the docs assign only to show them count as used
+
+	public static void GettingStarted()
 	{
 		// getting-started.md
 		var greeting = GetUser(1)
@@ -79,6 +81,11 @@ public static class Snippets
 
 		F.DefaultCulture = CultureInfo.GetCultureInfo("en-US");
 
+		GC.KeepAlive(greeting);
+	}
+
+	public static void MaybeAndResult()
+	{
 		// maybe-and-result.md
 		Maybe<string> name = "Ann";               // Some("Ann")
 		Maybe<string> nobody = M.None;            // None
@@ -115,6 +122,11 @@ public static class Snippets
 		var either = E.WrapRight<string, int>(42);
 		var length = either.Match(fLeft: x => x.Length, fRight: x => x);
 
+		GC.KeepAlive(new object?[] { nobody, fromNullable, age, ok, failed, text, label, label2, value, msLevel, length });
+	}
+
+	public static async Task Chaining(string input, int price)
+	{
 		// chaining.md
 		var total = M.ParseInt32(input)
 			.Filter(x => x > 0)
@@ -146,6 +158,11 @@ public static class Snippets
 
 		var id = M.ParseInt32("7").Unsafe().Unwrap();
 
+		GC.KeepAlive(new object?[] { total, order, sent, id });
+	}
+
+	public static void Ids(SqliteConnection db)
+	{
 		// ids.md
 		var userId = new UserId { Value = 42 };
 		var same = 42.WrapId<UserId>();
@@ -154,8 +171,13 @@ public static class Snippets
 		SqlMapper.AddTypeHandler(new IntIdTypeHandler<UserId>());
 		SqlMapper.AddTypeHandler(new GuidIdTypeHandler<OrderId>());
 
-		var userRow = db.QuerySingle<Row>("SELECT id AS Id, name AS Name FROM users WHERE id = @Id", new { Id = userId });
+		var user = db.QuerySingle<Row>("SELECT id AS Id, name AS Name FROM users WHERE id = @Id", new { Id = userId });
 
+		GC.KeepAlive(new object?[] { same, raw, user });
+	}
+
+	public static void JsonMvcCaching(IWrapCache<string> cache, IHtmlHelper<Model> html)
+	{
 		// json-mvc-caching.md
 		var options = new JsonSerializerOptions();
 		options.Converters.AddWrapConverters();
@@ -173,13 +195,11 @@ public static class Snippets
 		builder.Services.AddMemoryCache();
 		builder.Services.AddWrapCache<string>();
 
-		var cachedUser = cache.GetOrCreate("user:1", () => LoadUser(1));
+		var user = cache.GetOrCreate("user:1", () => LoadUser(1));
 		var cacheOptions = new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1) };
 		var fresh = cache.GetOrCreate("user:1", () => LoadUser(1), cacheOptions);
 
-		// testing.md
-		var orderId = IdGenerator.GuidId<OrderId>();
-		_ = orderId;
+		GC.KeepAlive(new object?[] { user, fresh });
 	}
 
 	// testing.md, run as a test
