@@ -1,11 +1,7 @@
 name: Allocations
 
 on:
-  push:
-    branches-ignore:
-      - 'main'
-    tags-ignore:
-      - '**'
+  pull_request:
     paths:
       - 'src/**'
       - 'apps/Benchmarks/**'
@@ -13,6 +9,10 @@ on:
       - 'Directory.Packages.props'
       - 'global.json'
   workflow_dispatch:
+
+concurrency: # a newer push cancels the superseded run
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   DOTNET_NOLOGO: true                     # Disable the .NET logo in the console output
