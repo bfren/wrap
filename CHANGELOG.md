@@ -9,6 +9,7 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 ### Added
 
 - `maybe.OrElse(() => other)` returns the Maybe if it is `Some`, otherwise the Maybe returned by the callback, which can itself be `None`. `OrElseAsync` takes an async callback, or a `Task<Maybe<T>>` (#166).
+- `result.OrElse(f => other)` returns the Result if it is `Ok`, otherwise the Result returned by the callback for the failure, which can itself be a `Failure`. `OrElseAsync` takes an async callback, or a `Task<Result<T>>` (#168).
 
 ## [2.0.0] - 2026-11-29
 
