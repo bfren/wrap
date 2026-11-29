@@ -6,6 +6,10 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 
 ## [Unreleased]
 
+### Added
+
+- `maybe.OrElse(() => other)` returns the Maybe if it is `Some`, otherwise the Maybe returned by the callback, which can itself be `None`. `OrElseAsync` takes an async callback, or a `Task<Maybe<T>>` (#166).
+
 ## [2.0.0] - 2026-11-29
 
 Wrap 2 targets .NET 11 only, using C# 15 union types. Wrap 1.x stays as a maintenance branch targeting .NET 8, 9, 10 and 11, and gets fixes only.
