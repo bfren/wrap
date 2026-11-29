@@ -58,6 +58,7 @@ Wrap 2 targets .NET 11 only, using C# 15 union types. Wrap 1.x stays as a mainte
 - `Some` and `Ok` values no longer allocate, and `Result<T>` stays small by keeping its failure in a box.
 - `Wrap.Id.Testing` depends on `Rnd` 11.0.0.
 - For contributors only, with no change to the packages: the build is now the only style check. `AnalysisLevel` is pinned to `11.0-recommended`, so a newer SDK can't add rules that fail CI, and CI fails on any warning except low-severity package vulnerabilities (NU1901). CI no longer runs `dotnet format`. Run `dotnet build -warnaserror` to see what CI will reject. `.editorconfig` now only holds settings that differ from the .NET defaults, and most style preferences are suggestions.
+- For contributors only, with no change to the packages: the tests run in the `sv-SE` culture (decimal comma, Unicode minus), set in `tests/xunit.runner.json`, so a test or a value that uses the current culture instead of `F.DefaultCulture` fails on every machine, not only on one with a different locale. Fourteen tests that only passed in an English culture are fixed.
 
 ### Removed
 
