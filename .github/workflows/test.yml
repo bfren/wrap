@@ -1,14 +1,7 @@
 name: Test
 
 on:
-  push:
-    branches-ignore:
-      - 'main'
-    tags-ignore:
-      - '**'
-  pull_request: # tests the merge result, which branch pushes alone never do
-    branches:
-      - 'main'
+  pull_request: # tests the merge result, for any base branch so stacked PRs are tested too
   workflow_dispatch:
 
 jobs:
