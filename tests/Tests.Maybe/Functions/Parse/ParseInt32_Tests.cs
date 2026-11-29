@@ -7,8 +7,8 @@ public class ParseInt32_Tests : Abstracts.Parse_Tests<int>
 {
 	public static TheoryData<string> Extreme_Int_Input() =>
 		[
-			int.MinValue.ToString(),
-			int.MaxValue.ToString()
+			int.MinValue.ToString(F.DefaultCulture),
+			int.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]

@@ -7,8 +7,8 @@ public class ParseUInt128_Tests : Abstracts.Parse_Tests<UInt128>
 {
 	public static TheoryData<string> Extreme_UInt128_Input() =>
 		[
-			UInt128.MinValue.ToString(),
-			UInt128.MaxValue.ToString()
+			UInt128.MinValue.ToString(F.DefaultCulture),
+			UInt128.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]

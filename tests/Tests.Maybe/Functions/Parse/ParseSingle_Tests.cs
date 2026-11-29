@@ -41,8 +41,8 @@ public class ParseSingle_Tests : Abstracts.Parse_Tests<float>
 
 	public static TheoryData<string> Extreme_Single_Input() =>
 		[
-			float.MinValue.ToString(),
-			float.MaxValue.ToString()
+			float.MinValue.ToString(F.DefaultCulture),
+			float.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]

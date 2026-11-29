@@ -7,8 +7,8 @@ public class ParseIntPtr_Tests : Abstracts.Parse_Tests<nint>
 {
 	public static TheoryData<string> Extreme_NInt_Input() =>
 		[
-			nint.MinValue.ToString(),
-			nint.MaxValue.ToString()
+			nint.MinValue.ToString(F.DefaultCulture),
+			nint.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]

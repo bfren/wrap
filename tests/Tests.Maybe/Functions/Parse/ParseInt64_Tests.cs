@@ -7,8 +7,8 @@ public class ParseInt64_Tests : Abstracts.Parse_Tests<long>
 {
 	public static TheoryData<string> Extreme_Long_Input() =>
 		[
-			long.MinValue.ToString(),
-			long.MaxValue.ToString()
+			long.MinValue.ToString(F.DefaultCulture),
+			long.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]

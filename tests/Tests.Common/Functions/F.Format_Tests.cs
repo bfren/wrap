@@ -54,7 +54,7 @@ public class Format_Tests
 				var result = F.Format(format, value, string.Empty);
 
 				// Assert
-				Assert.Equal($"{value}/", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{value}/"), result);
 			}
 		}
 
@@ -71,7 +71,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{values} , {{1}} , {{2}}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{values} , {{1}} , {{2}}"), result);
 			}
 		}
 
@@ -91,7 +91,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{v0} , {v1} , {v2}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{v0} , {v1} , {v2}"), result);
 			}
 
 			[Fact]
@@ -108,7 +108,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{v1} , {v0} , {v2}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{v1} , {v0} , {v2}"), result);
 			}
 
 			[Fact]
@@ -125,7 +125,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{v1} , {v0} , {v2} , {v0}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{v1} , {v0} , {v2} , {v0}"), result);
 			}
 
 			[Fact]
@@ -142,7 +142,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{v0:00} , {v1:0.00} , {v2:0,000.0}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{v0:00} , {v1:0.00} , {v2:0,000.0}"), result);
 			}
 		}
 	}
@@ -181,7 +181,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{zero} , {one} , {two}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{zero} , {one} , {two}"), result);
 			}
 
 			[Fact]
@@ -198,7 +198,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{zero:00} , {one:0.00} , {two:0,000.0}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{zero:00} , {one:0.00} , {two:0,000.0}"), result);
 			}
 
 			[Fact]
@@ -215,7 +215,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{two} , {zero} , {one} , {two} , {one}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{two} , {zero} , {one} , {two} , {one}"), result);
 			}
 		}
 
@@ -235,7 +235,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{zero} , {one} , {two:0.0}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{zero} , {one} , {two:0.0}"), result);
 			}
 
 			[Fact]
@@ -252,7 +252,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{zero:00} , {one:0.00} , {two:0,000.0}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{zero:00} , {one:0.00} , {two:0,000.0}"), result);
 			}
 		}
 	}
@@ -275,7 +275,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{zero} , {{0}} , {{1}}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{zero} , {{0}} , {{1}}"), result);
 			}
 
 			[Fact]
@@ -290,7 +290,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{{0}} , {zero}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{{0}} , {zero}"), result);
 			}
 		}
 
@@ -310,7 +310,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{zero} , {v0} , {v1}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{zero} , {v0} , {v1}"), result);
 			}
 
 			[Fact]
@@ -327,7 +327,7 @@ public class Format_Tests
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal($"{v0} , {v1} , {v2}", result);
+				Assert.Equal(string.Create(F.DefaultCulture, $"{v0} , {v1} , {v2}"), result);
 			}
 		}
 	}

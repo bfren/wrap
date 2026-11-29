@@ -7,8 +7,8 @@ public class ParseUInt64_Tests : Abstracts.Parse_Tests<ulong>
 {
 	public static TheoryData<string> Extreme_ULong_Input() =>
 		[
-			ulong.MinValue.ToString(),
-			ulong.MaxValue.ToString()
+			ulong.MinValue.ToString(F.DefaultCulture),
+			ulong.MaxValue.ToString(F.DefaultCulture)
 		];
 
 	[Theory]
