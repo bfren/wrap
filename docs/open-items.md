@@ -21,6 +21,7 @@ Last checked against the code on 28 November 2026.
 ### After 2.0.0
 
 - [ ] Decide whether to add `Microsoft.CodeAnalysis.PublicApiAnalyzers`, so every change to the public API shows in review.
+- [ ] Decide how far `Either` should go. It has only `Match`/`MatchAsync`, `Unwrap`, `Unsafe`, `TryGetValue` and `AsTask`: no `Bind`, `Map`, `IfLeft`/`IfRight`, `Filter`, `Audit`, LINQ or `OrElse`, which Maybe and Result have (`OrElse` in #167 and #169). Either keep it a plain two-case union to `switch` over and record that under Decisions, or add a chaining API that treats `Right` as success, as `Unwrap` does, with the full set of async overloads.
 - [x] Once 1.4.1 is released from `v1` (#161), copy its CHANGELOG entry to `main`, between 2.0.0 and 1.4.0.
 - [ ] Decide how far to support trimming and native AOT (#164). No project sets `IsAotCompatible`, so apps that publish with AOT get no warning from Wrap. Building with `-p:IsAotCompatible=true` (29 November 2026) gave no warnings in Maybe, Result, Either, Id or Caching, and warnings in:
   - **All, JSON:** `MaybeJsonConverterFactory` and `MonadJsonConverterFactory` create converters with `MakeGenericType` and `Activator.CreateInstance`, and `MonadJsonConverterFactory` calls `GetConstructor` without annotations. The converters call `JsonSerializer` and `options.GetConverter` without type info, so they only work with a source-generated context that covers `T`. The source generator can't use these factories at all.
