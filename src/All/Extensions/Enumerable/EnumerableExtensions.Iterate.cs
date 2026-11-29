@@ -62,9 +62,9 @@ public static partial class EnumerableExtensions
 	{
 		foreach (var item in @this)
 		{
-			if (item is Ok<T>(var value))
+			if (item is Ok<T>(var x))
 			{
-				f(value);
+				f(x);
 			}
 		}
 	}
@@ -74,9 +74,9 @@ public static partial class EnumerableExtensions
 	{
 		foreach (var item in @this)
 		{
-			if (item is Ok<T>(var value))
+			if (item is Ok<T>(var x))
 			{
-				await f(value);
+				await f(x);
 			}
 		}
 	}

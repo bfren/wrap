@@ -93,9 +93,9 @@ public static partial class EnumerableExtensions
 	{
 		foreach (var item in @this)
 		{
-			if (item.BindIf(fTest, f) is Ok<TReturn>(var value))
+			if (item.BindIf(fTest, f) is Ok<TReturn>(var x))
 			{
-				yield return value;
+				yield return x;
 			}
 		}
 	}
@@ -110,9 +110,9 @@ public static partial class EnumerableExtensions
 
 		foreach (var item in @this)
 		{
-			if ((await item.BindIfAsync(fTest, f)) is Ok<TReturn>(var value))
+			if ((await item.BindIfAsync(fTest, f)) is Ok<TReturn>(var x))
 			{
-				items.Add(value);
+				items.Add(x);
 			}
 		}
 

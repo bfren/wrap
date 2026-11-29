@@ -94,9 +94,9 @@ public static partial class EnumerableExtensions
 	{
 		foreach (var item in @this)
 		{
-			if (item.MapIf(fTest, f) is Ok<TReturn>(var value))
+			if (item.MapIf(fTest, f) is Ok<TReturn>(var x))
 			{
-				yield return value;
+				yield return x;
 			}
 		}
 	}
@@ -111,9 +111,9 @@ public static partial class EnumerableExtensions
 
 		foreach (var item in @this)
 		{
-			if ((await item.MapIfAsync(fTest, f)) is Ok<TReturn>(var value))
+			if ((await item.MapIfAsync(fTest, f)) is Ok<TReturn>(var x))
 			{
-				list.Add(value);
+				list.Add(x);
 			}
 		}
 
