@@ -314,6 +314,20 @@ public class Format_Tests
 				// Assert
 				Assert.Equal($"{v0} , {v1} , {v2}", result);
 			}
+
+			[Theory]
+			[InlineData("{A} has {Length}", "a has {Length}", new object?[] { "a", null })]
+			[InlineData("{0} and {5}", "{0} and {5}", new object?[] { null })]
+			public void Null_Value__Keeps_Placeholder(string format, string expected, object?[] values)
+			{
+				// Arrange
+
+				// Act
+				var result = F.Format(format, values);
+
+				// Assert
+				Assert.Equal(expected, result);
+			}
 		}
 	}
 }
