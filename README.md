@@ -63,6 +63,8 @@ Wrap 2 targets **.NET 11** and needs C# 15, which comes with the .NET 11 SDK.
 
 **On .NET 10, use Wrap 1.x.** Wrap 2 doesn't target .NET 10, because its union types need C# 15. Wrap 1.x supports .NET 8, 9, 10 and 11 without union types. It is in maintenance and gets fixes only.
 
+**Moving from Wrap 1.x?** Follow the [migration guide](https://github.com/bfren/wrap/blob/main/docs/migration-v2.md).
+
 ## History
 
 Wrap brings together projects I have been working on since 2019. It started with a `Result<T>` implementation, which became Maybe (v10 in November 2025), and I decided it was best to have both.

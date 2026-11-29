@@ -1,6 +1,6 @@
 Wrap 2 is built on C# 15 union types and targets .NET 11 only. Wrap 1.x stays on a maintenance branch for .NET 8, 9, 10 and 11, and gets fixes only.
 
-These notes cover every change since 1.4.0, including the five 2.0.0 betas and the three release candidates. The [CHANGELOG](https://github.com/bfren/wrap/blob/main/CHANGELOG.md) has the detail and what to use instead of each removed member.
+These notes cover every change since 1.4.0, including the five 2.0.0 betas and the three release candidates. The [CHANGELOG](https://github.com/bfren/wrap/blob/main/CHANGELOG.md) has the detail and what to use instead of each removed member, and the [migration guide](https://github.com/bfren/wrap/blob/main/docs/migration-v2.md) lists what to change when you upgrade.
 
 ## Breaking changes
 * Targeting .NET 11 only
