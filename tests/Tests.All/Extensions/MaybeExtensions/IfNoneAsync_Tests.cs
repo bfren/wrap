@@ -14,14 +14,16 @@ public class IfNoneAsync_Tests
 			var input = default(Maybe<string>);
 			var f = Substitute.For<Func<Task>>();
 			f.Invoke().Returns(Task.CompletedTask);
+			var fSync = Substitute.For<Action>();
 
 			// Act
 			_ = await input.IfNoneAsync(f);
-			_ = await input.AsTask().IfNoneAsync(() => { });
+			_ = await input.AsTask().IfNoneAsync(fSync);
 			_ = await input.AsTask().IfNoneAsync(f);
 
 			// Assert
 			await f.Received(2).Invoke();
+			fSync.Received(1).Invoke();
 		}
 
 		[Fact]
@@ -54,14 +56,16 @@ public class IfNoneAsync_Tests
 			var input = M.Wrap(value);
 			var f = Substitute.For<Func<Task>>();
 			f.Invoke().Returns(Task.CompletedTask);
+			var fSync = Substitute.For<Action>();
 
 			// Act
 			_ = await input.IfNoneAsync(f);
-			_ = await input.AsTask().IfNoneAsync(() => { });
+			_ = await input.AsTask().IfNoneAsync(fSync);
 			_ = await input.AsTask().IfNoneAsync(f);
 
 			// Assert
 			await f.DidNotReceive().Invoke();
+			fSync.DidNotReceive().Invoke();
 		}
 
 		[Fact]
