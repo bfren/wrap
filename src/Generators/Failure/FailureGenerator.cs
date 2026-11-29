@@ -210,8 +210,8 @@ public sealed class FailureGenerator : IIncrementalGenerator
 		// Indent the method body one level per nesting depth
 		var indent = new string(' ', model.ContainingTypes.Length * 4);
 
-		// Keep the message as a template (escaped literal, not interpolated) so args are formatted later;
-		// end it with one full stop, unless it already ends with a question or exclamation mark
+		// Keep the message as a template (escaped literal, not interpolated) so args are formatted later
+		// End it with one full stop, unless it already ends with a question or exclamation mark
 		var text = model.Message.TrimEnd('.');
 		var message = SymbolDisplay.FormatLiteral(text.Length > 0 && text[text.Length - 1] is '?' or '!' ? text : text + ".", quote: true);
 		// Start from R.Fail, so level and kind match a hand-written failure; a null exception falls back to the message alone

@@ -60,4 +60,4 @@ These notes cover every change since 1.4.0, including the five 2.0.0 betas and t
 * Adding a package smoke test, which installs the packed packages in a separate project and runs one check per feature
 
 
-**Full Changelog**: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0
+**Full Changelog**: <https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0>
