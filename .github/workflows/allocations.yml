@@ -1,11 +1,7 @@
 name: Allocations
 
 on:
-  push:
-    branches-ignore:
-      - 'main'
-    tags-ignore:
-      - '**'
+  pull_request:
     paths:
       - 'src/**'
       - 'apps/Benchmarks/**'
