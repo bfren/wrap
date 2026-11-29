@@ -81,6 +81,22 @@ Wrap 2 targets .NET 11 only, using C# 15 union types. Wrap 1.x stays as a mainte
 - `Wrap.Id.Testing` threw `FileNotFoundException` because the `Rnd` dependency was left out of the package.
 - `new Monad<string>().ToString()` threw when the value wasn't set, and `HiddenForMonad` threw when the ID was `null`.
 
+## [1.4.1] - 2026-11-29
+
+### Changed
+
+- Updated packages: `Microsoft.Extensions.*` 10.0.15 for .NET 8 and 9 (.NET 10 and later stay on 11.0.0), and `Rnd` 10.4.0 in `Wrap.Id.Testing`.
+
+### Fixed
+
+These fixes are back-ported from 2.0.0.
+
+- `GetOrCreate`, `GetOrCreateAsync`, `SetValue` and `SetValueAsync` without options failed when `IMemoryCache` had a `SizeLimit`. Entries created without options now have a `Size` of 1.
+- `Wrap.Id.Testing` threw `FileNotFoundException` because the `Rnd` dependency was left out of the package.
+- `F.Format` used the first argument twice when a numbered placeholder came before named ones, and could print the argument array's own `Length` for a `null` argument.
+- `new Monad<string>().ToString()` threw when the value wasn't set, and `HiddenForMonad` threw when the ID was `null`.
+- Writing a failed `Result` that holds a thrown exception to JSON threw `NotSupportedException`. `FailureValue.Exception` is now left out of JSON, which also keeps stack traces out of responses.
+
 ## [1.4.0] - 2026-11-11
 
 ### Added
@@ -211,6 +227,7 @@ First release. Wrap C# values in monads: `Maybe<T>` (`Some<T>` or `None`), `Resu
 
 [Unreleased]: https://github.com/bfren/wrap/compare/v2.0.0...HEAD
 [2.0.0]: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0
+[1.4.1]: https://github.com/bfren/wrap/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/bfren/wrap/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bfren/wrap/compare/v1.2.10...v1.3.0
 [1.2.10]: https://github.com/bfren/wrap/compare/v1.2.9...v1.2.10
