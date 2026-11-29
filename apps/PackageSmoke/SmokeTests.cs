@@ -66,6 +66,9 @@ public class SmokeTests
 		Assert.False(called);
 		result.AssertSome(1);
 
+		var fallback = await default(Maybe<int>).AsTask().OrElseAsync(() => M.Wrap(2));
+		fallback.AssertSome(2);
+
 		var mapped = await R.Wrap(2).MapAsync(async x => { await Task.Yield(); return x * 2; });
 		mapped.AssertOk(4);
 	}
