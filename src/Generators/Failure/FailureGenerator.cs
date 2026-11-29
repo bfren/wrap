@@ -210,8 +210,10 @@ public sealed class FailureGenerator : IIncrementalGenerator
 		// Indent the method body one level per nesting depth
 		var indent = new string(' ', model.ContainingTypes.Length * 4);
 
-		// Keep the message as a template (escaped literal, not interpolated) so args are formatted later
-		var message = SymbolDisplay.FormatLiteral(model.Message.TrimEnd('.') + ".", quote: true);
+		// Keep the message as a template (escaped literal, not interpolated) so args are formatted later;
+		// end it with one full stop, unless it already ends with a question or exclamation mark
+		var text = model.Message.TrimEnd('.');
+		var message = SymbolDisplay.FormatLiteral(text.Length > 0 && text[text.Length - 1] is '?' or '!' ? text : text + ".", quote: true);
 		// Start from R.Fail, so level and kind match a hand-written failure; a null exception falls back to the message alone
 		// A Failure holds at most one exception (WRAP007 stops generation when there are more)
 		var fromMessage = $"global::Wrap.R.Fail({message}{argList})";

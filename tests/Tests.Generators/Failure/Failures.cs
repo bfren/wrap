@@ -31,6 +31,15 @@ public static partial class Failures
 	[Failure("{Message} in {Context}")]
 	public static partial Failure ParameterNames(string message, string context);
 
+	[Failure("Is {Path} locked?")]
+	public static partial Failure Question(string path);
+
+	[Failure("Value {Value} is far too big!")]
+	public static partial Failure Exclamation(int value);
+
+	[Failure("Item {Id} was not found..")]
+	public static partial Failure ExtraStops(int id);
+
 	[Failure("{Class} raised {Event}")]
 	public static partial Failure KeywordParameters(string @class, int @event);
 

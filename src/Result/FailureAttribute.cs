@@ -20,8 +20,12 @@ namespace Wrap;
 public sealed class FailureAttribute : Attribute
 {
 	/// <summary>
-	/// Failure message (containing placeholders matching the names of the method parameters, except any <see cref="Exception"/> parameter).
+	/// Gets the failure message (containing placeholders matching the names of the method parameters, except any <see cref="Exception"/> parameter).
 	/// </summary>
+	/// <remarks>
+	/// The generated message ends with one full stop: <c>"User {UserId} was not found"</c> and <c>"User {UserId} was not found.."</c>
+	/// both give <c>"User {UserId} was not found."</c>. A message ending with <c>?</c> or <c>!</c> is kept as it is.
+	/// </remarks>
 	public string Message { get; private init; }
 
 	/// <summary>

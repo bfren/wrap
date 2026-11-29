@@ -83,6 +83,32 @@ public class Generate_Tests
 	}
 
 	[Fact]
+	public void Message_Ending_In_Question_Or_Exclamation_Mark__Gets_No_Full_Stop()
+	{
+		// Arrange
+
+		// Act
+		var question = Failures.Question(Rnd.Str);
+		var exclamation = Failures.Exclamation(Rnd.Int);
+
+		// Assert
+		Assert.Equal("Is {Path} locked?", question.Message);
+		Assert.Equal("Value {Value} is far too big!", exclamation.Message);
+	}
+
+	[Fact]
+	public void Message_Ending_In_Full_Stops__Ends_In_One()
+	{
+		// Arrange
+
+		// Act
+		var result = Failures.ExtraStops(Rnd.Int);
+
+		// Assert
+		Assert.Equal("Item {Id} was not found.", result.Message);
+	}
+
+	[Fact]
 	public void Escapes_Quotes_And_Backslashes_In_Message()
 	{
 		// Arrange
