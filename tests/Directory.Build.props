@@ -28,6 +28,10 @@
     <Using Include="Wrap.Testing.IdGenerator" Alias="IdGen" />
   </ItemGroup>
   <ItemGroup>
+    <!-- runs tests in sv-SE (decimal comma, Unicode minus), so anything that uses the current culture instead of F.DefaultCulture fails -->
+    <Content Include="$(MSBuildThisFileDirectory)xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\All\All.csproj" />
     <ProjectReference Include="..\..\src\All.Testing\All.Testing.csproj" />
   </ItemGroup>
