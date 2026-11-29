@@ -57,6 +57,7 @@ These notes cover every change since 1.4.0, including the five 2.0.0 betas and t
 * Making the build the only style check, pinning `AnalysisLevel` to `11.0-recommended` and failing CI on any warning except NU1901
 * Trimming `.editorconfig` to the settings that differ from the .NET defaults
 * Running the tests in the `sv-SE` culture, so anything that uses the current culture instead of `F.DefaultCulture` fails
+* Adding a package smoke test, which installs the packed packages in a separate project and runs one check per feature
 
 
 **Full Changelog**: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0

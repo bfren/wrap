@@ -27,8 +27,6 @@ Last checked against the code on 28 November 2026.
 ## Never checked
 
 - The cache under load.
-- Code since 2.0.0-rc.2 in a consumer project. The rc packages run live on six websites, but the `IdTypeHandler` constructor change (#157) is newer.
-- The Testing packages inside a real xunit v3 test project.
 - MVC binding with `[ApiController]`. It was checked in a scratch app (a bad value gives a 400), but there is no test for it in the repo.
 - `Html.TextBoxForMaybe` and `Html.CheckBoxForMaybe` rendered in a real view. Their tests check the arguments passed to MVC's helpers.
 - The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`).
@@ -91,3 +89,4 @@ Each of these was looked at and kept on purpose. Change one only for a new reaso
 - **Wrap 2.x targets .NET 11 only.** 1.x lives on the `v1` branch and gets fixes only. Targeting .NET 10 as well was tried and not merged (see CLAUDE.md).
 - **Allocation regressions are checked by the `Allocations` workflow**, not unit tests, because CI tests a Debug build, which boxes values that a Release build doesn't. The limits are in `apps/Benchmarks/allocations.json`.
 - **The build is the only style gate**, so the shared workflow runs with `style: false` (see CLAUDE.md).
+- **The packed packages are tested by the `Package smoke test` workflow**, which runs `apps/PackageSmoke/run.sh`: it packs every package, installs them in an xunit v3 project with its own package cache, and runs one check per feature. The project is listed in the solution as files, not a project, because it only restores from the packages the script packs. It covers what the unit tests can't: packaging mistakes, and APIs that only work through `InternalsVisibleTo`.
