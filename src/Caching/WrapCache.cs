@@ -26,6 +26,10 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : WrapCache, IWrapCache<
 {
 	internal IMemoryCache Cache { get; private init; } = cache;
 
+	// Size 1 so a SizeLimit on the IMemoryCache works as a maximum number of entries
+	private static MemoryCacheEntryOptions DefaultOptions =>
+		new() { Size = 1 };
+
 	// shortcut: 64 striped locks so unrelated keys rarely wait on each other - max 64 as held locks are tracked as bits in a ulong
 	internal SemaphoreSlim[] CacheLocks { get; } = [.. Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1))];
 
@@ -89,7 +93,7 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : WrapCache, IWrapCache<
 
 	/// <inheritdoc/>
 	public void SetValue<TValue>(TKey key, TValue value) =>
-		SetValue(key, value, new());
+		SetValue(key, value, DefaultOptions);
 
 	/// <inheritdoc/>
 	public void SetValue<TValue>(TKey key, TValue value, MemoryCacheEntryOptions opt)
@@ -102,7 +106,7 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : WrapCache, IWrapCache<
 
 	/// <inheritdoc/>
 	public Task SetValueAsync<TValue>(TKey key, Func<Task<TValue>> valueFactory) =>
-		SetValueAsync(key, valueFactory, new());
+		SetValueAsync(key, valueFactory, DefaultOptions);
 
 	/// <inheritdoc/>
 	public async Task SetValueAsync<TValue>(TKey key, Func<Task<TValue>> valueFactory, MemoryCacheEntryOptions opt)
@@ -115,7 +119,7 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : WrapCache, IWrapCache<
 
 	/// <inheritdoc/>
 	public Maybe<TValue> GetOrCreate<TValue>(TKey key, Func<TValue> valueFactory) =>
-		GetOrCreate(key, () => M.Wrap(valueFactory()), new());
+		GetOrCreate(key, () => M.Wrap(valueFactory()), DefaultOptions);
 
 	/// <inheritdoc/>
 	public Maybe<TValue> GetOrCreate<TValue>(TKey key, Func<TValue> valueFactory, MemoryCacheEntryOptions opt) =>
@@ -123,7 +127,7 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : WrapCache, IWrapCache<
 
 	/// <inheritdoc/>
 	public Maybe<TValue> GetOrCreate<TValue>(TKey key, Func<Maybe<TValue>> valueFactory) =>
-		GetOrCreate(key, valueFactory, new());
+		GetOrCreate(key, valueFactory, DefaultOptions);
 
 	/// <inheritdoc/>
 	public Maybe<TValue> GetOrCreate<TValue>(TKey key, Func<Maybe<TValue>> valueFactory, MemoryCacheEntryOptions opt)
@@ -182,7 +186,7 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : WrapCache, IWrapCache<
 
 	/// <inheritdoc/>
 	public Task<Maybe<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<TValue>> valueFactory) =>
-		GetOrCreateAsync(key, async () => M.Wrap(await valueFactory()), new());
+		GetOrCreateAsync(key, async () => M.Wrap(await valueFactory()), DefaultOptions);
 
 	/// <inheritdoc/>
 	public Task<Maybe<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<TValue>> valueFactory, MemoryCacheEntryOptions opt) =>
@@ -190,7 +194,7 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : WrapCache, IWrapCache<
 
 	/// <inheritdoc/>
 	public Task<Maybe<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<Maybe<TValue>>> valueFactory) =>
-		GetOrCreateAsync(key, valueFactory, new());
+		GetOrCreateAsync(key, valueFactory, DefaultOptions);
 
 	/// <inheritdoc/>
 	public async Task<Maybe<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<Maybe<TValue>>> valueFactory, MemoryCacheEntryOptions opt)

@@ -297,6 +297,37 @@ public class Format_Tests
 				// Assert
 				Assert.Equal($"{zero} , {v0} , {v1}", result);
 			}
+
+			[Fact]
+			public void Numbered_First__Replaces_With_Values_In_Order()
+			{
+				// Arrange
+				const string format = "{0} , {one} , {two}";
+				var v0 = Rnd.Int;
+				var v1 = Rnd.Int;
+				var v2 = Rnd.Int;
+				var values = new[] { v0, v1, v2 };
+
+				// Act
+				var result = F.Format(format, values);
+
+				// Assert
+				Assert.Equal($"{v0} , {v1} , {v2}", result);
+			}
+
+			[Theory]
+			[InlineData("{A} has {Length}", "a has {Length}", new object?[] { "a", null })]
+			[InlineData("{0} and {5}", "{0} and {5}", new object?[] { null })]
+			public void Null_Value__Keeps_Placeholder(string format, string expected, object?[] values)
+			{
+				// Arrange
+
+				// Act
+				var result = F.Format(format, values);
+
+				// Assert
+				Assert.Equal(expected, result);
+			}
 		}
 	}
 }

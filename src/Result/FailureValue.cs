@@ -3,6 +3,7 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using Wrap.Logging;
 
 namespace Wrap;
@@ -29,6 +30,11 @@ public readonly record struct FailureValue
 	/// <summary>
 	/// [Optional] Exception object.
 	/// </summary>
+	/// <remarks>
+	/// Left out of JSON: <c>System.Text.Json</c> cannot write an exception that has been thrown, and its details should not
+	/// reach clients.
+	/// </remarks>
+	[JsonIgnore]
 	public readonly Exception? Exception { get; init; }
 
 	/// <summary>
