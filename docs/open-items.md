@@ -21,7 +21,7 @@ Last checked against the code on 28 November 2026.
 ### After 2.0.0
 
 - [ ] Decide whether to add `Microsoft.CodeAnalysis.PublicApiAnalyzers`, so every change to the public API shows in review.
-- [ ] Once 1.4.1 is released from `v1` (#161), copy its CHANGELOG entry to `main`, between 2.0.0 and 1.4.0.
+- [x] Once 1.4.1 is released from `v1` (#161), copy its CHANGELOG entry to `main`, between 2.0.0 and 1.4.0.
 
 ## Never checked
 
