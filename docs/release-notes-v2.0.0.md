@@ -1,6 +1,6 @@
 Wrap 2 is built on C# 15 union types and targets .NET 11 only. Wrap 1.x stays on a maintenance branch for .NET 8, 9, 10 and 11, and gets fixes only.
 
-These notes cover every change since 1.4.0, including the five 2.0.0 betas and the release candidates. The [CHANGELOG](https://github.com/bfren/wrap/blob/main/CHANGELOG.md) has the detail and what to use instead of each removed member.
+These notes cover every change since 1.4.0, including the five 2.0.0 betas and the three release candidates. The [CHANGELOG](https://github.com/bfren/wrap/blob/main/CHANGELOG.md) has the detail and what to use instead of each removed member.
 
 ## Breaking changes
 * Targeting .NET 11 only
@@ -48,7 +48,6 @@ These notes cover every change since 1.4.0, including the five 2.0.0 betas and t
 * Reading whole `decimal` values and 16-byte Guid arrays in the Dapper ID handlers
 * Fixing `GetOrCreate` when `IMemoryCache` has a `SizeLimit`, and saying in the docs that entries have no expiry unless the options set one
 * Binding MVC string values directly, without a JSON round trip
-* Fixing CS8631 in generated `[Failure]` methods with an `Exception` parameter in a generic class constrained to `Exception?`
 * Fixing `F.Format` with mixed numbered and named placeholders, and with a `null` argument
 * Fixing `FileNotFoundException` in `Wrap.Id.Testing` by packaging the `Rnd` dependency, now 11.0.0
 * Fixing `ToString()` on an unset `Monad<string>` and `HiddenForMonad` with a `null` ID
@@ -59,4 +58,4 @@ These notes cover every change since 1.4.0, including the five 2.0.0 betas and t
 * Trimming `.editorconfig` to the settings that differ from the .NET defaults
 
 
-**Full Changelog**: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0-rc.3
+**Full Changelog**: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0
