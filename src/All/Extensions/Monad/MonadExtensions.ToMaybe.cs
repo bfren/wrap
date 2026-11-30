@@ -22,8 +22,8 @@ public static partial class MonadExtensions
 		@this.Value;
 
 	/// <inheritdoc cref="ToMaybe{T}(IMonad{T})"/>
-	public static Task<Maybe<T>> ToMaybeAsync<T>(this Task<IMonad<T>> @this) =>
-		@this.Then(x => x.ToMaybe());
+	public static async Task<Maybe<T>> ToMaybeAsync<T>(this Task<IMonad<T>> @this) =>
+		(await @this).ToMaybe();
 
 	/// <inheritdoc cref="ToMaybe{T}(IMonad{T})"/>
 	/// <returns>One <see cref="Maybe{T}"/> for each monad in <paramref name="this"/> that is not <see langword="null"/>.</returns>
@@ -43,6 +43,6 @@ public static partial class MonadExtensions
 		ToMaybe(@this);
 
 	/// <inheritdoc cref="ToMaybe{T}(IMonad{T})"/>
-	public static Task<IEnumerable<Maybe<T>>> ToMaybeAsync<T>(this Task<IEnumerable<IMonad<T>>> @this) =>
-		@this.Then(x => x.ToMaybe());
+	public static async Task<IEnumerable<Maybe<T>>> ToMaybeAsync<T>(this Task<IEnumerable<IMonad<T>>> @this) =>
+		[.. (await @this).ToMaybe()];
 }

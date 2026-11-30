@@ -25,7 +25,7 @@ public static partial class UnsafeExtensions
 		@this.Value.TryGetRight(out var right) ? M.Wrap(right) : default;
 
 	/// <inheritdoc cref="Discard{TEither, TLeft, TRight}(Unsafe{TEither, TLeft, TRight})"/>
-	public static Task<Maybe<TRight>> DiscardAsync<TEither, TLeft, TRight>(this Task<Unsafe<TEither, TLeft, TRight>> @this)
+	public static async Task<Maybe<TRight>> DiscardAsync<TEither, TLeft, TRight>(this Task<Unsafe<TEither, TLeft, TRight>> @this)
 		where TEither : IEither<TLeft, TRight> =>
-		@this.Then(x => x.Discard());
+		(await @this).Discard();
 }

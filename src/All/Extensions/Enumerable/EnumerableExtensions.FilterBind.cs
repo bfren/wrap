@@ -60,19 +60,19 @@ public static partial class EnumerableExtensions
 
 	/// <inheritdoc cref="FilterBind{T, TReturn}(IEnumerable{Maybe{T}}, Func{T, bool}, Func{T, Maybe{TReturn}})"/>
 	[Obsolete("Use Values().Where(fTest).Select(f).Values()")]
-	public static Task<IEnumerable<Maybe<TReturn>>> FilterBindAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this,
+	public static async Task<IEnumerable<Maybe<TReturn>>> FilterBindAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, Maybe<TReturn>> f
 	) =>
-		@this.Then(x => x.FilterBind(fTest, f));
+		[.. (await @this).FilterBind(fTest, f)];
 
 	/// <inheritdoc cref="FilterBind{T, TReturn}(IEnumerable{Maybe{T}}, Func{T, bool}, Func{T, Maybe{TReturn}})"/>
 	[Obsolete("Use Values().Where(fTest).Select(f).Values()")]
-	public static Task<IEnumerable<Maybe<TReturn>>> FilterBindAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this,
+	public static async Task<IEnumerable<Maybe<TReturn>>> FilterBindAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, Task<Maybe<TReturn>>> f
 	) =>
-		@this.Then(x => x.FilterBindAsync(fTest, f));
+		await (await @this).FilterBindAsync(fTest, f);
 
 	#endregion
 
@@ -127,19 +127,19 @@ public static partial class EnumerableExtensions
 
 	/// <inheritdoc cref="FilterBind{T, TReturn}(IEnumerable{Result{T}}, Func{T, bool}, Func{T, Result{TReturn}})"/>
 	[Obsolete("Use Values().Where(fTest).Select(f).Values()")]
-	public static Task<IEnumerable<Result<TReturn>>> FilterBindAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this,
+	public static async Task<IEnumerable<Result<TReturn>>> FilterBindAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, Result<TReturn>> f
 	) =>
-		@this.Then(x => x.FilterBind(fTest, f));
+		[.. (await @this).FilterBind(fTest, f)];
 
 	/// <inheritdoc cref="FilterBind{T, TReturn}(IEnumerable{Result{T}}, Func{T, bool}, Func{T, Result{TReturn}})"/>
 	[Obsolete("Use Values().Where(fTest).Select(f).Values()")]
-	public static Task<IEnumerable<Result<TReturn>>> FilterBindAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this,
+	public static async Task<IEnumerable<Result<TReturn>>> FilterBindAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, Task<Result<TReturn>>> f
 	) =>
-		@this.Then(x => x.FilterBindAsync(fTest, f));
+		await (await @this).FilterBindAsync(fTest, f);
 
 	#endregion
 }

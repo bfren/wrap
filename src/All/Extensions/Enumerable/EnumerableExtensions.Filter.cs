@@ -34,8 +34,8 @@ public static partial class EnumerableExtensions
 
 	/// <inheritdoc cref="Filter{T}(IEnumerable{Maybe{T}})"/>
 	[Obsolete("Use ValuesAsync()")]
-	public static Task<IEnumerable<Maybe<T>>> FilterAsync<T>(this Task<IEnumerable<Maybe<T>>> @this) =>
-		@this.Then(x => x.Filter());
+	public static async Task<IEnumerable<Maybe<T>>> FilterAsync<T>(this Task<IEnumerable<Maybe<T>>> @this) =>
+		[.. (await @this).Filter()];
 
 	/// <summary>
 	/// Keep the <see cref="Some{T}"/> items whose value passes <paramref name="fTest"/>.
@@ -78,13 +78,13 @@ public static partial class EnumerableExtensions
 
 	/// <inheritdoc cref="Filter{T}(IEnumerable{Maybe{T}}, Func{T, bool})"/>
 	[Obsolete("Use Values().Where(fTest)")]
-	public static Task<IEnumerable<Maybe<T>>> FilterAsync<T>(this Task<IEnumerable<Maybe<T>>> @this, Func<T, bool> fTest) =>
-		@this.Then(x => x.Filter(fTest));
+	public static async Task<IEnumerable<Maybe<T>>> FilterAsync<T>(this Task<IEnumerable<Maybe<T>>> @this, Func<T, bool> fTest) =>
+		[.. (await @this).Filter(fTest)];
 
 	/// <inheritdoc cref="Filter{T}(IEnumerable{Maybe{T}}, Func{T, bool})"/>
 	[Obsolete("Use Values().Where(fTest)")]
-	public static Task<IEnumerable<Maybe<T>>> FilterAsync<T>(this Task<IEnumerable<Maybe<T>>> @this, Func<T, Task<bool>> fTest) =>
-		@this.Then(x => x.FilterAsync(fTest));
+	public static async Task<IEnumerable<Maybe<T>>> FilterAsync<T>(this Task<IEnumerable<Maybe<T>>> @this, Func<T, Task<bool>> fTest) =>
+		await (await @this).FilterAsync(fTest);
 
 	#endregion
 
@@ -131,13 +131,13 @@ public static partial class EnumerableExtensions
 
 	/// <inheritdoc cref="Filter{T}(IEnumerable{Result{T}}, Func{T, bool})"/>
 	[Obsolete("Use Values().Where(fTest)")]
-	public static Task<IEnumerable<Result<T>>> FilterAsync<T>(this Task<IEnumerable<Result<T>>> @this, Func<T, bool> fTest) =>
-		@this.Then(x => x.Filter(fTest));
+	public static async Task<IEnumerable<Result<T>>> FilterAsync<T>(this Task<IEnumerable<Result<T>>> @this, Func<T, bool> fTest) =>
+		[.. (await @this).Filter(fTest)];
 
 	/// <inheritdoc cref="Filter{T}(IEnumerable{Result{T}}, Func{T, bool})"/>
 	[Obsolete("Use Values().Where(fTest)")]
-	public static Task<IEnumerable<Result<T>>> FilterAsync<T>(this Task<IEnumerable<Result<T>>> @this, Func<T, Task<bool>> fTest) =>
-		@this.Then(x => x.FilterAsync(fTest));
+	public static async Task<IEnumerable<Result<T>>> FilterAsync<T>(this Task<IEnumerable<Result<T>>> @this, Func<T, Task<bool>> fTest) =>
+		await (await @this).FilterAsync(fTest);
 
 	#endregion
 }

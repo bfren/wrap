@@ -151,6 +151,8 @@ Every `…Async` extension has one overload for each sync/async mix of its callb
 - On `Maybe<T>`, `Result<T>` or `Either<TLeft, TRight>`, every mix except all-sync, which is the non-async method. With n callbacks that is 2ⁿ − 1 overloads.
 - On `Task<…>`, every mix including all-sync, which is 2ⁿ overloads.
 
+Fewer allocations beat neater syntax. An `…Async` form on a `Task<…>` receiver awaits it directly: `async … => (await @this).X(…)`, or `await (await @this).XAsync(…)`. Never pass a lambda to a helper that awaits for you (Wrap had one, `Then`, and removed it): a lambda that captures a callback or argument allocates a closure on every call, and one that captures nothing saves nothing. A list form whose sync method is lazy returns a finished list, `[.. (await @this).X(…)]`, so nothing runs after the caller stops awaiting.
+
 A callback is sync as `Action<…>`/`Func<…, TReturn>` and async as `Func<…, Task>`/`Func<…, Task<TReturn>>`, and a predicate is `Func<T, bool>` or `Func<T, Task<bool>>`. Order overloads by receiver (value, then `Task<…>`), then count through the callbacks from all-sync to all-async with the last callback changing fastest. `MatchIf` is the exception: it groups by `fNone`/`fFail` first, then by receiver. The `Match` extensions are the public API: the static `M.Match`, `R.Match` and `E.Match` functions behind them are internal.
 
 Exceptions:

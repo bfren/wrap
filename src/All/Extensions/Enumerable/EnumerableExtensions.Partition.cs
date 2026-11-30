@@ -28,6 +28,6 @@ public static partial class EnumerableExtensions
 	}
 
 	/// <inheritdoc cref="Partition{T}(IEnumerable{Result{T}})"/>
-	public static Task<(IEnumerable<T> Values, IEnumerable<Failure> Failures)> PartitionAsync<T>(this Task<IEnumerable<Result<T>>> @this) =>
-		@this.Then(Partition);
+	public static async Task<(IEnumerable<T> Values, IEnumerable<Failure> Failures)> PartitionAsync<T>(this Task<IEnumerable<Result<T>>> @this) =>
+		Partition(await @this);
 }

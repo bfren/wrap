@@ -29,6 +29,6 @@ public static partial class EnumerableExtensions
 	}
 
 	/// <inheritdoc cref="Failures{T}(IEnumerable{Result{T}})"/>
-	public static Task<IEnumerable<Failure>> FailuresAsync<T>(this Task<IEnumerable<Result<T>>> @this) =>
-		@this.Then(Failures);
+	public static async Task<IEnumerable<Failure>> FailuresAsync<T>(this Task<IEnumerable<Result<T>>> @this) =>
+		[.. Failures(await @this)];
 }

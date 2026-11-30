@@ -31,8 +31,8 @@ public static partial class EnumerableExtensions
 	}
 
 	/// <inheritdoc cref="Values{T}(IEnumerable{Maybe{T}})"/>
-	public static Task<IEnumerable<T>> ValuesAsync<T>(this Task<IEnumerable<Maybe<T>>> @this) =>
-		@this.Then(Values);
+	public static async Task<IEnumerable<T>> ValuesAsync<T>(this Task<IEnumerable<Maybe<T>>> @this) =>
+		[.. Values(await @this)];
 
 	#endregion
 
@@ -59,8 +59,8 @@ public static partial class EnumerableExtensions
 	}
 
 	/// <inheritdoc cref="Values{T}(IEnumerable{Result{T}})"/>
-	public static Task<IEnumerable<T>> ValuesAsync<T>(this Task<IEnumerable<Result<T>>> @this) =>
-		@this.Then(Values);
+	public static async Task<IEnumerable<T>> ValuesAsync<T>(this Task<IEnumerable<Result<T>>> @this) =>
+		[.. Values(await @this)];
 
 	#endregion
 }

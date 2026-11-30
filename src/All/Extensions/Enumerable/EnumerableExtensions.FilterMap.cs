@@ -60,19 +60,19 @@ public static partial class EnumerableExtensions
 
 	/// <inheritdoc cref="FilterMap{T, TReturn}(IEnumerable{Maybe{T}}, Func{T, bool}, Func{T, TReturn})"/>
 	[Obsolete("Use Values().Where(fTest).Select(f)")]
-	public static Task<IEnumerable<Maybe<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this,
+	public static async Task<IEnumerable<Maybe<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, TReturn> f
 	) =>
-		@this.Then(x => x.FilterMap(fTest, f));
+		[.. (await @this).FilterMap(fTest, f)];
 
 	/// <inheritdoc cref="FilterMap{T, TReturn}(IEnumerable{Maybe{T}}, Func{T, bool}, Func{T, TReturn})"/>
 	[Obsolete("Use Values().Where(fTest).Select(f)")]
-	public static Task<IEnumerable<Maybe<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this,
+	public static async Task<IEnumerable<Maybe<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, Task<TReturn>> f
 	) =>
-		@this.Then(x => x.FilterMapAsync(fTest, f));
+		await (await @this).FilterMapAsync(fTest, f);
 
 	#endregion
 
@@ -128,19 +128,19 @@ public static partial class EnumerableExtensions
 
 	/// <inheritdoc cref="FilterMap{T, TReturn}(IEnumerable{Result{T}}, Func{T, bool}, Func{T, TReturn})"/>
 	[Obsolete("Use Values().Where(fTest).Select(f)")]
-	public static Task<IEnumerable<Result<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this,
+	public static async Task<IEnumerable<Result<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, TReturn> f
 	) =>
-		@this.Then(x => x.FilterMap(fTest, f));
+		[.. (await @this).FilterMap(fTest, f)];
 
 	/// <inheritdoc cref="FilterMap{T, TReturn}(IEnumerable{Result{T}}, Func{T, bool}, Func{T, TReturn})"/>
 	[Obsolete("Use Values().Where(fTest).Select(f)")]
-	public static Task<IEnumerable<Result<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this,
+	public static async Task<IEnumerable<Result<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, Task<TReturn>> f
 	) =>
-		@this.Then(x => x.FilterMapAsync(fTest, f));
+		await (await @this).FilterMapAsync(fTest, f);
 
 	#endregion
 }

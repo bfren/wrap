@@ -46,12 +46,12 @@ public static partial class EnumerableExtensions
 	}
 
 	/// <inheritdoc cref="Map{T, TReturn}(IEnumerable{Maybe{T}}, Func{T, TReturn})"/>
-	public static Task<IEnumerable<Maybe<TReturn>>> MapAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this, Func<T, TReturn> f) =>
-		@this.Then(x => x.Map(f));
+	public static async Task<IEnumerable<Maybe<TReturn>>> MapAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this, Func<T, TReturn> f) =>
+		[.. (await @this).Map(f)];
 
 	/// <inheritdoc cref="Map{T, TReturn}(IEnumerable{Maybe{T}}, Func{T, TReturn})"/>
-	public static Task<IEnumerable<Maybe<TReturn>>> MapAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this, Func<T, Task<TReturn>> f) =>
-		@this.Then(x => x.MapAsync(f));
+	public static async Task<IEnumerable<Maybe<TReturn>>> MapAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this, Func<T, Task<TReturn>> f) =>
+		await (await @this).MapAsync(f);
 
 	#endregion
 
@@ -92,12 +92,12 @@ public static partial class EnumerableExtensions
 	}
 
 	/// <inheritdoc cref="Map{T, TReturn}(IEnumerable{Result{T}}, Func{T, TReturn})"/>
-	public static Task<IEnumerable<Result<TReturn>>> MapAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this, Func<T, TReturn> f) =>
-		@this.Then(x => x.Map(f));
+	public static async Task<IEnumerable<Result<TReturn>>> MapAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this, Func<T, TReturn> f) =>
+		[.. (await @this).Map(f)];
 
 	/// <inheritdoc cref="Map{T, TReturn}(IEnumerable{Result{T}}, Func{T, TReturn})"/>
-	public static Task<IEnumerable<Result<TReturn>>> MapAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this, Func<T, Task<TReturn>> f) =>
-		@this.Then(x => x.MapAsync(f));
+	public static async Task<IEnumerable<Result<TReturn>>> MapAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this, Func<T, Task<TReturn>> f) =>
+		await (await @this).MapAsync(f);
 
 	#endregion
 }

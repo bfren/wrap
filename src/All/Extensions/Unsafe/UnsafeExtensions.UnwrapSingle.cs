@@ -49,8 +49,8 @@ public static partial class UnsafeExtensions
 		};
 
 	/// <inheritdoc cref="UnwrapSingle{TEither, TLeft, TRight, TSingle}(Unsafe{TEither, TLeft, TRight}, Func{TLeft, TSingle})"/>
-	public static Task<TSingle> UnwrapSingleAsync<TEither, TLeft, TRight, TSingle>(this Task<Unsafe<TEither, TLeft, TRight>> @this, Func<TLeft, TSingle> fLeft)
+	public static async Task<TSingle> UnwrapSingleAsync<TEither, TLeft, TRight, TSingle>(this Task<Unsafe<TEither, TLeft, TRight>> @this, Func<TLeft, TSingle> fLeft)
 		where TEither : IEither<TLeft, TRight>
 		where TRight : IEnumerable<TSingle> =>
-		@this.Then(x => x.UnwrapSingle(fLeft));
+		(await @this).UnwrapSingle(fLeft);
 }
