@@ -13,6 +13,7 @@
     <PackageVersion Include="Wrap.Caching" Version="$(WrapVersion)" />
     <PackageVersion Include="Wrap.Id.Dapper" Version="$(WrapVersion)" />
     <PackageVersion Include="Wrap.Mvc" Version="$(WrapVersion)" />
+    <PackageVersion Include="Wrap.Obsolete" Version="$(WrapVersion)" />
     <PackageVersion Include="Wrap.Testing" Version="$(WrapVersion)" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>

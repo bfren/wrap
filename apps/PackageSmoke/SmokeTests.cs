@@ -98,6 +98,16 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void Obsolete_Names_Compile_Through_Obsolete_Package()
+	{
+#pragma warning disable CS0618 // checks the Wrap.Obsolete package
+		M.Wrap(1).MapIf(x => x > 0, x => x + 1).AssertSome(2);
+		Assert.Equal(3, default(Maybe<int>).Unwrap(() => 3));
+		Assert.Equal(4, R.Fail<int>("x").Unwrap(_ => 4));
+#pragma warning restore CS0618
+	}
+
+	[Fact]
 	public void Unwrap_Expect_And_Foreach_Work_As_In_Rust()
 	{
 		Assert.Equal(1, R.Wrap(1).Unwrap());

@@ -15,6 +15,7 @@
     <PackageReference Include="Wrap.Caching" />
     <PackageReference Include="Wrap.Id.Dapper" />
     <PackageReference Include="Wrap.Mvc" />
+    <PackageReference Include="Wrap.Obsolete" />
     <PackageReference Include="Wrap.Testing" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
