@@ -1,5 +1,5 @@
 {
-  "Benchmarks.EnumerableBenchmarks.MaybeFilter": 21664,
+  "Benchmarks.EnumerableBenchmarks.MaybeFilter": 10888,
   "Benchmarks.EnumerableBenchmarks.MaybeFilterMap": 21680,
   "Benchmarks.EnumerableBenchmarks.MaybeIterate": 0,
   "Benchmarks.EnumerableBenchmarks.MaybeMap": 12112,

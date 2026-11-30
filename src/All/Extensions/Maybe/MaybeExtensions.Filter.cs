@@ -19,8 +19,9 @@ public static partial class MaybeExtensions
 	public static Maybe<T> Filter<T>(this Maybe<T> @this, Func<T, bool> fTest) =>
 		@this switch
 		{
+			// return @this, not x: converting the Some<T> struct back to Maybe<T> boxes it again
 			Some<T> x when fTest(x.Value) =>
-				x,
+				@this,
 
 			_ =>
 				M.None
@@ -31,7 +32,7 @@ public static partial class MaybeExtensions
 		@this switch
 		{
 			Some<T> x when await fTest(x.Value) =>
-				x,
+				@this,
 
 			_ =>
 				M.None
@@ -39,23 +40,9 @@ public static partial class MaybeExtensions
 
 	/// <inheritdoc cref="Filter{T}(Maybe{T}, Func{T, bool})"/>
 	public static async Task<Maybe<T>> FilterAsync<T>(this Task<Maybe<T>> @this, Func<T, bool> fTest) =>
-		await @this switch
-		{
-			Some<T> x when fTest(x.Value) =>
-				x,
-
-			_ =>
-				M.None
-		};
+		(await @this).Filter(fTest);
 
 	/// <inheritdoc cref="Filter{T}(Maybe{T}, Func{T, bool})"/>
 	public static async Task<Maybe<T>> FilterAsync<T>(this Task<Maybe<T>> @this, Func<T, Task<bool>> fTest) =>
-		await @this switch
-		{
-			Some<T> x when await fTest(x.Value) =>
-				x,
-
-			_ =>
-				M.None
-		};
+		await (await @this).FilterAsync(fTest);
 }
