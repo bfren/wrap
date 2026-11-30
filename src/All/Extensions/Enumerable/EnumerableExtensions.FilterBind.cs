@@ -30,7 +30,7 @@ public static partial class EnumerableExtensions
 	{
 		foreach (var item in @this)
 		{
-			if (item.BindIf(fTest, f) is Some<TReturn>(var value))
+			if (item.Filter(fTest).Bind(f) is Some<TReturn>(var value))
 			{
 				yield return value;
 			}
@@ -47,7 +47,7 @@ public static partial class EnumerableExtensions
 
 		foreach (var item in @this)
 		{
-			if ((await item.BindIfAsync(fTest, f)) is Some<TReturn>(var value))
+			if ((await item.Filter(fTest).BindAsync(f)) is Some<TReturn>(var value))
 			{
 				items.Add(value);
 			}
@@ -93,7 +93,7 @@ public static partial class EnumerableExtensions
 	{
 		foreach (var item in @this)
 		{
-			if (item.BindIf(fTest, f) is Ok<TReturn>(var x))
+			if (item.Filter(fTest).Bind(f) is Ok<TReturn>(var x))
 			{
 				yield return x;
 			}
@@ -110,7 +110,7 @@ public static partial class EnumerableExtensions
 
 		foreach (var item in @this)
 		{
-			if ((await item.BindIfAsync(fTest, f)) is Ok<TReturn>(var x))
+			if ((await item.Filter(fTest).BindAsync(f)) is Ok<TReturn>(var x))
 			{
 				items.Add(x);
 			}

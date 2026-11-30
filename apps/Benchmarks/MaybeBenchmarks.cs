@@ -84,6 +84,7 @@ public class MaybeBenchmarks
 		return 0;
 	}
 
+#pragma warning disable CS0618 // obsolete in 2.x, kept to compare with Wrap 1.x until they are removed in 3.0
 	[Benchmark]
 	public Maybe<int> If() =>
 		some.If(x => x > 0, x => M.Wrap(x + 1));
@@ -95,12 +96,15 @@ public class MaybeBenchmarks
 	[Benchmark]
 	public int MatchIf() =>
 		some.MatchIf(() => 0, x => x > 0, x => x, x => x + 1);
+#pragma warning restore CS0618
 
 	[Benchmark]
 	public Result<int> ToResult() =>
 		none.ToResult("MaybeBenchmarks", "ToResult");
 
+#pragma warning disable CS0618 // also built against Wrap 1.x, which has no UnwrapOrElse
 	[Benchmark]
 	public int UnwrapNone() =>
 		none.Unwrap(() => 0);
+#pragma warning restore CS0618
 }

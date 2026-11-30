@@ -60,11 +60,26 @@ public readonly partial struct Maybe<T>
 	#region Unwrap
 
 	/// <summary>
+	/// Return the value if this is a <see cref="Some{T}"/>, otherwise <paramref name="valueIfNone"/>.
+	/// </summary>
+	/// <param name="valueIfNone">The value to use if this is <see cref="None"/>.</param>
+	/// <returns>The <see cref="Some{T}"/> value, or <paramref name="valueIfNone"/>.</returns>
+	public T UnwrapOr(T valueIfNone) =>
+		this switch
+		{
+			Some<T> x =>
+				x.Value,
+
+			None =>
+				valueIfNone
+		};
+
+	/// <summary>
 	/// Return the value if this is a <see cref="Some{T}"/>, otherwise the value returned by <paramref name="fNone"/>.
 	/// </summary>
 	/// <param name="fNone">Returns the value to use if this is <see cref="None"/>.</param>
 	/// <returns>The <see cref="Some{T}"/> value, or the value returned by <paramref name="fNone"/>.</returns>
-	public T Unwrap(Func<T> fNone) =>
+	public T UnwrapOrElse(Func<T> fNone) =>
 		this switch
 		{
 			Some<T> x =>
@@ -73,6 +88,11 @@ public readonly partial struct Maybe<T>
 			None =>
 				fNone()
 		};
+
+	/// <inheritdoc cref="UnwrapOrElse(Func{T})"/>
+	[Obsolete("Use UnwrapOrElse()")]
+	public T Unwrap(Func<T> fNone) =>
+		UnwrapOrElse(fNone);
 
 	#endregion
 

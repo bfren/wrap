@@ -27,76 +27,20 @@ public static partial class ResultExtensions
 	/// </returns>
 	[Obsolete("Use Filter(fTest).Map(f)")]
 	public static Result<TReturn> MapIf<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, TReturn> f) =>
-		@this switch
-		{
-			Ok<T> x =>
-				fTest(x.Value) switch
-				{
-					true =>
-						R.Try(f, x.Value, R.DefaultExceptionHandler),
+		@this.Filter(fTest).Map(f);
 
-					false =>
-						R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(MapIf))
-				},
-
-			{ } x =>
-				x.PassFailure<TReturn>()
-		};
+	/// <inheritdoc cref="MapIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use Filter(fTest).MapAsync(f)")]
+	public static Task<Result<TReturn>> MapIfAsync<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
+		@this.Filter(fTest).MapAsync(f);
 
 	/// <inheritdoc cref="MapIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, TReturn})"/>
 	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
-	public static async Task<Result<TReturn>> MapIfAsync<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
-		@this switch
-		{
-			Ok<T> x =>
-				fTest(x.Value) switch
-				{
-					true =>
-						await R.TryAsync(f, x.Value, R.DefaultExceptionHandler),
-
-					false =>
-						R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(MapIf))
-				},
-
-			{ } x =>
-				x.PassFailure<TReturn>()
-		};
+	public static Task<Result<TReturn>> MapIfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, TReturn> f) =>
+		@this.FilterAsync(fTest).MapAsync(f);
 
 	/// <inheritdoc cref="MapIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, TReturn})"/>
 	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
-	public static async Task<Result<TReturn>> MapIfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, TReturn> f) =>
-		await @this switch
-		{
-			Ok<T> x =>
-				fTest(x.Value) switch
-				{
-					true =>
-						R.Try(f, x.Value, R.DefaultExceptionHandler),
-
-					false =>
-						R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(MapIf))
-				},
-
-			{ } x =>
-				x.PassFailure<TReturn>()
-		};
-
-	/// <inheritdoc cref="MapIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, TReturn})"/>
-	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
-	public static async Task<Result<TReturn>> MapIfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
-		await @this switch
-		{
-			Ok<T> x =>
-				fTest(x.Value) switch
-				{
-					true =>
-						await R.TryAsync(f, x.Value, R.DefaultExceptionHandler),
-
-					false =>
-						R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(MapIf))
-				},
-
-			{ } x =>
-				x.PassFailure<TReturn>()
-		};
+	public static Task<Result<TReturn>> MapIfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
+		@this.FilterAsync(fTest).MapAsync(f);
 }

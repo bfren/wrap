@@ -20,20 +20,20 @@ public static partial class MaybeExtensions
 	/// <returns>The original value of <paramref name="this"/>.</returns>
 	[Obsolete("Use InspectNone()")]
 	public static Maybe<T> IfNone<T>(this Maybe<T> @this, Action f) =>
-		@this.Audit(fNone: f, fSome: null);
+		@this.InspectNone(f);
 
 	/// <inheritdoc cref="IfNone{T}(Maybe{T}, Action)"/>
 	[Obsolete("Use InspectNoneAsync()")]
 	public static Task<Maybe<T>> IfNoneAsync<T>(this Maybe<T> @this, Func<Task> f) =>
-		@this.AuditAsync(fNone: f, fSome: null);
+		@this.InspectNoneAsync(f);
 
 	/// <inheritdoc cref="IfNone{T}(Maybe{T}, Action)"/>
 	[Obsolete("Use InspectNoneAsync()")]
 	public static Task<Maybe<T>> IfNoneAsync<T>(this Task<Maybe<T>> @this, Action f) =>
-		@this.AuditAsync(fNone: f, fSome: null);
+		@this.InspectNoneAsync(f);
 
 	/// <inheritdoc cref="IfNone{T}(Maybe{T}, Action)"/>
 	[Obsolete("Use InspectNoneAsync()")]
 	public static Task<Maybe<T>> IfNoneAsync<T>(this Task<Maybe<T>> @this, Func<Task> f) =>
-		@this.AuditAsync(fNone: f, fSome: null);
+		@this.InspectNoneAsync(f);
 }

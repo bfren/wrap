@@ -65,11 +65,27 @@ public readonly partial struct Result<T>
 	#region Unwrap
 
 	/// <summary>
+	/// Return the value if this is an <see cref="Ok{T}"/>, otherwise <paramref name="valueIfFailure"/>.
+	/// </summary>
+	/// <param name="valueIfFailure">The value to use if this is a <see cref="Failure"/>.</param>
+	/// <returns>The <see cref="Ok{T}"/> value, or <paramref name="valueIfFailure"/>.</returns>
+	public T UnwrapOr(T valueIfFailure) =>
+		this switch
+		{
+			Ok<T> x =>
+				x.Value,
+
+			// a discard, not `Failure =>`, for the same reason as UnwrapOrElse
+			_ =>
+				valueIfFailure
+		};
+
+	/// <summary>
 	/// Return the value if this is an <see cref="Ok{T}"/>, otherwise the value returned by <paramref name="fFail"/>.
 	/// </summary>
 	/// <param name="fFail">Returns the value to use, given the <see cref="Failure"/>.</param>
 	/// <returns>The <see cref="Ok{T}"/> value, or the value returned by <paramref name="fFail"/>.</returns>
-	public T Unwrap(Func<Failure, T> fFail) =>
+	public T UnwrapOrElse(Func<Failure, T> fFail) =>
 		this switch
 		{
 			Ok<T> x =>
@@ -81,13 +97,22 @@ public readonly partial struct Result<T>
 				fFail(GetFailure())
 		};
 
+	/// <inheritdoc cref="UnwrapOrElse(Func{Failure, T})"/>
+	[Obsolete("Use UnwrapOrElse()")]
+	public T Unwrap(Func<Failure, T> fFail) =>
+		UnwrapOrElse(fFail);
+
 	/// <summary>
 	/// Return the value if this is an <see cref="Ok{T}"/>, otherwise run <paramref name="fFail"/>
 	/// and return the value returned by <paramref name="fValue"/>.
 	/// </summary>
+	/// <remarks>
+	/// Unlike the replacement chain, an exception thrown by <paramref name="fFail"/> is not ignored.
+	/// </remarks>
 	/// <param name="fFail">Action to run with the <see cref="Failure"/>, for example to log it.</param>
 	/// <param name="fValue">Returns the value to use if this is a <see cref="Failure"/>.</param>
 	/// <returns>The <see cref="Ok{T}"/> value, or the value returned by <paramref name="fValue"/>.</returns>
+	[Obsolete("Use InspectFailure(fFail).UnwrapOrElse(_ => fValue())")]
 	public T Unwrap(Action<Failure> fFail, Func<T> fValue)
 	{
 		switch (this)

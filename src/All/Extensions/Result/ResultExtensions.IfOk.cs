@@ -20,20 +20,20 @@ public static partial class ResultExtensions
 	/// <returns>The original value of <paramref name="this"/>.</returns>
 	[Obsolete("Use Inspect()")]
 	public static Result<T> IfOk<T>(this Result<T> @this, Action<T> f) =>
-		Audit(@this, fFail: null, fOk: f);
+		@this.Inspect(f);
 
 	/// <inheritdoc cref="IfOk{T}(Result{T}, Action{T})"/>
 	[Obsolete("Use InspectAsync()")]
 	public static Task<Result<T>> IfOkAsync<T>(this Result<T> @this, Func<T, Task> f) =>
-		AuditAsync(@this, fFail: null, fOk: f);
+		@this.InspectAsync(f);
 
 	/// <inheritdoc cref="IfOk{T}(Result{T}, Action{T})"/>
 	[Obsolete("Use InspectAsync()")]
 	public static Task<Result<T>> IfOkAsync<T>(this Task<Result<T>> @this, Action<T> f) =>
-		AuditAsync(@this, fFail: null, fOk: f);
+		@this.InspectAsync(f);
 
 	/// <inheritdoc cref="IfOk{T}(Result{T}, Action{T})"/>
 	[Obsolete("Use InspectAsync()")]
 	public static Task<Result<T>> IfOkAsync<T>(this Task<Result<T>> @this, Func<T, Task> f) =>
-		AuditAsync(@this, fFail: null, fOk: f);
+		@this.InspectAsync(f);
 }

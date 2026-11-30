@@ -30,7 +30,7 @@ public static partial class EnumerableExtensions
 	{
 		foreach (var item in @this)
 		{
-			if (item.MapIf(fTest, f) is Some<TReturn>(var value))
+			if (item.Filter(fTest).Map(f) is Some<TReturn>(var value))
 			{
 				yield return value;
 			}
@@ -47,7 +47,7 @@ public static partial class EnumerableExtensions
 
 		foreach (var item in @this)
 		{
-			if ((await item.MapIfAsync(fTest, f)) is Some<TReturn>(var value))
+			if ((await item.Filter(fTest).MapAsync(f)) is Some<TReturn>(var value))
 			{
 				list.Add(value);
 			}
@@ -78,7 +78,7 @@ public static partial class EnumerableExtensions
 	/// Convert the value of each <see cref="Ok{T}"/> item that passes <paramref name="fTest"/> with <paramref name="f"/>, keeping only <see cref="Ok{T}"/> results.
 	/// </summary>
 	/// <remarks>
-	/// <paramref name="f"/> runs through <see cref="ResultExtensions.MapIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, TReturn})"/>,
+	/// <paramref name="f"/> runs through <see cref="ResultExtensions.Map{T, TReturn}(Result{T}, Func{T, TReturn})"/>,
 	/// so an item whose <paramref name="f"/> throws is dropped. The result is lazy; the async overloads build the whole list.
 	/// </remarks>
 	/// <typeparam name="T">Ok value type.</typeparam>
@@ -94,7 +94,7 @@ public static partial class EnumerableExtensions
 	{
 		foreach (var item in @this)
 		{
-			if (item.MapIf(fTest, f) is Ok<TReturn>(var x))
+			if (item.Filter(fTest).Map(f) is Ok<TReturn>(var x))
 			{
 				yield return x;
 			}
@@ -111,7 +111,7 @@ public static partial class EnumerableExtensions
 
 		foreach (var item in @this)
 		{
-			if ((await item.MapIfAsync(fTest, f)) is Ok<TReturn>(var x))
+			if ((await item.Filter(fTest).MapAsync(f)) is Ok<TReturn>(var x))
 			{
 				list.Add(x);
 			}

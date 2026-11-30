@@ -22,20 +22,20 @@ public static partial class ResultExtensions
 	/// </returns>
 	[Obsolete("Use Filter(fTest).Bind(f)")]
 	public static Result<TReturn> BindIf<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Result<TReturn>> f) =>
-		If(@this, fTest, f, _ => R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(BindIf)));
+		@this.Filter(fTest).Bind(f);
 
 	/// <inheritdoc cref="BindIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, Result{TReturn}})"/>
-	[Obsolete("Use FilterAsync(fTest).BindAsync(f)")]
+	[Obsolete("Use Filter(fTest).BindAsync(f)")]
 	public static Task<Result<TReturn>> BindIfAsync<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Task<Result<TReturn>>> f) =>
-		IfAsync(@this, fTest, f, _ => R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(BindIfAsync)));
+		@this.Filter(fTest).BindAsync(f);
 
 	/// <inheritdoc cref="BindIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, Result{TReturn}})"/>
 	[Obsolete("Use FilterAsync(fTest).BindAsync(f)")]
 	public static Task<Result<TReturn>> BindIfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Result<TReturn>> f) =>
-		IfAsync(@this, fTest, f, _ => R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(BindIfAsync)));
+		@this.FilterAsync(fTest).BindAsync(f);
 
 	/// <inheritdoc cref="BindIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, Result{TReturn}})"/>
 	[Obsolete("Use FilterAsync(fTest).BindAsync(f)")]
 	public static Task<Result<TReturn>> BindIfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Task<Result<TReturn>>> f) =>
-		IfAsync(@this, fTest, f, _ => R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(BindIfAsync)));
+		@this.FilterAsync(fTest).BindAsync(f);
 }

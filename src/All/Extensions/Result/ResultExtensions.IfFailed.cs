@@ -20,20 +20,20 @@ public static partial class ResultExtensions
 	/// <returns>The original value of <paramref name="this"/>.</returns>
 	[Obsolete("Use InspectFailure()")]
 	public static Result<T> IfFailed<T>(this Result<T> @this, Action<Failure> f) =>
-		Audit(@this, fFail: f, fOk: null);
+		@this.InspectFailure(f);
 
 	/// <inheritdoc cref="IfFailed{T}(Result{T}, Action{Failure})"/>
 	[Obsolete("Use InspectFailureAsync()")]
 	public static Task<Result<T>> IfFailedAsync<T>(this Result<T> @this, Func<Failure, Task> f) =>
-		AuditAsync(@this, fFail: f, fOk: null);
+		@this.InspectFailureAsync(f);
 
 	/// <inheritdoc cref="IfFailed{T}(Result{T}, Action{Failure})"/>
 	[Obsolete("Use InspectFailureAsync()")]
 	public static Task<Result<T>> IfFailedAsync<T>(this Task<Result<T>> @this, Action<Failure> f) =>
-		AuditAsync(@this, fFail: f, fOk: null);
+		@this.InspectFailureAsync(f);
 
 	/// <inheritdoc cref="IfFailed{T}(Result{T}, Action{Failure})"/>
 	[Obsolete("Use InspectFailureAsync()")]
 	public static Task<Result<T>> IfFailedAsync<T>(this Task<Result<T>> @this, Func<Failure, Task> f) =>
-		AuditAsync(@this, fFail: f, fOk: null);
+		@this.InspectFailureAsync(f);
 }

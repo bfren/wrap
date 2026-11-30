@@ -27,7 +27,8 @@ Decided in #176, which has the full tables.
 
 - **A name means what it means in Rust, F#, Haskell, Scala and LanguageExt**, so people coming from those don't guess wrong. Where those differ, Rust's name wins if it fits C# and Wrap's own words (`Failure`, `Some`, `None`, `Ok`).
 - **A method that only joins two others is dropped** in favour of the chain (`Filter(fTest).Map(f)`, not `MapIf`), unless its name says more than its steps (`UnwrapOr`, `Inspect`, `OrElse`, `Audit`).
-- **Old names are marked `[Obsolete]` in 2.x, next to their replacements, and removed in 3.0.**
+- **Old names are marked `[Obsolete]` in 2.x, next to their replacements, and removed in 3.0.** Each one calls its replacement, except `If`, `IfNot` and `MatchIf`, where calling `Bind` or `Match` would allocate a closure on every call (the Allocations workflow holds them at 0), and Result's `Unwrap(fFail, fValue)`, where `InspectFailure` would start ignoring exceptions thrown by `fFail`.
+- **`UnwrapOr` and the sync `UnwrapOrElse` are members of `Maybe<T>` and `Result<T>`**, next to the obsolete `Unwrap`. Only the `…Async` forms are extensions.
 - **`Failure`, never `Err`**: `MapFailure` and `InspectFailure`, not `MapErr` and `InspectErr`.
 - **`Unwrap` with a fallback becomes `UnwrapOrElse`**, because a Rust user expects `Unwrap` to throw, as `Unsafe().Unwrap()` does.
 - **`FilterMap` means Rust's `filter_map`**: run a function that returns a `Maybe` on each item and keep the values.

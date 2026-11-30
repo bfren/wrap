@@ -13,33 +13,24 @@ public static partial class ResultExtensions
 	/// <summary>
 	/// Return the value if <paramref name="this"/> is <see cref="Ok{T}"/>, otherwise the value returned by <paramref name="fFail"/>.
 	/// </summary>
-	/// <seealso cref="Result{T}.Unwrap(Func{Failure, T})"/>
+	/// <seealso cref="Result{T}.UnwrapOrElse(Func{Failure, T})"/>
 	/// <typeparam name="T">Ok value type.</typeparam>
 	/// <param name="this">Result object.</param>
 	/// <param name="fFail">Returns the value to use, given the <see cref="Failure"/>.</param>
 	/// <returns>The <see cref="Ok{T}"/> value, or the value returned by <paramref name="fFail"/>.</returns>
 	[Obsolete("Use UnwrapOrElseAsync()")]
 	public static Task<T> UnwrapAsync<T>(this Result<T> @this, Func<Failure, Task<T>> fFail) =>
-		R.MatchAsync(@this,
-			fFail: fFail,
-			fOk: x => x
-		);
+		@this.UnwrapOrElseAsync(fFail);
 
 	/// <inheritdoc cref="UnwrapAsync{T}(Result{T}, Func{Failure, Task{T}})"/>
 	[Obsolete("Use UnwrapOrElseAsync()")]
 	public static Task<T> UnwrapAsync<T>(this Task<Result<T>> @this, Func<Failure, T> fFail) =>
-		R.MatchAsync(@this,
-			fFail: fFail,
-			fOk: x => x
-		);
+		@this.UnwrapOrElseAsync(fFail);
 
 	/// <inheritdoc cref="UnwrapAsync{T}(Result{T}, Func{Failure, Task{T}})"/>
 	[Obsolete("Use UnwrapOrElseAsync()")]
 	public static Task<T> UnwrapAsync<T>(this Task<Result<T>> @this, Func<Failure, Task<T>> fFail) =>
-		R.MatchAsync(@this,
-			fFail: fFail,
-			fOk: x => x
-		);
+		@this.UnwrapOrElseAsync(fFail);
 
 	#endregion
 
@@ -55,7 +46,7 @@ public static partial class ResultExtensions
 	/// <param name="fFail">Run with the <see cref="Failure"/>, for example to log it.</param>
 	/// <param name="fValue">Returns the value to use if <paramref name="this"/> is a <see cref="Failure"/>.</param>
 	/// <returns>The <see cref="Ok{T}"/> value, or the value returned by <paramref name="fValue"/>.</returns>
-	[Obsolete("Use UnwrapOrElseAsync()")]
+	[Obsolete("Use InspectFailureAsync(fFail).UnwrapOrElseAsync(_ => fValue())")]
 	public static async Task<T> UnwrapAsync<T>(this Result<T> @this, Func<Failure, Task> fFail, Func<Task<T>> fValue)
 	{
 		switch (@this)
@@ -74,7 +65,7 @@ public static partial class ResultExtensions
 	}
 
 	/// <inheritdoc cref="UnwrapAsync{T}(Result{T}, Func{Failure, Task}, Func{Task{T}})"/>
-	[Obsolete("Use UnwrapOrElseAsync()")]
+	[Obsolete("Use InspectFailureAsync(fFail).UnwrapOrElseAsync(_ => fValue())")]
 	public static async Task<T> UnwrapAsync<T>(this Result<T> @this, Func<Failure, Task> fFail, Func<T> fValue)
 	{
 		switch (@this)
@@ -93,7 +84,7 @@ public static partial class ResultExtensions
 	}
 
 	/// <inheritdoc cref="UnwrapAsync{T}(Result{T}, Func{Failure, Task}, Func{Task{T}})"/>
-	[Obsolete("Use UnwrapOrElseAsync()")]
+	[Obsolete("Use InspectFailureAsync(fFail).UnwrapOrElseAsync(_ => fValue())")]
 	public static async Task<T> UnwrapAsync<T>(this Result<T> @this, Action<Failure> fFail, Func<Task<T>> fValue)
 	{
 		switch (@this)
@@ -112,7 +103,7 @@ public static partial class ResultExtensions
 	}
 
 	/// <inheritdoc cref="UnwrapAsync{T}(Result{T}, Func{Failure, Task}, Func{T})"/>
-	[Obsolete("Use UnwrapOrElseAsync()")]
+	[Obsolete("Use InspectFailureAsync(fFail).UnwrapOrElseAsync(_ => fValue())")]
 	public static async Task<T> UnwrapAsync<T>(this Task<Result<T>> @this, Action<Failure> fFail, Func<T> fValue)
 	{
 		switch (await @this)
@@ -131,7 +122,7 @@ public static partial class ResultExtensions
 	}
 
 	/// <inheritdoc cref="UnwrapAsync{T}(Result{T}, Func{Failure, Task}, Func{T})"/>
-	[Obsolete("Use UnwrapOrElseAsync()")]
+	[Obsolete("Use InspectFailureAsync(fFail).UnwrapOrElseAsync(_ => fValue())")]
 	public static async Task<T> UnwrapAsync<T>(this Task<Result<T>> @this, Func<Failure, Task> fFail, Func<T> fValue)
 	{
 		switch (await @this)
@@ -150,7 +141,7 @@ public static partial class ResultExtensions
 	}
 
 	/// <inheritdoc cref="UnwrapAsync{T}(Result{T}, Func{Failure, Task}, Func{T})"/>
-	[Obsolete("Use UnwrapOrElseAsync()")]
+	[Obsolete("Use InspectFailureAsync(fFail).UnwrapOrElseAsync(_ => fValue())")]
 	public static async Task<T> UnwrapAsync<T>(this Task<Result<T>> @this, Action<Failure> fFail, Func<Task<T>> fValue)
 	{
 		switch (await @this)
@@ -169,7 +160,7 @@ public static partial class ResultExtensions
 	}
 
 	/// <inheritdoc cref="UnwrapAsync{T}(Result{T}, Func{Failure, Task}, Func{T})"/>
-	[Obsolete("Use UnwrapOrElseAsync()")]
+	[Obsolete("Use InspectFailureAsync(fFail).UnwrapOrElseAsync(_ => fValue())")]
 	public static async Task<T> UnwrapAsync<T>(this Task<Result<T>> @this, Func<Failure, Task> fFail, Func<Task<T>> fValue)
 	{
 		switch (await @this)

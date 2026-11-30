@@ -22,76 +22,20 @@ public static partial class MaybeExtensions
 	/// </returns>
 	[Obsolete("Use Filter(fTest).Map(f)")]
 	public static Maybe<TReturn> MapIf<T, TReturn>(this Maybe<T> @this, Func<T, bool> fTest, Func<T, TReturn> f) =>
-		@this switch
-		{
-			Some<T> x =>
-				fTest(x.Value) switch
-				{
-					true =>
-						f(x.Value),
+		@this.Filter(fTest).Map(f);
 
-					false =>
-						M.None
-				},
-
-			None =>
-				M.None
-		};
+	/// <inheritdoc cref="MapIf{T, TReturn}(Maybe{T}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use Filter(fTest).MapAsync(f)")]
+	public static Task<Maybe<TReturn>> MapIfAsync<T, TReturn>(this Maybe<T> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
+		@this.Filter(fTest).MapAsync(f);
 
 	/// <inheritdoc cref="MapIf{T, TReturn}(Maybe{T}, Func{T, bool}, Func{T, TReturn})"/>
 	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
-	public static async Task<Maybe<TReturn>> MapIfAsync<T, TReturn>(this Maybe<T> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
-		@this switch
-		{
-			Some<T> x =>
-				fTest(x.Value) switch
-				{
-					true =>
-						await f(x.Value),
-
-					false =>
-						M.None
-				},
-
-			None =>
-				M.None
-		};
+	public static Task<Maybe<TReturn>> MapIfAsync<T, TReturn>(this Task<Maybe<T>> @this, Func<T, bool> fTest, Func<T, TReturn> f) =>
+		@this.FilterAsync(fTest).MapAsync(f);
 
 	/// <inheritdoc cref="MapIf{T, TReturn}(Maybe{T}, Func{T, bool}, Func{T, TReturn})"/>
 	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
-	public static async Task<Maybe<TReturn>> MapIfAsync<T, TReturn>(this Task<Maybe<T>> @this, Func<T, bool> fTest, Func<T, TReturn> f) =>
-		await @this switch
-		{
-			Some<T> x =>
-				fTest(x.Value) switch
-				{
-					true =>
-						f(x.Value),
-
-					false =>
-						M.None
-				},
-
-			None =>
-				M.None
-		};
-
-	/// <inheritdoc cref="MapIf{T, TReturn}(Maybe{T}, Func{T, bool}, Func{T, TReturn})"/>
-	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
-	public static async Task<Maybe<TReturn>> MapIfAsync<T, TReturn>(this Task<Maybe<T>> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
-		await @this switch
-		{
-			Some<T> x =>
-				fTest(x.Value) switch
-				{
-					true =>
-						await f(x.Value),
-
-					false =>
-						M.None
-				},
-
-			None =>
-				M.None
-		};
+	public static Task<Maybe<TReturn>> MapIfAsync<T, TReturn>(this Task<Maybe<T>> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
+		@this.FilterAsync(fTest).MapAsync(f);
 }
