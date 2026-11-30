@@ -3,7 +3,7 @@
 
 namespace Wrap.Extensions.MaybeExtensions_Tests;
 
-public class IfNoneAsync_Tests
+public class InspectNoneAsync_Tests
 {
 	public class With_None
 	{
@@ -17,9 +17,9 @@ public class IfNoneAsync_Tests
 			var fSync = Substitute.For<Action>();
 
 			// Act
-			_ = await input.IfNoneAsync(f);
-			_ = await input.AsTask().IfNoneAsync(fSync);
-			_ = await input.AsTask().IfNoneAsync(f);
+			_ = await input.InspectNoneAsync(f);
+			_ = await input.AsTask().InspectNoneAsync(fSync);
+			_ = await input.AsTask().InspectNoneAsync(f);
 
 			// Assert
 			await f.Received(2).Invoke();
@@ -35,9 +35,9 @@ public class IfNoneAsync_Tests
 			f.Invoke().Returns(Task.CompletedTask);
 
 			// Act
-			var r0 = await input.IfNoneAsync(f);
-			var r1 = await input.AsTask().IfNoneAsync(() => { });
-			var r2 = await input.AsTask().IfNoneAsync(f);
+			var r0 = await input.InspectNoneAsync(f);
+			var r1 = await input.AsTask().InspectNoneAsync(() => { });
+			var r2 = await input.AsTask().InspectNoneAsync(f);
 
 			// Assert
 			r0.AssertNone();
@@ -59,9 +59,9 @@ public class IfNoneAsync_Tests
 			var fSync = Substitute.For<Action>();
 
 			// Act
-			_ = await input.IfNoneAsync(f);
-			_ = await input.AsTask().IfNoneAsync(fSync);
-			_ = await input.AsTask().IfNoneAsync(f);
+			_ = await input.InspectNoneAsync(f);
+			_ = await input.AsTask().InspectNoneAsync(fSync);
+			_ = await input.AsTask().InspectNoneAsync(f);
 
 			// Assert
 			await f.DidNotReceive().Invoke();
@@ -78,9 +78,9 @@ public class IfNoneAsync_Tests
 			f.Invoke().Returns(Task.CompletedTask);
 
 			// Act
-			var r0 = await input.IfNoneAsync(f);
-			var r1 = await input.AsTask().IfNoneAsync(() => { });
-			var r2 = await input.AsTask().IfNoneAsync(f);
+			var r0 = await input.InspectNoneAsync(f);
+			var r1 = await input.AsTask().InspectNoneAsync(() => { });
+			var r2 = await input.AsTask().InspectNoneAsync(f);
 
 			// Assert
 			r0.AssertSome(value);

@@ -3,7 +3,7 @@
 
 namespace Wrap.Extensions.MaybeExtensions_Tests;
 
-public class IfNone_Tests
+public class InspectNone_Tests
 {
 	public class With_None
 	{
@@ -15,7 +15,7 @@ public class IfNone_Tests
 			var f = Substitute.For<Action>();
 
 			// Act
-			_ = input.IfNone(f);
+			_ = input.InspectNone(f);
 
 			// Assert
 			f.Received().Invoke();
@@ -29,7 +29,7 @@ public class IfNone_Tests
 			var f = Substitute.For<Action>();
 
 			// Act
-			var result = input.IfNone(f);
+			var result = input.InspectNone(f);
 
 			// Assert
 			result.AssertNone();
@@ -47,7 +47,7 @@ public class IfNone_Tests
 			var f = Substitute.For<Action>();
 
 			// Act
-			_ = input.IfNone(f);
+			_ = input.InspectNone(f);
 
 			// Assert
 			f.DidNotReceive().Invoke();
@@ -62,7 +62,7 @@ public class IfNone_Tests
 			var f = Substitute.For<Action>();
 
 			// Act
-			var result = input.IfNone(f);
+			var result = input.InspectNone(f);
 
 			// Assert
 			result.AssertSome(value);
