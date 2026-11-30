@@ -77,7 +77,7 @@ public static class Snippets
 		// getting-started.md
 		var greeting = GetUser(1)
 			.Map(user => $"Hello, {user.Name}!")
-			.Unwrap(failure => failure.Message);
+			.UnwrapOrElse(failure => failure.Message);
 
 		F.DefaultCulture = CultureInfo.GetCultureInfo("en-US");
 
@@ -109,8 +109,8 @@ public static class Snippets
 		};
 
 		var label2 = name.Match(fNone: () => "(no name)", fSome: x => x);
-		var value = parsed.Unwrap(fFail: _ => 0);
-		_ = parsed.IfFailed(f => Console.WriteLine(f.Message));
+		var value = parsed.UnwrapOrElse(fFail: _ => 0);
+		_ = parsed.InspectFailure(f => Console.WriteLine(f.Message));
 
 		var someone = nobody.OrElse(() => name); // Some("Ann")
 		var recovered = failed.OrElse(_ => R.Wrap(18)); // Ok(18)

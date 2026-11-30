@@ -7,11 +7,10 @@ Each method runs only on a value. A `None` or a `Failure` skips the rest of the 
 | `Map(x => …)` | Changes it |
 | `Bind(x => …)` | Runs something that returns another `Maybe` or `Result` |
 | `Filter(x => …)` | Keeps it only if the test passes |
-| `If(test, fTrue, fFalse)` | Picks one of two `Bind`s |
-| `IfSome`, `IfOk` | Runs an action and keeps the value |
-| `IfNone`, `IfFailed` | Runs an action when there is no value |
+| `Inspect` | Runs an action and keeps the value |
+| `InspectNone`, `InspectFailure` | Runs an action when there is no value |
 | `Match(…)` | Ends the chain: one function for each case |
-| `Unwrap(…)` | Ends the chain: the value, or what to use instead |
+| `UnwrapOr(…)`, `UnwrapOrElse(…)` | Ends the chain: the value, or what to use instead |
 
 ```csharp
 var total = M.ParseInt32(input)

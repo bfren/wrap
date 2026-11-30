@@ -62,7 +62,7 @@ public class SmokeTests
 	public async Task Async_Extensions_Work()
 	{
 		var called = false;
-		var result = await M.Wrap(1).AsTask().IfNoneAsync(() => called = true);
+		var result = await M.Wrap(1).AsTask().InspectNoneAsync(() => called = true);
 		Assert.False(called);
 		result.AssertSome(1);
 

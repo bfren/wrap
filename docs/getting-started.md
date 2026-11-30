@@ -29,7 +29,7 @@ static Result<User> GetUser(int id) =>
 
 var greeting = GetUser(1)
     .Map(user => $"Hello, {user.Name}!")
-    .Unwrap(failure => failure.Message);
+    .UnwrapOrElse(failure => failure.Message);
 ```
 
 - A `User` converts to `Maybe<User>` on its own, and `M.None` converts to any `Maybe<T>`.

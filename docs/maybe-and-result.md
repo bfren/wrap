@@ -41,12 +41,12 @@ var label = name switch
 };
 ```
 
-Or use `Match`, `Unwrap` or an `If…` method:
+Or use `Match`, `UnwrapOrElse` or an `Inspect…` method:
 
 ```csharp
 var label2 = name.Match(fNone: () => "(no name)", fSome: x => x);
-var value = parsed.Unwrap(fFail: _ => 0);
-_ = parsed.IfFailed(f => Console.WriteLine(f.Message));
+var value = parsed.UnwrapOrElse(fFail: _ => 0);
+_ = parsed.InspectFailure(f => Console.WriteLine(f.Message));
 ```
 
 To try another source when a Maybe is `None`, or recover when a Result is a `Failure`, use `OrElse`. The fallback is a Maybe or a Result too, so it can also be `None` or a `Failure`:
