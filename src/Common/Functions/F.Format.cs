@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -12,7 +13,7 @@ namespace Wrap;
 public static partial class F
 {
 	/// <inheritdoc cref="Format{T}(string, T, string?)"/>
-	public static string Format<T>(string formatString, T source) =>
+	public static string Format<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string formatString, T source) =>
 		Format(formatString, source, null);
 
 	/// <summary>
@@ -44,7 +45,7 @@ public static partial class F
 	/// <see cref="string.Empty"/> for an empty <paramref name="formatString"/> and <paramref name="formatString"/> for an empty
 	/// <paramref name="source"/>); or <paramref name="formatString"/> unchanged if it cannot be formatted.
 	/// </returns>
-	public static string Format<T>(string formatString, T source, string? replaceIfNullOrEmpty)
+	public static string Format<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string formatString, T source, string? replaceIfNullOrEmpty)
 	{
 		// Check arguments before proceeding
 		if (Check(formatString, source, replaceIfNullOrEmpty) is string earlyReturn)
@@ -210,15 +211,17 @@ public static partial class F
 	[GeneratedRegex("(?<start>\\{)+(?<template>[\\w\\.\\[\\]@]+)(?<format>:[^}]+)?(?<end>\\})+|\\{\\{|\\}\\}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex TemplateMatcherRegex();
 
-	private static class PropertyCache<T>
+	private static class PropertyCache<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>
 	{
 		private static readonly ConcurrentDictionary<string, PropertyInfo?> Cache =
 			new();
 
-		private static readonly BindingFlags Flags =
-			BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance;
-
+		// Matching the name here rather than with BindingFlags.IgnoreCase, which the trim analyzer can't follow
+		// and which throws when two properties differ only by case
 		internal static PropertyInfo? GetProperty(string name) =>
-			Cache.GetOrAdd(name, static n => typeof(T).GetProperty(n, Flags));
+			Cache.GetOrAdd(name, static n => Array.Find(
+				typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance),
+				p => string.Equals(p.Name, n, StringComparison.OrdinalIgnoreCase)
+			));
 	}
 }

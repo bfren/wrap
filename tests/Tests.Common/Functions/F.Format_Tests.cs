@@ -217,6 +217,21 @@ public class Format_Tests
 				// Assert
 				Assert.Equal(string.Create(F.DefaultCulture, $"{two} , {zero} , {one} , {two} , {one}"), result);
 			}
+
+			[Fact]
+			public void Properties_Differ_Only_By_Case__Does_Not_Throw()
+			{
+				// Arrange
+				var lower = Rnd.Str;
+				var upper = Rnd.Str;
+				var values = new { name = lower, Name = upper };
+
+				// Act
+				var result = F.Format("{NAME}", values);
+
+				// Assert
+				Assert.Contains(result, new[] { lower, upper });
+			}
 		}
 
 		public class With_Array_Source
