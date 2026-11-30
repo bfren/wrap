@@ -1,6 +1,6 @@
 # Plan: a Wrap.Obsolete package
 
-Move every `[Obsolete]` member out of `Wrap` into a new `Wrap.Obsolete` package, so `Wrap` shows only the current API. Anyone who wants the old names adds one package. Steps 1–6 are done; step 7 (docs and the release note) is still to do.
+Move every `[Obsolete]` member out of `Wrap` into a new `Wrap.Obsolete` package, so `Wrap` shows only the current API. Anyone who wants the old names adds one package. Steps 1–6 are done, and step 7 except the release note.
 
 ## Release note
 

@@ -46,7 +46,7 @@ The assertion classes in `Wrap.Testing` are renamed too (`MaybeAssertionExtensio
 | `M.Match(…)`, `R.Match(…)`, `E.Match(…)` | `maybe.Match(…)`, `result.Match(…)`, `either.Match(…)` |
 | `IEither.Match(…)` | `TryGetLeft(out …)` and `TryGetRight(out …)` |
 | `Either<L, R> e = value;` (implicit conversion) | `E.WrapLeft<L, R>(value)` or `E.WrapRight<L, R>(value)` |
-| `result.Audit(x => …)` (one callback) | `IfOk`, `IfFailed`, `IfSome` or `IfNone` |
+| `result.Audit(x => …)` (one callback) | `Inspect`, `InspectFailure` or `InspectNone` |
 | `ContinueIf(…)` | `Filter(…)` |
 | `from x in maybe select …` into a `Result` | `maybe.ToResult(…).Map(…)` |
 | `F.Bind(…)`, `Monad.Bind(…)` | `Wrap(…)` |
@@ -55,6 +55,12 @@ The assertion classes in `Wrap.Testing` are renamed too (`MaybeAssertionExtensio
 | `list.UnwrapSingle(…)` | `list.Bind(x => x.SingleOrNone())`, then `Unwrap()`, `Expect(…)` or `UnwrapOrElse(…)` |
 | `F.Log`, `R.Pass`, logging in `Audit` | Log it yourself: a `Failure` has a `Level`, and `level.ToMsLevel()` converts it for `Microsoft.Extensions.Logging` |
 | `FailureGenerator`, `NoneGenerator` (Testing) | `R.Fail(…)` and `M.None` |
+
+### Names marked obsolete
+
+Some names, such as `If`, `MapIf`, `MatchIf`, `IfSome`, `IfOk` and `Unsafe()`, are marked obsolete in 2.x and live in the `Wrap.Obsolete` package, so `Wrap` shows only the current API. Add that package to keep your code compiling while you move to the replacements: each warning names what to use instead. They are removed in 3.0.
+
+A library built against an earlier 2.x release that calls one of these names must be rebuilt: the method has moved to another class and assembly, so the old build throws `MissingMethodException` when the call runs, even with the package added.
 
 ### The cache
 
@@ -80,13 +86,13 @@ public sealed class MyIdHandler() : IdTypeHandler<MyId, int>(DbType.Int32) { …
 
 ### Named arguments
 
-Parameter names now match across each family, so a call that names its arguments may not compile. For example, `Unwrap(getValue: …)` is `Unwrap(fNone: …)`. Use the new name your editor shows.
+Parameter names now match across each family, so a call that names its arguments may not compile. For example, `Unwrap(getValue: …)` is `UnwrapOrElse(fNone: …)`. Use the new name your editor shows.
 
 ## 2. Check the changes that still compile
 
 These won't show up as errors. Search your code for each one.
 
-1. **`MatchIf` takes `fTrue` first.** `MatchIf(test, fFalse, fTrue)` must become `MatchIf(test, fTrue, fFalse)`, the same order as `If`. If you pass them by position, both still compile, but the branches swap.
+1. **`MatchIf` takes `fTrue` first.** `MatchIf(test, fFalse, fTrue)` must become `MatchIf(test, fTrue, fFalse)`, the same order as `If`. If you pass them by position, both still compile, but the branches swap. `MatchIf` is obsolete and needs `Wrap.Obsolete`. Replacing it with `Match(fNone, x => test(x) ? fTrue(x) : fFalse(x))` (`fFail` for a `Result`) avoids the question.
 2. **Numbers and dates use `F.DefaultCulture`, not the server's culture.** `ToString()`, `F.Format`, `HiddenForMonad` and the MVC binders all use it. It is `en-GB` unless you set it, so set it once at startup if your app expects something else:
    ```csharp
    F.DefaultCulture = CultureInfo.GetCultureInfo("fr-FR");
