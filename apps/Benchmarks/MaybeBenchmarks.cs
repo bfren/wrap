@@ -3,6 +3,8 @@
 
 using BenchmarkDotNet.Attributes;
 
+#pragma warning disable CS0618 // Unsafe() is obsolete in 2.x but is what 1.x has, and AppBenchmarkv1 builds this file too
+
 namespace Benchmarks;
 
 [MemoryDiagnoser]

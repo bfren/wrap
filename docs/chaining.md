@@ -55,10 +55,13 @@ var sent = await GetUserAsync(1)
 
 ## When you must have the value
 
-`Unsafe()` gives a value or throws an `UnsafeUnwrapException`. Use it only where a missing value is a bug, such as in tests:
+`Unwrap()` gives the value or throws an `UnsafeUnwrapException`, and `Expect("why")` adds your message to it, as in Rust. Use them only where a missing value is a bug, such as in tests:
 
 ```csharp
-var id = M.ParseInt32("7").Unsafe().Unwrap();
+var id = M.ParseInt32("7").Unwrap();
+var port = M.ParseInt32("8080").Expect("the port is a number");
 ```
+
+`foreach` over a `Maybe` or `Result` runs once when there is a value.
 
 Next: [Typed IDs](ids.md).

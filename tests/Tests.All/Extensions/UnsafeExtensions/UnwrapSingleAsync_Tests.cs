@@ -1,6 +1,8 @@
 // Wrap: Unit Tests
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
+#pragma warning disable CS0618 // Maybe and Result Unsafe() are obsolete, removed in 3.0
+
 using Wrap.Exceptions;
 
 namespace Wrap.Extensions.UnsafeExtensions_Tests;

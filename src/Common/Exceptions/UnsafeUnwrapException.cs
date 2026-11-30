@@ -6,8 +6,8 @@ using System;
 namespace Wrap.Exceptions;
 
 /// <summary>
-/// The exception thrown by <c>Unsafe().Unwrap()</c> when the object holds a left (error / invalid) value,
-/// for example a <c>Failure</c> or <c>None</c>.
+/// The exception thrown by <c>Unwrap()</c> and <c>Expect()</c> on a <c>None</c> or a <c>Failure</c>,
+/// and by <c>Unsafe().Unwrap()</c> on an <c>Either</c> holding a left (error / invalid) value.
 /// </summary>
 public sealed class UnsafeUnwrapException : WrapException
 {
@@ -32,6 +32,16 @@ public sealed class UnsafeUnwrapException : WrapException
 	/// <param name="left">The left value that was found instead of a right value.</param>
 	/// <param name="inner">The exception carried by <paramref name="left"/>, from <see cref="IWithException.Exception"/>.</param>
 	public UnsafeUnwrapException(object? left, Exception inner) : base(GetMessage(left), inner)
+	{ }
+
+	/// <summary>
+	/// Create an UnsafeUnwrapException for <c>Unwrap()</c> or <c>Expect()</c> on a <c>Maybe</c> or <c>Result</c>.
+	/// </summary>
+	/// <param name="message">The whole exception message, worded by the caller.</param>
+	/// <param name="inner">The exception held by a <c>Failure</c>, or <see langword="null"/>.</param>
+	// inner!: System.Exception accepts a null inner exception, though WrapException does not say so
+	internal UnsafeUnwrapException(string message, Exception? inner) :
+		base(message, inner!)
 	{ }
 
 	private static string GetMessage(object? left) =>

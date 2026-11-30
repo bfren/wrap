@@ -162,9 +162,10 @@ public static class Snippets
 		_ = maybes.Values().Where(x => x > 0).Select(x => x * 2);
 		maybes.Iterate(x => Console.WriteLine(x));
 
-		var id = M.ParseInt32("7").Unsafe().Unwrap();
+		var id = M.ParseInt32("7").Unwrap();
+		var port = M.ParseInt32("8080").Expect("the port is a number");
 
-		GC.KeepAlive(new object?[] { total, order, sent, values, failures, id });
+		GC.KeepAlive(new object?[] { total, order, sent, values, failures, id, port });
 	}
 
 	public static void Ids(SqliteConnection db)
@@ -266,8 +267,8 @@ public class DocsTests
 		_ = default(Result<int>).AssertFailure();
 		R.Ok().AssertTrue();
 
-		// chaining.md: Values() keeps only the values of the Some items, Unsafe throws on None
+		// chaining.md: Values() keeps only the values of the Some items, Unwrap throws on None
 		Assert.Equal([1], new[] { M.Wrap(1), default }.Values());
-		_ = Assert.Throws<Wrap.Exceptions.UnsafeUnwrapException>(() => default(Maybe<int>).Unsafe().Unwrap());
+		_ = Assert.Throws<Wrap.Exceptions.UnsafeUnwrapException>(() => default(Maybe<int>).Unwrap());
 	}
 }

@@ -10,8 +10,8 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **Every sync/async mix of the callbacks stays** in the `…Async` families. The rule and its exceptions are in CLAUDE.md (#147).
 - **`Failure` stays a `readonly record struct`.** A record class would save one 40-byte copy but allocate a new object on every `WithMessage` or `WithContext` call, and make `default(Failure)` `null`.
 - **`default(Result<T>)` is a `Failure`** with the message `Uninitialised Failure`. **`default(Either<TLeft, TRight>)` is `Left(default)`**, matching `default(Maybe<T>)` being `None`.
-- **`Maybe<T>` has `GetEnumerator`**, so you can `foreach` over it. `Result<T>` and `Either` don't, except through `Unsafe()`.
-- **`IEither` and `Unsafe` stay**, with `TryGetLeft` and `TryGetRight` in place of the old `IEither.Match`.
+- **`Maybe<T>` and `Result<T>` have `GetEnumerator`**, so you can `foreach` over them, as Rust iterates `Option` and `Result`. `Either` doesn't, except through `Unsafe()`.
+- **`IEither` stays**, with `TryGetLeft` and `TryGetRight` in place of the old `IEither.Match`. **`Unsafe` stays for `Either` only**: on `Maybe` and `Result` it is obsolete, because Rust puts `unwrap()`, `expect()` and iteration on the type itself. `UnwrapSingle` has no replacement method, as Rust has none: `Bind(x => x.SingleOrNone())` gets the only item, as `and_then(|v| v.into_iter().exactly_one().ok())` does, and `Unwrap()`, `Expect()` or `UnwrapOrElse()` decide what a miss means.
 - **`Audit` ignores exceptions thrown by its callbacks**, so auditing never changes the result. Its docs say so.
 - **`AssertMessage` doesn't check args when none are given**, so a test can check the message alone. Use `Assert.Empty(failure.Args)` to check there are none.
 - **`GetSingle` has only the fluent form**, `result.GetSingle(x => x.Value<int>())`. It infers the list type, and checks at compile time that the list holds the item type. The explicit form, `GetSingle<List<int>, int>()`, is internal: it does the work behind the fluent one.
@@ -30,7 +30,7 @@ Decided in #176, which has the full tables.
 - **Old names are marked `[Obsolete]` in 2.x, next to their replacements, and removed in 3.0.** Each one calls its replacement, except `If`, `IfNot` and `MatchIf`, where calling `Bind` or `Match` would allocate a closure on every call (the Allocations workflow holds them at 0), and Result's `Unwrap(fFail, fValue)`, where `InspectFailure` would start ignoring exceptions thrown by `fFail`.
 - **`UnwrapOr` and the sync `UnwrapOrElse` are members of `Maybe<T>` and `Result<T>`**, next to the obsolete `Unwrap`. Only the `…Async` forms are extensions.
 - **`Failure`, never `Err`**: `MapFailure` and `InspectFailure`, not `MapErr` and `InspectErr`.
-- **`Unwrap` with a fallback becomes `UnwrapOrElse`**, because a Rust user expects `Unwrap` to throw, as `Unsafe().Unwrap()` does.
+- **`Unwrap` with a fallback becomes `UnwrapOrElse`**, because a Rust user expects `Unwrap()` to throw, as it now does, next to `Expect(message)`. Both are members, like `UnwrapOr`, so `UnsafeUnwrapException` lives in Common. The messages follow Rust's: `Expect` on `None` gives only your message, and on a `Failure` your message then the `Failure`.
 - **Dropping a `Failure` is the caller's choice, as in Rust**: `results.Values()` drops the `Failure` items with no callback, as `flatten()` does, because `Failures()` and `Partition()` keep them. `result.ToMaybe()` drops it as `ok()` does, next to `ToMaybe(fFail)`.
 - **`FilterMap` means Rust's `filter_map`**: run a function that returns a `Maybe` on each item and keep the values.
 - **No `TryFold`**: `Try` already means "catch exceptions" (`R.Try`), and in .NET the bool-and-`out` pattern.

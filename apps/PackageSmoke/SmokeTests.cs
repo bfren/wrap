@@ -98,6 +98,23 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void Unwrap_Expect_And_Foreach_Work_As_In_Rust()
+	{
+		Assert.Equal(1, R.Wrap(1).Unwrap());
+		var ex = Assert.Throws<Wrap.Exceptions.UnsafeUnwrapException>(() => R.Fail<int>("x").Expect("why"));
+		Assert.StartsWith("why: ", ex.Message);
+		foreach (var x in R.Wrap(2))
+		{
+			Assert.Equal(2, x);
+		}
+
+		// what replaces Unsafe().UnwrapSingle(…)
+		Assert.Equal(7, M.Wrap<int[]>([7]).Bind(x => x.SingleOrNone()).Unwrap());
+		Assert.Equal(7, R.Wrap<int[]>([7]).Bind(x => x.SingleOrNone().ToResult(() => R.Fail("Expected one item"))).Unwrap());
+		_ = Assert.Throws<Wrap.Exceptions.UnsafeUnwrapException>(() => M.Wrap<int[]>([7, 8]).Bind(x => x.SingleOrNone()).Unwrap());
+	}
+
+	[Fact]
 	public void Failure_Generator_Writes_Methods()
 	{
 		Fails.UserNotFound(42)

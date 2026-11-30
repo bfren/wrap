@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
@@ -174,4 +175,29 @@ public readonly partial struct Result<T> : IEither<Failure, T>, IEquatable<Resul
 	/// <returns>A completed task holding this object.</returns>
 	public Task<Result<T>> AsTask() =>
 		Task.FromResult(this);
+
+	/// <summary>
+	/// Use the enumerator pattern to get the <typeparamref name="T"/> value.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// This is how Rust iterates a <c>Result</c>. For example:
+	/// </para>
+	/// <code>
+	/// foreach (var x in result)
+	/// {
+	///     // the loop body runs once if 'result' is Ok&lt;T&gt; (and 'x' is its value),
+	///     // and not at all if 'result' is a Failure
+	/// }
+	/// </code>
+	/// </remarks>
+	/// <returns>An enumerator with one value if this is an <see cref="Ok{T}"/>, otherwise an empty enumerator.</returns>
+	public IEnumerator<T> GetEnumerator()
+	{
+		// keep this a yield iterator: the JIT can then stack-allocate it in an inlined foreach (0 B), which a collection prevents
+		if (this is Ok<T> ok)
+		{
+			yield return ok.Value;
+		}
+	}
 }

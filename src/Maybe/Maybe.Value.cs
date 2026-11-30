@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
+using Wrap.Exceptions;
 
 namespace Wrap;
 
@@ -88,6 +89,43 @@ public readonly partial struct Maybe<T>
 			None =>
 				fNone()
 		};
+
+	/// <summary>
+	/// Return the value if this is a <see cref="Some{T}"/>, otherwise throw.
+	/// </summary>
+	/// <remarks>
+	/// This is Rust's <c>unwrap()</c>. Use it only where <see cref="None"/> is a bug, such as in tests.
+	/// To say why the value must exist, use <see cref="Expect(string)"/>.
+	/// </remarks>
+	/// <returns>The <see cref="Some{T}"/> value.</returns>
+	/// <exception cref="UnsafeUnwrapException">Thrown when this is <see cref="None"/>.</exception>
+	public T Unwrap() =>
+		this is Some<T> x ? x.Value : ThrowUnwrapException("Called Unwrap() on None.");
+
+	/// <summary>
+	/// Return the value if this is a <see cref="Some{T}"/>, otherwise throw with <paramref name="message"/>.
+	/// </summary>
+	/// <remarks>
+	/// This is Rust's <c>expect()</c>. Use it only where <see cref="None"/> is a bug, and say why the value must exist,
+	/// for example <c>"the port is a number"</c>.
+	/// </remarks>
+	/// <param name="message">Why the value must exist, used as the exception message.</param>
+	/// <returns>The <see cref="Some{T}"/> value.</returns>
+	/// <exception cref="UnsafeUnwrapException">Thrown with <paramref name="message"/> when this is <see cref="None"/>.</exception>
+	public T Expect(string message) =>
+		this is Some<T> x ? x.Value : ThrowUnwrapException(message);
+
+	/// <summary>
+	/// Throw an <see cref="UnsafeUnwrapException"/> with <paramref name="message"/>.
+	/// </summary>
+	/// <remarks>
+	/// Kept out of <see cref="Unwrap()"/> and <see cref="Expect(string)"/> so the JIT can inline the <see cref="Some{T}"/> path.
+	/// </remarks>
+	/// <param name="message">Exception message.</param>
+	/// <returns>Never returns.</returns>
+	/// <exception cref="UnsafeUnwrapException">Always thrown.</exception>
+	private static T ThrowUnwrapException(string message) =>
+		throw new UnsafeUnwrapException(message, null);
 
 	/// <inheritdoc cref="UnwrapOrElse(Func{T})"/>
 	[Obsolete("Use UnwrapOrElse()")]

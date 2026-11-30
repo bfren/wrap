@@ -50,9 +50,9 @@ The assertion classes in `Wrap.Testing` are renamed too (`MaybeAssertionExtensio
 | `ContinueIf(…)` | `Filter(…)` |
 | `from x in maybe select …` into a `Result` | `maybe.ToResult(…).Map(…)` |
 | `F.Bind(…)`, `Monad.Bind(…)` | `Wrap(…)` |
-| `maybe.Unwrap(none => …)` | `maybe.Unwrap(() => …)` |
+| `maybe.Unwrap(none => …)` | `maybe.UnwrapOrElse(() => …)` |
 | `result.GetSingle<List<int>, int>()` | `result.GetSingle(x => x.Value<int>())` |
-| `list.UnwrapSingle(…)` | `list.Unsafe().UnwrapSingle(…)` |
+| `list.UnwrapSingle(…)` | `list.Bind(x => x.SingleOrNone())`, then `Unwrap()`, `Expect(…)` or `UnwrapOrElse(…)` |
 | `F.Log`, `R.Pass`, logging in `Audit` | Log it yourself: a `Failure` has a `Level`, and `level.ToMsLevel()` converts it for `Microsoft.Extensions.Logging` |
 | `FailureGenerator`, `NoneGenerator` (Testing) | `R.Fail(…)` and `M.None` |
 

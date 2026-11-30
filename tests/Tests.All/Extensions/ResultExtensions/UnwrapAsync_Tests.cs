@@ -116,4 +116,34 @@ public class UnwrapAsync_Tests
 			}
 		}
 	}
+
+	public class With_No_Fallback
+	{
+		[Fact]
+		public async Task Without_Value__Throws_UnsafeUnwrapException()
+		{
+			// Arrange
+			var input = R.Fail<int>(Rnd.Str).AsTask();
+
+			// Act
+			var result = await Record.ExceptionAsync(() => input.UnwrapAsync());
+
+			// Assert
+			_ = Assert.IsType<Exceptions.UnsafeUnwrapException>(result);
+		}
+
+		[Fact]
+		public async Task With_Value__Returns_Value()
+		{
+			// Arrange
+			var value = Rnd.Int;
+			var input = R.Wrap(value).AsTask();
+
+			// Act
+			var result = await input.UnwrapAsync();
+
+			// Assert
+			Assert.Equal(value, result);
+		}
+	}
 }
