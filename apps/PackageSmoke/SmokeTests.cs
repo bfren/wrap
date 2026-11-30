@@ -77,6 +77,20 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void List_Values_Failures_And_Partition_Work()
+	{
+		Assert.Equal([1], new[] { M.Wrap(1), default }.Values());
+
+		var results = new[] { R.Wrap(1), R.Fail<int>("x") };
+		Assert.Equal([1], results.Values());
+		Assert.Equal("x", Assert.Single(results.Failures()).Message);
+
+		var (values, failures) = results.Partition();
+		Assert.Equal([1], values);
+		Assert.Single(failures);
+	}
+
+	[Fact]
 	public void Failure_Generator_Writes_Methods()
 	{
 		Fails.UserNotFound(42)

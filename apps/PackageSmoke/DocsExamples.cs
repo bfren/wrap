@@ -149,19 +149,23 @@ public static class Snippets
 		var list = new[] { 1, 2 };
 		var dictionary = new Dictionary<string, int> { ["a"] = 1 };
 		var maybes = new[] { M.Wrap(1), default };
+		var results = new[] { R.Wrap(1), R.Fail<int>("x") };
 		_ = list.FirstOrNone();
 		_ = list.LastOrNone();
 		_ = list.SingleOrNone();
 		_ = list.ElementAtOrNone(1);
 		_ = dictionary.GetValueOrNone("a");
-		_ = maybes.Filter();
+		_ = maybes.Values();
+		_ = results.Values();
+		_ = results.Failures();
+		var (values, failures) = results.Partition();
 		_ = maybes.FilterMap(x => x > 0, x => x * 2);
 		_ = maybes.FilterBind(x => x > 0, x => M.Wrap(x * 2));
 		maybes.Iterate(x => Console.WriteLine(x));
 
 		var id = M.ParseInt32("7").Unsafe().Unwrap();
 
-		GC.KeepAlive(new object?[] { total, order, sent, id });
+		GC.KeepAlive(new object?[] { total, order, sent, values, failures, id });
 	}
 
 	public static void Ids(SqliteConnection db)
@@ -263,8 +267,8 @@ public class DocsTests
 		_ = default(Result<int>).AssertFailure();
 		R.Ok().AssertTrue();
 
-		// chaining.md: Filter() keeps only the Some items, Unsafe throws on None
-		Assert.Single(new[] { M.Wrap(1), default }.Filter());
+		// chaining.md: Values() keeps only the values of the Some items, Unsafe throws on None
+		Assert.Equal([1], new[] { M.Wrap(1), default }.Values());
 		_ = Assert.Throws<Wrap.Exceptions.UnsafeUnwrapException>(() => default(Maybe<int>).Unsafe().Unwrap());
 	}
 }
