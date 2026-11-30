@@ -23,13 +23,13 @@ Last checked against the code on 28 November 2026.
 - [ ] Decide whether to add `Microsoft.CodeAnalysis.PublicApiAnalyzers`, so every change to the public API shows in review.
 - [ ] Decide how far `Either` should go. It has only `Match`/`MatchAsync`, `Unwrap`, `Unsafe`, `TryGetValue` and `AsTask`: no `Bind`, `Map`, `IfLeft`/`IfRight`, `Filter`, `Audit`, LINQ or `OrElse`, which Maybe and Result have (`OrElse` in #167 and #169). Either keep it a plain two-case union to `switch` over and record that under Decisions, or add a chaining API that treats `Right` as success, as `Unwrap` does, with the full set of async overloads.
 - [x] Once 1.4.1 is released from `v1` (#161), copy its CHANGELOG entry to `main`, between 2.0.0 and 1.4.0.
-- [ ] Decide how far to support trimming and native AOT (#164). No project sets `IsAotCompatible`, so apps that publish with AOT get no warning from Wrap. Building with `-p:IsAotCompatible=true` (29 November 2026) gave no warnings in Maybe, Result, Either, Id or Caching, and warnings in:
+- [ ] Decide how far to support trimming and native AOT (#164). No project sets `IsAotCompatible`, so apps that publish with AOT get no warning from Wrap. Building with `-p:IsAotCompatible=true` (29 November 2026, restored with the same property, or the analyzer doesn't load) gave no warnings in Maybe, Result, Either, Id or Caching, and warnings in:
   - **All, JSON:** `MaybeJsonConverterFactory` and `MonadJsonConverterFactory` create converters with `MakeGenericType` and `Activator.CreateInstance`, and `MonadJsonConverterFactory` calls `GetConstructor` without annotations. The converters call `JsonSerializer` and `options.GetConverter` without type info, so they only work with a source-generated context that covers `T`. The source generator can't use these factories at all.
   - **All.Mvc:** both binder providers use `MakeGenericType` and `Activator`. `WrapModelBinder` copies a value by serialising it to JSON and reading it back, and creates a non-generic `JsonStringEnumConverter`. `HiddenForMonad` calls `expression.Compile()`, which falls back to the interpreter. MVC itself doesn't support AOT.
-  - **Common:** `F.Format` finds named placeholders with `typeof(T).GetProperty`, so a trimmed property quietly formats as empty. `F.GetGenericTypeArguments` calls `GetInterfaces()` without annotations.
+  - **Common:** fixed on 30 November 2026, so it now builds with no warnings. `F.Format` marks `T` with `[DynamicallyAccessedMembers(PublicProperties)]`, so the trimmer keeps the properties of each caller's type with no work from consumers. Only a caller passing on its own unannotated generic `T` gets IL2091. `F.GetMonadTypes` and the helpers behind it mark `type` with `Interfaces`, which moves IL2067 to the JSON factory and the MVC binder provider that call it.
   - **Id.Dapper:** Dapper emits IL at runtime. Apps would need Dapper.AOT.
 
-  The cheapest step is to set `IsAotCompatible` on the projects with no warnings (Common needs its two helpers annotated first), and mark the JSON and MVC entry points `[RequiresDynamicCode]` and `[RequiresUnreferencedCode]`. Proper AOT JSON support would mean converters registered for each type instead of the factories.
+  The cheapest step is to set `IsAotCompatible` on the projects with no warnings (Common now included), and mark the JSON and MVC entry points `[RequiresDynamicCode]` and `[RequiresUnreferencedCode]`. Proper AOT JSON support would mean converters registered for each type instead of the factories.
 
 ## Never checked
 
@@ -65,9 +65,9 @@ Each of these was looked at and kept on purpose. Change one only for a new reaso
 
 - **`F.DefaultCulture` is one setting for the whole process**, en-GB by default. Wrap is a library, so the app sets it once at startup. Everything formats and parses with it (rule in CLAUDE.md).
 - **The default culture is built by Wrap, not loaded from the operating system**: the invariant culture with British date, currency and percent formats (`F.CreateDefaultCulture`). Loading en-GB threw in apps with `InvariantGlobalization`, and ICU's en-GB data can change between ICU versions. Only British conventions are copied, long dates have no comma after the day name (`Friday 3 April 2026`), and weeks start on Sunday. ICU quirks (`Sept`, three decimal places for `N` and `P`, `∞`, `am`/`pm`) stay invariant. `DefaultCulture_Tests` pins the formats, and `Tests.Common.Invariant` runs in invariant mode to check the culture loads there.
-- **`F.Format` looks up named placeholders on the static type `T`**, not the runtime type, so `F.Format("{Name}", (object)user)` leaves `{Name}` in the text. Nothing in Wrap calls it that way.
+- **`F.Format` looks up named placeholders on the static type `T`**, not the runtime type, so `F.Format("{Name}", (object)user)` leaves `{Name}` in the text. Nothing in Wrap calls it that way. Keep it: it is what makes the lookup trim-safe without consumers registering types.
 - **`F.Format` prints an array argument as its type name**, as `string.Format` does. Pass `string.Join(", ", names)` to show the values.
-- **`F.Format` never throws.** Invalid input, including an invalid format such as `{0:Q}`, returns the format string unchanged.
+- **`F.Format` never throws.** Invalid input, including an invalid format such as `{0:Q}`, or a property getter that throws, returns the format string unchanged.
 
 ### JSON
 
