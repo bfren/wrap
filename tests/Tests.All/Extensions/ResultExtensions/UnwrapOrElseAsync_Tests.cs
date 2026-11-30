@@ -3,7 +3,7 @@
 
 namespace Wrap.Extensions.ResultExtensions_Tests;
 
-public class UnwrapAsync_Tests
+public class UnwrapOrElseAsync_Tests
 {
 	public class With_IfFailed
 	{
@@ -17,9 +17,9 @@ public class UnwrapAsync_Tests
 				var input = R.Fail<int>(Rnd.Str);
 
 				// Act
-				var r0 = await input.UnwrapAsync(async _ => defaultValue);
-				var r1 = await input.AsTask().UnwrapAsync(_ => defaultValue);
-				var r2 = await input.AsTask().UnwrapAsync(async _ => defaultValue);
+				var r0 = await input.UnwrapOrElseAsync(async _ => defaultValue);
+				var r1 = await input.AsTask().UnwrapOrElseAsync(_ => defaultValue);
+				var r2 = await input.AsTask().UnwrapOrElseAsync(async _ => defaultValue);
 
 				// Assert
 				Assert.Equal(defaultValue, r0);
@@ -38,9 +38,9 @@ public class UnwrapAsync_Tests
 				var input = R.Wrap(value);
 
 				// Act
-				var r0 = await input.UnwrapAsync(async _ => Rnd.Int);
-				var r1 = await input.AsTask().UnwrapAsync(_ => Rnd.Int);
-				var r2 = await input.AsTask().UnwrapAsync(async _ => Rnd.Int);
+				var r0 = await input.UnwrapOrElseAsync(async _ => Rnd.Int);
+				var r1 = await input.AsTask().UnwrapOrElseAsync(_ => Rnd.Int);
+				var r2 = await input.AsTask().UnwrapOrElseAsync(async _ => Rnd.Int);
 
 				// Assert
 				Assert.Equal(value, r0);
@@ -63,13 +63,13 @@ public class UnwrapAsync_Tests
 				var input = R.Fail<int>(Rnd.Str);
 
 				// Act
-				var r0 = await input.UnwrapAsync(async f => handler(f), async () => value);
-				var r1 = await input.UnwrapAsync(async f => handler(f), () => value);
-				var r2 = await input.UnwrapAsync(handler, async () => value);
-				var r3 = await input.AsTask().UnwrapAsync(handler, () => value);
-				var r4 = await input.AsTask().UnwrapAsync(async f => handler(f), () => value);
-				var r5 = await input.AsTask().UnwrapAsync(handler, async () => value);
-				var r6 = await input.AsTask().UnwrapAsync(async f => handler(f), async () => value);
+				var r0 = await input.UnwrapOrElseAsync(async f => handler(f), async () => value);
+				var r1 = await input.UnwrapOrElseAsync(async f => handler(f), () => value);
+				var r2 = await input.UnwrapOrElseAsync(handler, async () => value);
+				var r3 = await input.AsTask().UnwrapOrElseAsync(handler, () => value);
+				var r4 = await input.AsTask().UnwrapOrElseAsync(async f => handler(f), () => value);
+				var r5 = await input.AsTask().UnwrapOrElseAsync(handler, async () => value);
+				var r6 = await input.AsTask().UnwrapOrElseAsync(async f => handler(f), async () => value);
 
 				// Assert
 				handler.ReceivedWithAnyArgs().Invoke(Arg.Any<Failure>());
@@ -94,13 +94,13 @@ public class UnwrapAsync_Tests
 				var input = R.Wrap(value);
 
 				// Act
-				var r0 = await input.UnwrapAsync(async f => handler(f), async () => value);
-				var r1 = await input.UnwrapAsync(async f => handler(f), () => value);
-				var r2 = await input.UnwrapAsync(handler, async () => value);
-				var r3 = await input.AsTask().UnwrapAsync(handler, () => value);
-				var r4 = await input.AsTask().UnwrapAsync(async f => handler(f), () => value);
-				var r5 = await input.AsTask().UnwrapAsync(handler, async () => value);
-				var r6 = await input.AsTask().UnwrapAsync(async f => handler(f), async () => value);
+				var r0 = await input.UnwrapOrElseAsync(async f => handler(f), async () => value);
+				var r1 = await input.UnwrapOrElseAsync(async f => handler(f), () => value);
+				var r2 = await input.UnwrapOrElseAsync(handler, async () => value);
+				var r3 = await input.AsTask().UnwrapOrElseAsync(handler, () => value);
+				var r4 = await input.AsTask().UnwrapOrElseAsync(async f => handler(f), () => value);
+				var r5 = await input.AsTask().UnwrapOrElseAsync(handler, async () => value);
+				var r6 = await input.AsTask().UnwrapOrElseAsync(async f => handler(f), async () => value);
 
 				// Assert
 				handler.DidNotReceiveWithAnyArgs().Invoke(Arg.Any<Failure>());

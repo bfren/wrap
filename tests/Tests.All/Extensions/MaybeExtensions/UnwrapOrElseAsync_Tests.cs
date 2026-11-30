@@ -3,7 +3,7 @@
 
 namespace Wrap.Extensions.MaybeExtensions_Tests;
 
-public class UnwrapAsync_Tests
+public class UnwrapOrElseAsync_Tests
 {
 	private static (Func<Task<string>> fNoneAsync, Func<string> fNoneSync) Setup(string defaultValue)
 	{
@@ -26,9 +26,9 @@ public class UnwrapAsync_Tests
 			var (fNoneAsync, fNoneSync) = Setup(Rnd.Str);
 
 			// Act
-			_ = await input.UnwrapAsync(fNoneAsync);
-			_ = await input.AsTask().UnwrapAsync(fNoneSync);
-			_ = await input.AsTask().UnwrapAsync(fNoneAsync);
+			_ = await input.UnwrapOrElseAsync(fNoneAsync);
+			_ = await input.AsTask().UnwrapOrElseAsync(fNoneSync);
+			_ = await input.AsTask().UnwrapOrElseAsync(fNoneAsync);
 
 			// Assert
 			await fNoneAsync.Received(2).Invoke();
@@ -44,9 +44,9 @@ public class UnwrapAsync_Tests
 			var (fNoneAsync, fNoneSync) = Setup(defaultValue);
 
 			// Act
-			var r0 = await input.UnwrapAsync(fNoneAsync);
-			var r1 = await input.AsTask().UnwrapAsync(fNoneSync);
-			var r2 = await input.AsTask().UnwrapAsync(fNoneAsync);
+			var r0 = await input.UnwrapOrElseAsync(fNoneAsync);
+			var r1 = await input.AsTask().UnwrapOrElseAsync(fNoneSync);
+			var r2 = await input.AsTask().UnwrapOrElseAsync(fNoneAsync);
 
 			// Assert
 			Assert.Equal(defaultValue, r0);
@@ -66,9 +66,9 @@ public class UnwrapAsync_Tests
 			var (fNoneAsync, fNoneSync) = Setup(Rnd.Str);
 
 			// Act
-			_ = await input.UnwrapAsync(fNoneAsync);
-			_ = await input.AsTask().UnwrapAsync(fNoneSync);
-			_ = await input.AsTask().UnwrapAsync(fNoneAsync);
+			_ = await input.UnwrapOrElseAsync(fNoneAsync);
+			_ = await input.AsTask().UnwrapOrElseAsync(fNoneSync);
+			_ = await input.AsTask().UnwrapOrElseAsync(fNoneAsync);
 
 			// Assert
 			await fNoneAsync.DidNotReceive().Invoke();
@@ -84,9 +84,9 @@ public class UnwrapAsync_Tests
 			var (fNoneAsync, fNoneSync) = Setup(Rnd.Str);
 
 			// Act
-			var r0 = await input.UnwrapAsync(fNoneAsync);
-			var r1 = await input.AsTask().UnwrapAsync(fNoneSync);
-			var r2 = await input.AsTask().UnwrapAsync(fNoneAsync);
+			var r0 = await input.UnwrapOrElseAsync(fNoneAsync);
+			var r1 = await input.AsTask().UnwrapOrElseAsync(fNoneSync);
+			var r2 = await input.AsTask().UnwrapOrElseAsync(fNoneAsync);
 
 			// Assert
 			Assert.Equal(value, r0);
