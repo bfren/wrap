@@ -11,6 +11,16 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 - `maybe.OrElse(() => other)` returns the Maybe if it is `Some`, otherwise the Maybe returned by the callback, which can itself be `None`. `OrElseAsync` takes an async callback, or a `Task<Maybe<T>>` (#166).
 - `result.OrElse(f => other)` returns the Result if it is `Ok`, otherwise the Result returned by the callback for the failure, which can itself be a `Failure`. `OrElseAsync` takes an async callback, or a `Task<Result<T>>` (#168).
 
+### Changed
+
+- `F.DefaultCulture` is now Wrap's own fixed en-GB culture, not the operating system's: the invariant culture with day-first dates, weeks starting on Sunday, `£` and `12.5%`. It formats the same on every server. Where ICU's en-GB differs from the invariant culture, output changes wherever .NET uses ICU (Linux, macOS and, by default, Windows 10 and later), at least with ICU 74: `Friday 3 April 2026` not `Friday, 3 April 2026` for long dates, weeks starting on Sunday not Monday, `Sep` not `Sept`, two decimal places for `N` and `P` not three, `Infinity` not `∞`, and `AM`/`PM` not `am`/`pm`. Its `Name` is empty. Set `F.DefaultCulture = CultureInfo.GetCultureInfo("en-GB")` to keep the operating system's.
+- `F.Format<T>` marks `T` with `[DynamicallyAccessedMembers(PublicProperties)]`, so the trimmer keeps the properties its named placeholders read. A caller that passes on its own generic `T` gets IL2091 from the trim analyzer unless its `T` has the same annotation (#164).
+
+### Fixed
+
+- Wrap no longer throws `TypeInitializationException` on first use in an app that runs with `InvariantGlobalization`, as apps from the .NET AOT templates do. Creating the default culture used to load en-GB from the operating system, which invariant mode doesn't allow.
+- `F.Format` no longer throws for a named placeholder that matches two properties differing only by case (it uses the exact match), an indexer such as `{Item}` on a list (it stays in the text), or a property getter that throws (the format string is returned unchanged) (#164).
+
 ## [2.0.0] - 2026-11-29
 
 Wrap 2 targets .NET 11 only, using C# 15 union types. Wrap 1.x stays as a maintenance branch targeting .NET 8, 9, 10 and 11, and gets fixes only.

@@ -131,6 +131,7 @@ Files use LF line endings (`.editorconfig` and `.gitattributes`), so files writt
   ├── Tests.All.Mvc/
   ├── Tests.Caching/
   ├── Tests.Common/
+  ├── Tests.Common.Invariant/   # runs with InvariantGlobalization
   ├── Tests.Either/
   ├── Tests.Id/
   ├── Tests.Id.Dapper/
