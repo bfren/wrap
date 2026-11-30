@@ -23,6 +23,8 @@ Wrap 2.x types are C# 15 union structs: never `null`, `default(Maybe<T>)` is `No
 
 `Match` and `switch` are equally safe now: a `switch` over a union is checked for exhaustiveness. Use `switch` for statements or several lines, `Match`/`Map`/`Bind` inside a chain.
 
+A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Some { Value: var x }` don't compile (CS0305). When `T` is long, such as `Dictionary<string, List<int>>`, prefer `Match`, or add a `using` alias (`using UserMap = Wrap.Ok<Dictionary<string, List<int>>>;`, then `UserMap(var m) => …`).
+
 ## Creating values
 
 | Prefer | Not | Why |
