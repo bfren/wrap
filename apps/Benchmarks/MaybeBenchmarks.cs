@@ -61,6 +61,59 @@ public class MaybeBenchmarks
 		some.AsTask().MapAsync(x => x + 1);
 
 	[Benchmark]
+	public Task<Maybe<int>> AsyncAudit() =>
+		some.AsTask().AuditAsync((Maybe<int> _) => { });
+
+	// one benchmark for each …Async family on Task<Maybe<T>>, so a closure or other allocation added to any of them fails the
+	// Allocations check (see Check-Allocations.ps1)
+
+	[Benchmark]
+	public Task<Maybe<int>> AsyncBind() =>
+		some.AsTask().BindAsync(x => M.Wrap(x + 1));
+
+	[Benchmark]
+	public Task<Maybe<int>> AsyncFilter() =>
+		some.AsTask().FilterAsync(x => x > 0);
+
+	[Benchmark]
+	public Task<int> AsyncMatch() =>
+		some.AsTask().MatchAsync(() => 0, x => x);
+
+	[Benchmark]
+	public Task<Result<int>> AsyncToResult() =>
+		some.AsTask().ToResultAsync(() => R.Fail("None."));
+
+#if !WRAP_V1
+	[Benchmark]
+	public Task<Maybe<int>> AsyncMonadToMaybe() =>
+		Task.FromResult<IMonad<int>>(new Some<int>(42)).ToMaybeAsync();
+
+	[Benchmark]
+	public Task<int> AsyncExpect() =>
+		some.AsTask().ExpectAsync("the value is set");
+
+	[Benchmark]
+	public Task<Maybe<int>> AsyncInspect() =>
+		some.AsTask().InspectAsync(_ => { });
+
+	[Benchmark]
+	public Task<Maybe<int>> AsyncInspectNone() =>
+		some.AsTask().InspectNoneAsync(() => { });
+
+	[Benchmark]
+	public Task<Maybe<int>> AsyncOrElse() =>
+		some.AsTask().OrElseAsync(() => M.Wrap(0));
+
+	[Benchmark]
+	public Task<int> AsyncUnwrap() =>
+		some.AsTask().UnwrapAsync();
+
+	[Benchmark]
+	public Task<int> AsyncUnwrapOrElse() =>
+		some.AsTask().UnwrapOrElseAsync(() => 0);
+#endif
+
+	[Benchmark]
 	public int UnsafeUnwrap() =>
 		some.Unsafe().Unwrap();
 

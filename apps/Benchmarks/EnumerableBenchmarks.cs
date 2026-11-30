@@ -26,6 +26,10 @@ public class EnumerableBenchmarks
 		maybes.Map(x => x + 1).Count();
 
 	[Benchmark]
+	public async Task<int> MaybeAsyncMap() =>
+		(await Task.FromResult<IEnumerable<Maybe<int>>>(maybes).MapAsync(x => x + 1)).Count();
+
+	[Benchmark]
 	public int MaybeFilterMap() =>
 		maybes.FilterMap(x => x > 100, x => x + 1).Count();
 
@@ -42,10 +46,51 @@ public class EnumerableBenchmarks
 		results.Map(x => x + 1).Count();
 
 	[Benchmark]
+	public async Task<int> ResultAsyncMap() =>
+		(await Task.FromResult<IEnumerable<Result<int>>>(results).MapAsync(x => x + 1)).Count();
+
+	[Benchmark]
 	public int ResultFilterMap() =>
 		results.FilterMap(x => x > 100, x => x + 1).Count();
 
 	[Benchmark]
 	public void ResultIterate() =>
 		results.Iterate(_ => { });
+
+	// one benchmark for each …Async family on a Task of a list, so a closure or other allocation added to any of them fails the
+	// Allocations check (see Check-Allocations.ps1)
+
+	[Benchmark]
+	public async Task<int> MaybeAsyncBind() =>
+		(await Task.FromResult<IEnumerable<Maybe<int>>>(maybes).BindAsync(x => M.Wrap(x + 1))).Count();
+
+	[Benchmark]
+	public Task MaybeAsyncIterate() =>
+		Task.FromResult<IEnumerable<Maybe<int>>>(maybes).IterateAsync(_ => { });
+
+	[Benchmark]
+	public async Task<int> ResultAsyncBind() =>
+		(await Task.FromResult<IEnumerable<Result<int>>>(results).BindAsync(x => R.Wrap(x + 1))).Count();
+
+	[Benchmark]
+	public Task ResultAsyncIterate() =>
+		Task.FromResult<IEnumerable<Result<int>>>(results).IterateAsync(_ => { });
+
+#if !WRAP_V1
+	[Benchmark]
+	public async Task<int> MaybeAsyncValues() =>
+		(await Task.FromResult<IEnumerable<Maybe<int>>>(maybes).ValuesAsync()).Count();
+
+	[Benchmark]
+	public async Task<int> ResultAsyncValues() =>
+		(await Task.FromResult<IEnumerable<Result<int>>>(results).ValuesAsync()).Count();
+
+	[Benchmark]
+	public async Task<int> ResultAsyncFailures() =>
+		(await Task.FromResult<IEnumerable<Result<int>>>(results).FailuresAsync()).Count();
+
+	[Benchmark]
+	public async Task<int> ResultAsyncPartition() =>
+		(await Task.FromResult<IEnumerable<Result<int>>>(results).PartitionAsync()).Values.Count();
+#endif
 }
