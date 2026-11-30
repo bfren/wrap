@@ -1,10 +1,10 @@
 # Plan: a Wrap.Obsolete package
 
-Move every `[Obsolete]` member out of `Wrap` into a new `Wrap.Obsolete` package, so `Wrap` shows only the current API. Anyone who wants the old names adds one package. Nothing has been changed yet; this records what the move involves.
+Move every `[Obsolete]` member out of `Wrap` into a new `Wrap.Obsolete` package, so `Wrap` shows only the current API. Anyone who wants the old names adds one package. Steps 1–6 are done; step 7 (docs and the release note) is still to do.
 
 ## Release note
 
-> To keep using names that Wrap 2.x has marked obsolete, add the `Wrap.Obsolete` package.
+> To keep using names that Wrap 2.x has marked obsolete, add the `Wrap.Obsolete` package. A library built against an earlier 2.x release that calls an obsolete name must also be rebuilt, because the method has moved to another class and assembly: without a rebuild it throws `MissingMethodException` when the call runs, even with the package added.
 
 Code that uses an obsolete name stops compiling on the next 2.x update until the package is added. That includes the six sites already running 2.x.
 
@@ -15,7 +15,7 @@ Code that uses an obsolete name stops compiling on the next 2.x update until the
 | `If`, `MapIf`, `BindIf`, `MatchIf`, `IfSome`/`IfOk`, `IfNone`/`IfFailed`, `Unsafe()` (Maybe and Result) | 14 files in `src/All/Extensions/Maybe` and `Result` | Whole files: every public member in them is obsolete |
 | List `Filter`, `FilterMap`, `FilterBind` | 3 files in `src/All/Extensions/Enumerable` | Whole files |
 | `UnwrapAsync` with a fallback | `MaybeExtensions.Unwrap.cs`, `ResultExtensions.Unwrap.cs` | Split: the no-argument `UnwrapAsync()` stays in `Wrap` |
-| `Maybe.Unwrap(Func<T>)`, `Result.Unwrap(Func<Failure, T>)`, `Result.Unwrap(Action<Failure>, Func<T>)` | Members in `src/Maybe/Maybe.Value.cs` and `src/Result/Result.Value.cs` | Become extension methods. Calls still compile: the current `Unwrap()` takes no arguments, so C# falls through to the extension |
+| `Maybe.Unwrap(Func<T>)`, `Result.Unwrap(Func<Failure, T>)`, `Result.Unwrap(Action<Failure>, Func<T>)` | Members in `src/Maybe/Maybe.Value.cs` and `src/Result/Result.Value.cs` | Become extension methods in `ObsoleteValueExtensions`, in namespace `Wrap` so calls need no new `using`. Calls still compile: the current `Unwrap()` takes no arguments, so C# falls through to the extension |
 
 Every moved member keeps `[Obsolete]` and its message, so code using the package still gets a warning that names the replacement.
 
