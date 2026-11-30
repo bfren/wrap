@@ -21,7 +21,6 @@ Last checked against the code on 28 November 2026.
 ### After 2.0.0
 
 - [ ] Decide whether to add `Microsoft.CodeAnalysis.PublicApiAnalyzers`, so every change to the public API shows in review.
-- [ ] Decide how far `Either` should go. It has only `Match`/`MatchAsync`, `Unwrap`, `Unsafe`, `TryGetValue` and `AsTask`: no `Bind`, `Map`, `IfLeft`/`IfRight`, `Filter`, `Audit`, LINQ or `OrElse`, which Maybe and Result have (`OrElse` in #167 and #169). Either keep it a plain two-case union to `switch` over and record that under Decisions, or add a chaining API that treats `Right` as success, as `Unwrap` does, with the full set of async overloads.
 - [ ] Decide which gaps to fill from a comparison with F# (with FsToolkit), Rust and LanguageExt (30 November 2026). Each new method brings the full set of async overloads, so add only the ones that will be used. Start with the first group:
   - **Lists:** `Sequence` (`IEnumerable<Result<T>>` to `Result<IEnumerable<T>>`, stopping at the first failure, and the same for `Maybe`) and `Traverse(f)`, with async forms; `Values` (`IEnumerable<Maybe<T>>` to `IEnumerable<T>`, because `Filter` keeps the items wrapped) and `Choose(f)` on `IEnumerable<T>`; `Partition` and `Failures` for results. These are Rust's `collect`, `filter_map` and `partition`, and F#'s `List.choose`.
   - **Single values:** `MapFailure(Func<Failure, Failure>)` (Rust `map_err`, today written as `OrElse(f => R.Fail<T>(…))`) and `Transpose` between `Maybe<Result<T>>` and `Result<Maybe<T>>`.
@@ -64,6 +63,7 @@ Each of these was looked at and kept on purpose. Change one only for a new reaso
 - **`R.Ok()` returns `Result<bool>`** holding `true`, so `Result<bool>` means either a yes/no answer or "it worked". A `Unit` type would add a type and break every caller.
 - **`IMonad<T>.Value`, `IWithException.Exception` and `IWithId<TId, TValue>.Id` keep their `init` accessors.** Generic code sets them through the interface: `F.Wrap` creates monads with `new TMonad { Value = … }`, and a data layer can create entities with `new T { Id = … }`.
 - **Callback parameters are named for the case they handle**: `fNone`, `fSome`, `fFail`, `fOk`, `fLeft` and `fRight`, with `fValue` for a fallback value. Sync and async forms of a method use the same names.
+- **`Either` stays a plain two-case union in 2.x**, to `switch` over. It has `Match`/`MatchAsync`, `Unwrap`, `Unsafe`, `TryGetValue` and `AsTask`, and no `Bind`, `Map`, `IfLeft`/`IfRight`, `Filter`, `Audit`, LINQ or `OrElse`. A chaining API that treats `Right` as success, as `Unwrap` does, is a possible 3.0 feature. If it is added, it uses Result's method names.
 - **`ToMaybe` can only replace the failure on a `Task<Result<T>>`**: there is no `ToMaybe(Func<Failure, Maybe<T>>)` or `ToMaybeAsync(Func<Failure, Task<Maybe<T>>>)` on a plain `Result<T>`. A `T` converts to `Maybe<T>`, so on a `Result<string>` a logging lambda that returns a string, such as `f => Log(f)` or `async f => await LogAsync(f)`, would pick a replacing overload and return `Some` instead of `None`. `ToMaybe_Tests` and `ToMaybeAsync_Tests` hold this.
 
 ### Culture and formatting
