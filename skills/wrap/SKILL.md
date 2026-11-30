@@ -40,7 +40,7 @@ Wrap 2.x types are C# 15 union structs: never `null`, `default(Maybe<T>)` is `No
 
 | Prefer | Not | Why |
 |---|---|---|
-| `R.True.AsTask()` | `Task.FromResult<Result<bool>>(true)` | Infers the type. `Result.cs` `AsTask` |
+| `R.True.AsTask()`, `maybe.AsTask()`, `dict.GetValueOrNone(k).AsTask()` | `Task.FromResult<Result<bool>>(true)` | `Maybe<T>`, `Result<T>` and `Either` all have `AsTask()` (and `failure.AsTask<T>()`). `Result.cs`, `Maybe.cs` |
 | `R.Fail<bool>(ex).AsTask()` | `Task.FromResult<Result<bool>>(R.Fail(ex))` | Same. `IsTrueAsync_Tests.cs`, `UnwrapAsync_Tests.cs` |
 | `M.NoneAsTask<T>()` | `Task.FromResult<Maybe<T>>(M.None)` | Returns a cached task: no allocation. `M.None.cs` |
 | In an `async` method, `return R.Fail(ex);` | `return await R.Fail<T>(ex).AsTask();` | `AsTask()` is only for non-`async` methods returning `Task<…>`. |
@@ -61,6 +61,7 @@ Wrap 2.x types are C# 15 union structs: never `null`, `default(Maybe<T>)` is `No
 |---|---|---|
 | `R.Fail("Order {Id} was not found", id)` | `R.Fail($"Order {id} was not found")` | Keeps a template and `Args` for structured logging. `docs/maybe-and-result.md` |
 | `[Failure("User {UserId} was not found", Kind = nameof(FailureKind.NotFound))] public static partial Failure UserNotFound(int userId);` | hand-written `R.Fail(…).WithContext(…).WithKind(…)` repeated at call sites | Generator sets context to `Class.Method()`, ends the message with a full stop, stores an `Exception` parameter and makes it `Error`. Placeholders must match parameter names (`WRAP001`–`WRAP007`). `docs/maybe-and-result.md`, `tests/Tests.Generators` |
+| a built-in `FailureKind`: `Invalid` (bad input, a 400), `NotFound`, `Conflict`, `Unauthenticated`, `Forbidden`, `Unavailable`, `Timeout`, `Cancelled`, `Unexpected` | a made-up kind such as `"BadRequest"` | Middleware maps these. Only add your own as `new("MyApp.Name")`, prefixed. `FailureKind.cs` |
 | `.WithContext(…)`, `.WithKind(…)`, `.WithLevel(…)`, `.WithMessage(…)`, `.WithArgs(…)` | `Ctx`, `Kind`, `Lvl`, `Msg`, `Arg` | Renamed in 2.0. `docs/migration-v2.md` |
 | `failure.Level.ToMsLevel()` and your own logger | `F.Log`, `R.Pass`, logging in `Audit` | Removed in 2.0: Wrap doesn't log. |
 
