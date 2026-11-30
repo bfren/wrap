@@ -64,6 +64,7 @@ Each of these was looked at and kept on purpose. Change one only for a new reaso
 ### Culture and formatting
 
 - **`F.DefaultCulture` is one setting for the whole process**, en-GB by default. Wrap is a library, so the app sets it once at startup. Everything formats and parses with it (rule in CLAUDE.md).
+- **The default culture is built by Wrap, not loaded from the operating system**: the invariant culture with British date, currency and percent formats (`F.CreateDefaultCulture`). Loading en-GB threw in apps with `InvariantGlobalization`, and ICU's en-GB data can change between ICU versions. Only British conventions are copied, long dates have no comma after the day name (`Friday 3 April 2026`), and weeks start on Sunday. ICU quirks (`Sept`, three decimal places for `N` and `P`, `∞`, `am`/`pm`) stay invariant. `DefaultCulture_Tests` pins the formats, and `Tests.Common.Invariant` runs in invariant mode to check the culture loads there.
 - **`F.Format` looks up named placeholders on the static type `T`**, not the runtime type, so `F.Format("{Name}", (object)user)` leaves `{Name}` in the text. Nothing in Wrap calls it that way.
 - **`F.Format` prints an array argument as its type name**, as `string.Format` does. Pass `string.Join(", ", names)` to show the values.
 - **`F.Format` never throws.** Invalid input, including an invalid format such as `{0:Q}`, returns the format string unchanged.
