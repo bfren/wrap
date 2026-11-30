@@ -12,7 +12,7 @@
 
 Published on [NuGet](https://www.nuget.org/packages/wrap/).
 
-What is still to do, and the design decisions to keep, are in `docs/open-items.md`. Read it before reopening a decision, and keep it as the one place for open items.
+Work still to do is in GitHub issues, grouped by milestone (`2.x`, `3.0`). The design decisions to keep, and what has never been checked, are in `docs/decisions.md`. Read it before reopening a decision. Keep each entry to a line or two, and when an issue settles a decision, add it there.
 
 ## Development Workflow
 
