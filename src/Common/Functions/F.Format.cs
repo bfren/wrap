@@ -23,12 +23,12 @@ public static partial class F
 	/// <para>
 	/// When <paramref name="source"/> is an array and the placeholders are named, the values are inserted in order,
 	/// whatever the names. When it is any other object, each named placeholder takes the value of the public property
-	/// with that name (ignoring case), looked up on <typeparamref name="T"/> rather than the runtime type. A placeholder with no matching value is left in place.
+	/// with that name (an exact match first, otherwise ignoring case), looked up on <typeparamref name="T"/> rather than the runtime type. A placeholder with no matching value is left in place.
 	/// </para>
 	/// <para>
 	/// Format specifiers (<c>{A:0.00}</c>) use <see cref="DefaultCulture"/>. Braces outside placeholders are kept as written,
 	/// and <c>{{name}}</c> is literal text. Alignment (<c>{A,3}</c>) and mixed numbered and named placeholders are not supported.
-	/// This method never throws: unsupported or invalid input returns <paramref name="formatString"/> unchanged.
+	/// This method never throws: unsupported or invalid input, or a property getter that throws, returns <paramref name="formatString"/> unchanged.
 	/// </para>
 	/// <para>
 	/// Inspired by https://james.newtonking.com/archive/2008/03/28/formatwith-2-0-string-formatting-with-named-variables/,
@@ -104,9 +104,10 @@ public static partial class F
 				} + after;
 			});
 		}
-		catch (FormatException)
+		catch (Exception e) when (e is FormatException or TargetInvocationException)
 		{
-			// Unsupported or invalid input, e.g. an unknown format specifier: formatting a message must never throw
+			// Unsupported or invalid input, e.g. an unknown format specifier, or a property getter that throws:
+			// formatting a message must never throw
 			return formatString;
 		}
 	}
@@ -232,11 +233,18 @@ public static partial class F
 			new();
 
 		// Matching the name here rather than with BindingFlags.IgnoreCase, which the trim analyzer can't follow
-		// and which throws when two properties differ only by case
+		// and which throws when two properties differ only by case, so an exact-case match wins
 		internal static PropertyInfo? GetProperty(string name) =>
-			Cache.GetOrAdd(name, static n => Array.Find(
-				typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance),
-				p => string.Equals(p.Name, n, StringComparison.OrdinalIgnoreCase)
-			));
+			Cache.GetOrAdd(name, static n =>
+			{
+				// Indexers and write-only properties have no value to read without arguments
+				var properties = Array.FindAll(
+					typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance),
+					p => p.CanRead && p.GetIndexParameters().Length == 0
+				);
+
+				return Array.Find(properties, p => p.Name == n)
+					?? Array.Find(properties, p => string.Equals(p.Name, n, StringComparison.OrdinalIgnoreCase));
+			});
 	}
 }

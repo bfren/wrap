@@ -232,6 +232,55 @@ public class Format_Tests
 				// Assert
 				Assert.Contains(result, new[] { lower, upper });
 			}
+
+			[Fact]
+			public void Properties_Differ_Only_By_Case__Uses_Exact_Case_Match()
+			{
+				// Arrange
+				var lower = Rnd.Str;
+				var upper = Rnd.Str;
+				var values = new { name = lower, Name = upper };
+
+				// Act
+				var r0 = F.Format("{name}", values);
+				var r1 = F.Format("{Name}", values);
+
+				// Assert
+				Assert.Equal(lower, r0);
+				Assert.Equal(upper, r1);
+			}
+
+			[Fact]
+			public void Indexer__Leaves_Placeholder()
+			{
+				// Arrange
+				var values = new List<int> { Rnd.Int };
+
+				// Act
+				var result = F.Format("{Item}", values);
+
+				// Assert
+				Assert.Equal("{Item}", result);
+			}
+
+			[Fact]
+			public void Getter_Throws__Returns_Format_String()
+			{
+				// Arrange
+				const string format = "{Value}";
+
+				// Act
+				var result = F.Format(format, new ThrowingGetter());
+
+				// Assert
+				Assert.Equal(format, result);
+			}
+
+			public sealed class ThrowingGetter
+			{
+				public string Value =>
+					throw new InvalidOperationException();
+			}
 		}
 
 		public class With_Array_Source
