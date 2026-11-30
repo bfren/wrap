@@ -18,18 +18,22 @@ public static partial class MaybeExtensions
 	/// <param name="this">Maybe object.</param>
 	/// <param name="f">Function to run when <paramref name="this"/> is <see cref="Some{T}"/>.</param>
 	/// <returns>The original value of <paramref name="this"/>.</returns>
+	[Obsolete("Use Inspect()")]
 	public static Maybe<T> IfSome<T>(this Maybe<T> @this, Action<T> f) =>
 		@this.Audit(fNone: null, fSome: f);
 
 	/// <inheritdoc cref="IfSome{T}(Maybe{T}, Action{T})"/>
+	[Obsolete("Use InspectAsync()")]
 	public static Task<Maybe<T>> IfSomeAsync<T>(this Maybe<T> @this, Func<T, Task> f) =>
 		@this.AuditAsync(fNone: null, fSome: f);
 
 	/// <inheritdoc cref="IfSome{T}(Maybe{T}, Action{T})"/>
+	[Obsolete("Use InspectAsync()")]
 	public static Task<Maybe<T>> IfSomeAsync<T>(this Task<Maybe<T>> @this, Action<T> f) =>
 		@this.AuditAsync(fNone: null, fSome: f);
 
 	/// <inheritdoc cref="IfSome{T}(Maybe{T}, Action{T})"/>
+	[Obsolete("Use InspectAsync()")]
 	public static Task<Maybe<T>> IfSomeAsync<T>(this Task<Maybe<T>> @this, Func<T, Task> f) =>
 		@this.AuditAsync(fNone: null, fSome: f);
 }

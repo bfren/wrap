@@ -3,7 +3,7 @@
 
 namespace Wrap.Extensions.MaybeExtensions_Tests;
 
-public class IfSomeAsync_Tests
+public class InspectAsync_Tests
 {
 	public class With_None
 	{
@@ -16,9 +16,9 @@ public class IfSomeAsync_Tests
 			f.Invoke(Arg.Any<string>()).Returns(Task.CompletedTask);
 
 			// Act
-			_ = await input.IfSomeAsync(f);
-			_ = await input.AsTask().IfSomeAsync(x => { });
-			_ = await input.AsTask().IfSomeAsync(f);
+			_ = await input.InspectAsync(f);
+			_ = await input.AsTask().InspectAsync(x => { });
+			_ = await input.AsTask().InspectAsync(f);
 
 			// Assert
 			await f.DidNotReceiveWithAnyArgs().Invoke(Arg.Any<string>());
@@ -33,9 +33,9 @@ public class IfSomeAsync_Tests
 			f.Invoke(Arg.Any<string>()).Returns(Task.CompletedTask);
 
 			// Act
-			var r0 = await input.IfSomeAsync(f);
-			var r1 = await input.AsTask().IfSomeAsync(x => { });
-			var r2 = await input.AsTask().IfSomeAsync(f);
+			var r0 = await input.InspectAsync(f);
+			var r1 = await input.AsTask().InspectAsync(x => { });
+			var r2 = await input.AsTask().InspectAsync(f);
 
 			// Assert
 			r0.AssertNone();
@@ -56,9 +56,9 @@ public class IfSomeAsync_Tests
 			f.Invoke(Arg.Any<string>()).Returns(Task.CompletedTask);
 
 			// Act
-			_ = await input.IfSomeAsync(f);
-			_ = await input.AsTask().IfSomeAsync(x => { });
-			_ = await input.AsTask().IfSomeAsync(f);
+			_ = await input.InspectAsync(f);
+			_ = await input.AsTask().InspectAsync(x => { });
+			_ = await input.AsTask().InspectAsync(f);
 
 			// Assert
 			await f.Received(2).Invoke(value);
@@ -74,9 +74,9 @@ public class IfSomeAsync_Tests
 			f.Invoke(Arg.Any<string>()).Returns(Task.CompletedTask);
 
 			// Act
-			var r0 = await input.IfSomeAsync(f);
-			var r1 = await input.AsTask().IfSomeAsync(x => { });
-			var r2 = await input.AsTask().IfSomeAsync(f);
+			var r0 = await input.InspectAsync(f);
+			var r1 = await input.AsTask().InspectAsync(x => { });
+			var r2 = await input.AsTask().InspectAsync(f);
 
 			// Assert
 			r0.AssertSome(value);

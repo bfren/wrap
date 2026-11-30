@@ -3,7 +3,7 @@
 
 namespace Wrap.Extensions.ResultExtensions_Tests;
 
-public class IfOk_Tests
+public class Inspect_Tests
 {
 	public class With_Failure
 	{
@@ -16,7 +16,7 @@ public class IfOk_Tests
 			var f = Substitute.For<Action<int>>();
 
 			// Act
-			var result = input.IfOk(f);
+			var result = input.Inspect(f);
 
 			// Assert
 			result.AssertFailure(value);
@@ -30,7 +30,7 @@ public class IfOk_Tests
 			var f = Substitute.For<Action<int>>();
 
 			// Act
-			_ = input.IfOk(f);
+			_ = input.Inspect(f);
 
 			// Assert
 			f.DidNotReceiveWithAnyArgs().Invoke(Arg.Any<int>());
@@ -48,7 +48,7 @@ public class IfOk_Tests
 			var f = Substitute.For<Action<int>>();
 
 			// Act
-			_ = input.IfOk(f);
+			_ = input.Inspect(f);
 
 			// Assert
 			f.Received(1).Invoke(value);
@@ -63,7 +63,7 @@ public class IfOk_Tests
 			var f = Substitute.For<Action<int>>();
 
 			// Act
-			var result = input.IfOk(f);
+			var result = input.Inspect(f);
 
 			// Assert
 			result.AssertOk(value);
