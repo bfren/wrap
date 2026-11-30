@@ -86,6 +86,9 @@
     <Project Path="tests/Tests.Common/Tests.Common.csproj">
       <Build Solution="Release|Any CPU" Project="false" />
     </Project>
+    <Project Path="tests/Tests.Common.Invariant/Tests.Common.Invariant.csproj">
+      <Build Solution="Release|Any CPU" Project="false" />
+    </Project>
     <Project Path="tests/Tests.Either/Tests.Either.csproj">
       <Build Solution="Release|Any CPU" Project="false" />
     </Project>
