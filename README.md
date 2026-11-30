@@ -57,6 +57,14 @@ The core types are also published on their own: `Wrap.Common`, `Wrap.Maybe`, `Wr
 
 The Testing packages are for [xunit v3](https://xunit.net) test projects only. Their assertions are built against `xunit.v3.assert` but don't install it, so your test project must reference xunit v3 itself. `Wrap.Id.Testing` only generates values, and works with any test framework.
 
+## Coding agents
+
+The [`wrap` skill](https://github.com/bfren/wrap/tree/main/skills/wrap) teaches Claude Code and other agents the idiomatic way to write Wrap code. To install it, copy the `skills/wrap` folder into your project's `.claude/skills/` folder, or into `~/.claude/skills/` for every project:
+
+```bash
+npx degit bfren/wrap/skills/wrap .claude/skills/wrap
+```
+
 ## Requirements
 
 Wrap 2 targets **.NET 11** and needs C# 15, which comes with the .NET 11 SDK.
