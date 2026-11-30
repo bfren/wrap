@@ -20,6 +20,7 @@ public static partial class MaybeExtensions
 	/// <see cref="Some{T}"/> holding the value returned by <paramref name="f"/>, or <see cref="None"/> if <paramref name="this"/>
 	/// is <see cref="None"/>, <paramref name="fTest"/> returns <see langword="false"/> or <paramref name="f"/> returns <see langword="null"/>.
 	/// </returns>
+	[Obsolete("Use Filter(fTest).Map(f)")]
 	public static Maybe<TReturn> MapIf<T, TReturn>(this Maybe<T> @this, Func<T, bool> fTest, Func<T, TReturn> f) =>
 		@this switch
 		{
@@ -38,6 +39,7 @@ public static partial class MaybeExtensions
 		};
 
 	/// <inheritdoc cref="MapIf{T, TReturn}(Maybe{T}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
 	public static async Task<Maybe<TReturn>> MapIfAsync<T, TReturn>(this Maybe<T> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
 		@this switch
 		{
@@ -56,6 +58,7 @@ public static partial class MaybeExtensions
 		};
 
 	/// <inheritdoc cref="MapIf{T, TReturn}(Maybe{T}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
 	public static async Task<Maybe<TReturn>> MapIfAsync<T, TReturn>(this Task<Maybe<T>> @this, Func<T, bool> fTest, Func<T, TReturn> f) =>
 		await @this switch
 		{
@@ -74,6 +77,7 @@ public static partial class MaybeExtensions
 		};
 
 	/// <inheritdoc cref="MapIf{T, TReturn}(Maybe{T}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
 	public static async Task<Maybe<TReturn>> MapIfAsync<T, TReturn>(this Task<Maybe<T>> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
 		await @this switch
 		{

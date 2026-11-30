@@ -20,6 +20,7 @@ public static partial class ResultExtensions
 	/// <param name="fTrue">Run with the value when <paramref name="this"/> is an <see cref="Ok{T}"/> and <paramref name="fTest"/> returns <see langword="true"/>.</param>
 	/// <param name="fFalse">Run with the value when <paramref name="this"/> is an <see cref="Ok{T}"/> and <paramref name="fTest"/> returns <see langword="false"/>.</param>
 	/// <returns>Value returned by <paramref name="fFail"/>, <paramref name="fTrue"/> or <paramref name="fFalse"/>.</returns>
+	[Obsolete("Use Match(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static TReturn MatchIf<T, TReturn>(this Result<T> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, bool> fTest,
@@ -43,6 +44,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, bool> fTest,
@@ -66,6 +68,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, bool> fTest,
@@ -89,6 +92,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, bool> fTest,
@@ -112,6 +116,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, Task<bool>> fTest,
@@ -135,6 +140,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, Task<bool>> fTest,
@@ -158,6 +164,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, Task<bool>> fTest,
@@ -181,6 +188,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, Task<bool>> fTest,
@@ -204,6 +212,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, bool> fTest,
@@ -227,6 +236,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, bool> fTest,
@@ -250,6 +260,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, bool> fTest,
@@ -273,6 +284,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, bool> fTest,
@@ -296,6 +308,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, Task<bool>> fTest,
@@ -319,6 +332,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, Task<bool>> fTest,
@@ -342,6 +356,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, Task<bool>> fTest,
@@ -365,6 +380,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, TReturn> fFail,
 		Func<T, Task<bool>> fTest,
@@ -388,6 +404,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, bool> fTest,
@@ -411,6 +428,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, bool> fTest,
@@ -434,6 +452,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, bool> fTest,
@@ -457,6 +476,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, bool> fTest,
@@ -480,6 +500,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, Task<bool>> fTest,
@@ -503,6 +524,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, Task<bool>> fTest,
@@ -526,6 +548,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, Task<bool>> fTest,
@@ -549,6 +572,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Result<T> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, Task<bool>> fTest,
@@ -572,6 +596,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, bool> fTest,
@@ -595,6 +620,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, bool> fTest,
@@ -618,6 +644,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, bool> fTest,
@@ -641,6 +668,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, bool> fTest,
@@ -664,6 +692,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, Task<bool>> fTest,
@@ -687,6 +716,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, Task<bool>> fTest,
@@ -710,6 +740,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, Task<bool>> fTest,
@@ -733,6 +764,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MatchIf{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, bool}, Func{T, TReturn}, Func{T, TReturn})"/>
+	[Obsolete("Use MatchAsync(fFail, x => fTest(x) ? fTrue(x) : fFalse(x)")]
 	public static async Task<TReturn> MatchIfAsync<T, TReturn>(this Task<Result<T>> @this,
 		Func<Failure, Task<TReturn>> fFail,
 		Func<T, Task<bool>> fTest,

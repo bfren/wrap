@@ -20,18 +20,22 @@ public static partial class ResultExtensions
 	/// The <see cref="Result{T}"/> returned by <paramref name="f"/>; the <see cref="Failure"/> held by <paramref name="this"/>;
 	/// or a <see cref="Failure"/> with the message <c>Test returned false.</c> if <paramref name="fTest"/> returns <see langword="false"/>.
 	/// </returns>
+	[Obsolete("Use Filter(fTest).Bind(f)")]
 	public static Result<TReturn> BindIf<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Result<TReturn>> f) =>
 		If(@this, fTest, f, _ => R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(BindIf)));
 
 	/// <inheritdoc cref="BindIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, Result{TReturn}})"/>
+	[Obsolete("Use FilterAsync(fTest).BindAsync(f)")]
 	public static Task<Result<TReturn>> BindIfAsync<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Task<Result<TReturn>>> f) =>
 		IfAsync(@this, fTest, f, _ => R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(BindIfAsync)));
 
 	/// <inheritdoc cref="BindIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, Result{TReturn}})"/>
+	[Obsolete("Use FilterAsync(fTest).BindAsync(f)")]
 	public static Task<Result<TReturn>> BindIfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Result<TReturn>> f) =>
 		IfAsync(@this, fTest, f, _ => R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(BindIfAsync)));
 
 	/// <inheritdoc cref="BindIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, Result{TReturn}})"/>
+	[Obsolete("Use FilterAsync(fTest).BindAsync(f)")]
 	public static Task<Result<TReturn>> BindIfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Task<Result<TReturn>>> f) =>
 		IfAsync(@this, fTest, f, _ => R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(BindIfAsync)));
 }

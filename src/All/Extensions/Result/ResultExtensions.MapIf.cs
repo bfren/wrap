@@ -25,6 +25,7 @@ public static partial class ResultExtensions
 	/// a <see cref="Failure"/> with the message <c>Test returned false.</c> if <paramref name="fTest"/> returns <see langword="false"/>;
 	/// or a <see cref="Failure"/> if <paramref name="f"/> throws or returns <see langword="null"/>.
 	/// </returns>
+	[Obsolete("Use Filter(fTest).Map(f)")]
 	public static Result<TReturn> MapIf<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, TReturn> f) =>
 		@this switch
 		{
@@ -43,6 +44,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MapIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
 	public static async Task<Result<TReturn>> MapIfAsync<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
 		@this switch
 		{
@@ -61,6 +63,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MapIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
 	public static async Task<Result<TReturn>> MapIfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, TReturn> f) =>
 		await @this switch
 		{
@@ -79,6 +82,7 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="MapIf{T, TReturn}(Result{T}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use FilterAsync(fTest).MapAsync(f)")]
 	public static async Task<Result<TReturn>> MapIfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Task<TReturn>> f) =>
 		await @this switch
 		{
