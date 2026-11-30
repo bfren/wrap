@@ -10,12 +10,19 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 
 - `maybe.OrElse(() => other)` returns the Maybe if it is `Some`, otherwise the Maybe returned by the callback, which can itself be `None`. `OrElseAsync` takes an async callback, or a `Task<Maybe<T>>` (#166).
 - `result.OrElse(f => other)` returns the Result if it is `Ok`, otherwise the Result returned by the callback for the failure, which can itself be a `Failure`. `OrElseAsync` takes an async callback, or a `Task<Result<T>>` (#168).
+- `Unwrap()` and `Expect(message)` on `Maybe` and `Result` return the value, or throw `UnsafeUnwrapException`, as Rust's `unwrap()` and `expect()` do. `Unwrap()` says `Called Unwrap() on None.` or `Called Unwrap() on a Failure`, and `Expect` uses your message, followed on a `Result` by the failure. `UnwrapAsync()` and `ExpectAsync(message)` work on a `Task<Maybe<T>>` or `Task<Result<T>>`. They replace `Unsafe().Unwrap()` (#176).
+- `foreach` works on a `Result<T>`, as it already did on a `Maybe<T>`: the loop body runs once for `Ok` and not at all for a `Failure` (#176).
+- `UnwrapOr(value)` and `UnwrapOrElse(f)` on `Maybe` and `Result` return the value, or a fallback value or the one `f` returns, as Rust's `unwrap_or` and `unwrap_or_else` do. `UnwrapOrElseAsync` takes an async callback, or a `Task<Maybe<T>>` or `Task<Result<T>>`. `UnwrapOrElse` replaces `Unwrap` with a fallback (#176).
+- `Inspect`, `InspectNone` and `InspectFailure` run a callback with the value, on `None` or with the failure, and return the Maybe or Result unchanged, as Rust's `inspect` and `inspect_err` do. An exception thrown by the callback is ignored, as in `Audit`. Each has `…Async` forms. They replace `IfSome` and `IfOk`, `IfNone`, and `IfFailed` (#176).
+- `result.ToMaybe()` with no callback turns `Ok` into `Some` and a `Failure` into `None`, as Rust's `ok()` does. `ToMaybeAsync()` works on a `Task<Result<T>>` (#176).
+- `Values()` on a list of `Maybe` or `Result` returns the values of the `Some` or `Ok` items, unwrapped. On a list of `Result`, `Failures()` returns the failures, and `Partition()` returns both as `(Values, Failures)`. Each has an `…Async` form on a `Task<IEnumerable<…>>`. They replace the list `Filter`, `FilterMap` and `FilterBind` (#176).
 - The `Wrap.Obsolete` package holds every name marked `[Obsolete]`, so `Wrap` shows only the current API. Each keeps its warning, which names the replacement. They are removed in 3.0 (#176).
 
 ### Changed
 
 - `F.DefaultCulture` is now Wrap's own fixed en-GB culture, not the operating system's: the invariant culture with day-first dates, weeks starting on Sunday, `£` and `12.5%`. It formats the same on every server. Where ICU's en-GB differs from the invariant culture, output changes wherever .NET uses ICU (Linux, macOS and, by default, Windows 10 and later), at least with ICU 74: `Friday 3 April 2026` not `Friday, 3 April 2026` for long dates, weeks starting on Sunday not Monday, `Sep` not `Sept`, two decimal places for `N` and `P` not three, `Infinity` not `∞`, and `AM`/`PM` not `am`/`pm`. Its `Name` is empty. Set `F.DefaultCulture = CultureInfo.GetCultureInfo("en-GB")` to keep the operating system's.
 - `F.Format<T>` marks `T` with `[DynamicallyAccessedMembers(PublicProperties)]`, so the trimmer keeps the properties its named placeholders read. A caller that passes on its own generic `T` gets IL2091 from the trim analyzer unless its `T` has the same annotation (#164).
+- `MapAsync` and `BindAsync` on a `Task<IEnumerable<Maybe<T>>>` or `Task<IEnumerable<Result<T>>>` with a sync callback return a finished list: the callback runs once on every item before the task completes, where it used to run each time the list was read (#176).
 
 ### Removed
 
