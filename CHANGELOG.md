@@ -10,11 +10,16 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 
 - `maybe.OrElse(() => other)` returns the Maybe if it is `Some`, otherwise the Maybe returned by the callback, which can itself be `None`. `OrElseAsync` takes an async callback, or a `Task<Maybe<T>>` (#166).
 - `result.OrElse(f => other)` returns the Result if it is `Ok`, otherwise the Result returned by the callback for the failure, which can itself be a `Failure`. `OrElseAsync` takes an async callback, or a `Task<Result<T>>` (#168).
+- The `Wrap.Obsolete` package holds every name marked `[Obsolete]`, so `Wrap` shows only the current API. Each keeps its warning, which names the replacement. They are removed in 3.0 (#176).
 
 ### Changed
 
 - `F.DefaultCulture` is now Wrap's own fixed en-GB culture, not the operating system's: the invariant culture with day-first dates, weeks starting on Sunday, `£` and `12.5%`. It formats the same on every server. Where ICU's en-GB differs from the invariant culture, output changes wherever .NET uses ICU (Linux, macOS and, by default, Windows 10 and later), at least with ICU 74: `Friday 3 April 2026` not `Friday, 3 April 2026` for long dates, weeks starting on Sunday not Monday, `Sep` not `Sept`, two decimal places for `N` and `P` not three, `Infinity` not `∞`, and `AM`/`PM` not `am`/`pm`. Its `Name` is empty. Set `F.DefaultCulture = CultureInfo.GetCultureInfo("en-GB")` to keep the operating system's.
 - `F.Format<T>` marks `T` with `[DynamicallyAccessedMembers(PublicProperties)]`, so the trimmer keeps the properties its named placeholders read. A caller that passes on its own generic `T` gets IL2091 from the trim analyzer unless its `T` has the same annotation (#164).
+
+### Removed
+
+- **Breaking:** the names marked `[Obsolete]` are no longer in `Wrap`, `Wrap.Maybe` and `Wrap.Result`: `If`, `IfNot`, `MapIf`, `BindIf`, `MatchIf`, `IfSome`, `IfNone`, `IfOk`, `IfFailed`, `Unsafe()` on Maybe and Result, `Filter`, `FilterMap` and `FilterBind` on lists, `UnwrapAsync` with a fallback, and `Unwrap` with a fallback on Maybe and Result. Add the `Wrap.Obsolete` package to keep using them. A library built against an earlier 2.x release that calls one must be rebuilt, because the method has moved to another class and assembly: it throws `MissingMethodException` when the call runs, even with the package added (#176).
 
 ### Fixed
 
