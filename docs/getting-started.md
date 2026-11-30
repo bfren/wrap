@@ -33,9 +33,9 @@ var greeting = GetUser(1)
 ```
 
 - A `User` converts to `Maybe<User>` on its own, and `M.None` converts to any `Maybe<T>`.
-- `ToResult` turns `None` into a failure.
+- `ToResult` turns `None` into a failure, and `ToMaybe()` turns a failure into `None`.
 - `Map` runs only when there is a value. A failure passes straight through.
-- `Unwrap` gives you a plain value, and asks what to use instead of a failure.
+- `UnwrapOrElse` gives you a plain value, and asks what to use instead of a failure.
 
 ## Set the culture once
 

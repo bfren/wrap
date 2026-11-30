@@ -91,6 +91,13 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void Result_ToMaybe_Drops_Failure()
+	{
+		R.Wrap(1).ToMaybe().AssertSome(1);
+		R.Fail<int>("x").ToMaybe().AssertNone();
+	}
+
+	[Fact]
 	public void Failure_Generator_Writes_Methods()
 	{
 		Fails.UserNotFound(42)

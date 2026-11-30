@@ -31,6 +31,7 @@ Decided in #176, which has the full tables.
 - **`UnwrapOr` and the sync `UnwrapOrElse` are members of `Maybe<T>` and `Result<T>`**, next to the obsolete `Unwrap`. Only the `…Async` forms are extensions.
 - **`Failure`, never `Err`**: `MapFailure` and `InspectFailure`, not `MapErr` and `InspectErr`.
 - **`Unwrap` with a fallback becomes `UnwrapOrElse`**, because a Rust user expects `Unwrap` to throw, as `Unsafe().Unwrap()` does.
+- **Dropping a `Failure` is the caller's choice, as in Rust**: `results.Values()` drops the `Failure` items with no callback, as `flatten()` does, because `Failures()` and `Partition()` keep them. `result.ToMaybe()` drops it as `ok()` does, next to `ToMaybe(fFail)`.
 - **`FilterMap` means Rust's `filter_map`**: run a function that returns a `Maybe` on each item and keep the values.
 - **No `TryFold`**: `Try` already means "catch exceptions" (`R.Try`), and in .NET the bool-and-`out` pattern.
 

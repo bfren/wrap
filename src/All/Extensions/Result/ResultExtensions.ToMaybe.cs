@@ -11,6 +11,32 @@ public static partial class ResultExtensions
 	#region Discarding the Failure
 
 	/// <summary>
+	/// Convert a <see cref="Result{T}"/> to a <see cref="Maybe{T}"/>, discarding any <see cref="Failure"/>.
+	/// </summary>
+	/// <remarks>
+	/// This is Rust's <c>ok()</c>. To log the <see cref="Failure"/> before it is discarded,
+	/// use <see cref="ToMaybe{T}(Result{T}, Action{Failure})"/>.
+	/// </remarks>
+	/// <typeparam name="T">Ok value type.</typeparam>
+	/// <param name="this">Result object.</param>
+	/// <returns><see cref="Some{T}"/> holding the value, or <see cref="None"/> if <paramref name="this"/> is a <see cref="Failure"/>
+	/// or the value is <see langword="null"/>.</returns>
+	public static Maybe<T> ToMaybe<T>(this Result<T> @this) =>
+		@this switch
+		{
+			Ok<T> x =>
+				x.Value,
+
+			// _, not `Failure`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			_ =>
+				M.None
+		};
+
+	/// <inheritdoc cref="ToMaybe{T}(Result{T})"/>
+	public static async Task<Maybe<T>> ToMaybeAsync<T>(this Task<Result<T>> @this) =>
+		ToMaybe(await @this);
+
+	/// <summary>
 	/// Convert a <see cref="Result{T}"/> to a <see cref="Maybe{T}"/>, passing any <see cref="Failure"/> to <paramref name="fFail"/>.
 	/// </summary>
 	/// <remarks>
