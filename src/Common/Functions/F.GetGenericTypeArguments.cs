@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Concurrent;
 using System.Linq;
 
@@ -21,16 +22,18 @@ public static partial class F
 	/// <param name="type">Type to check.</param>
 	/// <param name="genericType">Generic interface type definition, for example <see cref="IMonad{TMonad, TValue}"/>.</param>
 	/// <returns>The type arguments of each matching interface, in order, or an empty array if <paramref name="type"/> does not implement <paramref name="genericType"/>.</returns>
-	internal static Type[] GetGenericTypeArguments(Type type, Type genericType) =>
+	internal static Type[] GetGenericTypeArguments([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] Type type, Type genericType) =>
 		// Get    .. all interfaces implemented by the type we are checking
 		// If     .. the interface is a generic type (i.e. has generic type arguments)
 		//        .. and the generic type definition is genericType
 		// Select .. all generic type arguments: the Either implementation type and left / right value types
-		GenericTypeCache.GetOrAdd((type, genericType), static key =>
+		// No GetOrAdd factory: the trim analyzer loses the annotation on type once it is inside the cache key
+		GenericTypeCache.TryGetValue((type, genericType), out var cached) ? cached :
+		GenericTypeCache[(type, genericType)] =
 		[..
-			from i in key.type.GetInterfaces()
-			where i.IsGenericType && i.GetGenericTypeDefinition() == key.genericType
+			from i in type.GetInterfaces()
+			where i.IsGenericType && i.GetGenericTypeDefinition() == genericType
 			from a in i.GenericTypeArguments
 			select a
-		]);
+		];
 }
