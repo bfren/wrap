@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Wrap.Extensions;
 
-public static partial class EnumerableExtensions
+public static partial class ObsoleteEnumerableExtensions
 {
 	#region Maybe
 

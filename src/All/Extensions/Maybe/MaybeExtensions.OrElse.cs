@@ -13,7 +13,7 @@ public static partial class MaybeExtensions
 	/// </summary>
 	/// <remarks>
 	/// Use this to try another source when the first gives <see cref="None"/>. Unlike
-	/// <see cref="Maybe{T}.Unwrap(Func{T})"/>, the fallback can itself be <see cref="None"/>.
+	/// <see cref="Maybe{T}.UnwrapOrElse(Func{T})"/>, the fallback can itself be <see cref="None"/>.
 	/// </remarks>
 	/// <typeparam name="T">Some value type.</typeparam>
 	/// <param name="this">Maybe object.</param>

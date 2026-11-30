@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Wrap.Extensions;
 
-public static partial class MaybeExtensions
+public static partial class ObsoleteMaybeExtensions
 {
 	/// <summary>
 	/// Wrap <paramref name="this"/> in an <see cref="Unsafe{TEither, TLeft, TRight}"/> object, to use the unsafe functions.
@@ -16,7 +16,7 @@ public static partial class MaybeExtensions
 	/// <returns>An <see cref="Unsafe{TEither, TLeft, TRight}"/> object wrapping <paramref name="this"/>.</returns>
 	[Obsolete("Use Unwrap(), Expect(message) or foreach; for UnwrapSingle use Bind(x => x.SingleOrNone())")]
 	public static Unsafe<Maybe<T>, None, T> Unsafe<T>(this Maybe<T> @this) =>
-		new(@this);
+		new() { Value = @this };
 
 	/// <inheritdoc cref="Unsafe{T}(Maybe{T})"/>
 	[Obsolete("Use Unwrap(), Expect(message) or foreach; for UnwrapSingle use Bind(x => x.SingleOrNone())")]

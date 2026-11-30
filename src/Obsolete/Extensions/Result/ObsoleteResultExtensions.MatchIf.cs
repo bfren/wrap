@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Wrap.Extensions;
 
-public static partial class ResultExtensions
+public static partial class ObsoleteResultExtensions
 {
 	/// <summary>
 	/// Run <paramref name="fFail"/>, <paramref name="fTrue"/> or <paramref name="fFalse"/>, depending on the value of

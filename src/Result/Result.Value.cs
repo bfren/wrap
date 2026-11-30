@@ -141,37 +141,6 @@ public readonly partial struct Result<T>
 		throw new UnsafeUnwrapException(string.Create(F.DefaultCulture, $"{message}: {failure}"), failure.Exception);
 	}
 
-	/// <inheritdoc cref="UnwrapOrElse(Func{Failure, T})"/>
-	[Obsolete("Use UnwrapOrElse()")]
-	public T Unwrap(Func<Failure, T> fFail) =>
-		UnwrapOrElse(fFail);
-
-	/// <summary>
-	/// Return the value if this is an <see cref="Ok{T}"/>, otherwise run <paramref name="fFail"/>
-	/// and return the value returned by <paramref name="fValue"/>.
-	/// </summary>
-	/// <remarks>
-	/// Unlike the replacement chain, an exception thrown by <paramref name="fFail"/> is not ignored.
-	/// </remarks>
-	/// <param name="fFail">Action to run with the <see cref="Failure"/>, for example to log it.</param>
-	/// <param name="fValue">Returns the value to use if this is a <see cref="Failure"/>.</param>
-	/// <returns>The <see cref="Ok{T}"/> value, or the value returned by <paramref name="fValue"/>.</returns>
-	[Obsolete("Use InspectFailure(fFail).UnwrapOrElse(_ => fValue())")]
-	public T Unwrap(Action<Failure> fFail, Func<T> fValue)
-	{
-		switch (this)
-		{
-			case Ok<T> x:
-				return x.Value;
-
-			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
-			// even on the Ok path (see R.Match)
-			default:
-				fFail(GetFailure());
-				return fValue();
-		}
-	}
-
 	#endregion
 
 	#region ToString

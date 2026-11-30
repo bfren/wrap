@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Wrap.Extensions;
 
-public static partial class MaybeExtensions
+public static partial class ObsoleteMaybeExtensions
 {
 	/// <summary>
 	/// Convert the value with <paramref name="f"/> when <paramref name="this"/> is <see cref="Some{T}"/> and <paramref name="fTest"/> returns <see langword="true"/>.

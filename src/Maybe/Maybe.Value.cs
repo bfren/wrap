@@ -127,11 +127,6 @@ public readonly partial struct Maybe<T>
 	private static T ThrowUnwrapException(string message) =>
 		throw new UnsafeUnwrapException(message, null);
 
-	/// <inheritdoc cref="UnwrapOrElse(Func{T})"/>
-	[Obsolete("Use UnwrapOrElse()")]
-	public T Unwrap(Func<T> fNone) =>
-		UnwrapOrElse(fNone);
-
 	#endregion
 
 	#region ToString

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Wrap.Extensions;
 
-public static partial class MaybeExtensions
+public static partial class ObsoleteMaybeExtensions
 {
 	/// <summary>
 	/// Run <paramref name="fNone"/>, <paramref name="fTrue"/> or <paramref name="fFalse"/>, depending on the value of

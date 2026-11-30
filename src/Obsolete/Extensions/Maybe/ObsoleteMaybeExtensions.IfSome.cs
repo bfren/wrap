@@ -6,13 +6,13 @@ using System.Threading.Tasks;
 
 namespace Wrap.Extensions;
 
-public static partial class MaybeExtensions
+public static partial class ObsoleteMaybeExtensions
 {
 	/// <summary>
 	/// Run <paramref name="f"/> with the value if <paramref name="this"/> is <see cref="Some{T}"/>.
 	/// </summary>
 	/// <remarks>
-	/// Exceptions thrown by <paramref name="f"/> are ignored - see <see cref="Audit{T}(Maybe{T}, Action?, Action{T}?)"/>.
+	/// Exceptions thrown by <paramref name="f"/> are ignored - see <see cref="MaybeExtensions.Audit{T}(Maybe{T}, Action?, Action{T}?)"/>.
 	/// </remarks>
 	/// <typeparam name="T">Some value type.</typeparam>
 	/// <param name="this">Maybe object.</param>
