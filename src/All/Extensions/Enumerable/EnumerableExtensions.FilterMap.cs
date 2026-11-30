@@ -23,6 +23,7 @@ public static partial class EnumerableExtensions
 	/// <param name="fTest">Test to run on each value.</param>
 	/// <param name="f">Function that converts each value, run when <paramref name="fTest"/> returns <see langword="true"/>.</param>
 	/// <returns>A <see cref="Some{T}"/> for each value returned by <paramref name="f"/> that is not <see langword="null"/>.</returns>
+	[Obsolete("Use Values().Where(fTest).Select(f)")]
 	public static IEnumerable<Maybe<TReturn>> FilterMap<T, TReturn>(this IEnumerable<Maybe<T>> @this,
 		Func<T, bool> fTest,
 		Func<T, TReturn> f
@@ -38,6 +39,7 @@ public static partial class EnumerableExtensions
 	}
 
 	/// <inheritdoc cref="FilterMap{T, TReturn}(IEnumerable{Maybe{T}}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use Values().Where(fTest).Select(f)")]
 	public static async Task<IEnumerable<Maybe<TReturn>>> FilterMapAsync<T, TReturn>(this IEnumerable<Maybe<T>> @this,
 		Func<T, bool> fTest,
 		Func<T, Task<TReturn>> f
@@ -57,6 +59,7 @@ public static partial class EnumerableExtensions
 	}
 
 	/// <inheritdoc cref="FilterMap{T, TReturn}(IEnumerable{Maybe{T}}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use Values().Where(fTest).Select(f)")]
 	public static Task<IEnumerable<Maybe<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, TReturn> f
@@ -64,6 +67,7 @@ public static partial class EnumerableExtensions
 		@this.Then(x => x.FilterMap(fTest, f));
 
 	/// <inheritdoc cref="FilterMap{T, TReturn}(IEnumerable{Maybe{T}}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use Values().Where(fTest).Select(f)")]
 	public static Task<IEnumerable<Maybe<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Maybe<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, Task<TReturn>> f
@@ -87,6 +91,7 @@ public static partial class EnumerableExtensions
 	/// <param name="fTest">Test to run on each value.</param>
 	/// <param name="f">Function that converts each value, run when <paramref name="fTest"/> returns <see langword="true"/>.</param>
 	/// <returns>An <see cref="Ok{T}"/> for each value returned by <paramref name="f"/>; every <see cref="Failure"/> is dropped.</returns>
+	[Obsolete("Use Values().Where(fTest).Select(f)")]
 	public static IEnumerable<Result<TReturn>> FilterMap<T, TReturn>(this IEnumerable<Result<T>> @this,
 		Func<T, bool> fTest,
 		Func<T, TReturn> f
@@ -102,6 +107,7 @@ public static partial class EnumerableExtensions
 	}
 
 	/// <inheritdoc cref="FilterMap{T, TReturn}(IEnumerable{Result{T}}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use Values().Where(fTest).Select(f)")]
 	public static async Task<IEnumerable<Result<TReturn>>> FilterMapAsync<T, TReturn>(this IEnumerable<Result<T>> @this,
 		Func<T, bool> fTest,
 		Func<T, Task<TReturn>> f
@@ -121,6 +127,7 @@ public static partial class EnumerableExtensions
 	}
 
 	/// <inheritdoc cref="FilterMap{T, TReturn}(IEnumerable{Result{T}}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use Values().Where(fTest).Select(f)")]
 	public static Task<IEnumerable<Result<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, TReturn> f
@@ -128,6 +135,7 @@ public static partial class EnumerableExtensions
 		@this.Then(x => x.FilterMap(fTest, f));
 
 	/// <inheritdoc cref="FilterMap{T, TReturn}(IEnumerable{Result{T}}, Func{T, bool}, Func{T, TReturn})"/>
+	[Obsolete("Use Values().Where(fTest).Select(f)")]
 	public static Task<IEnumerable<Result<TReturn>>> FilterMapAsync<T, TReturn>(this Task<IEnumerable<Result<T>>> @this,
 		Func<T, bool> fTest,
 		Func<T, Task<TReturn>> f

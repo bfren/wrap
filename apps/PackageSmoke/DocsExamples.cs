@@ -159,8 +159,7 @@ public static class Snippets
 		_ = results.Values();
 		_ = results.Failures();
 		var (values, failures) = results.Partition();
-		_ = maybes.FilterMap(x => x > 0, x => x * 2);
-		_ = maybes.FilterBind(x => x > 0, x => M.Wrap(x * 2));
+		_ = maybes.Values().Where(x => x > 0).Select(x => x * 2);
 		maybes.Iterate(x => Console.WriteLine(x));
 
 		var id = M.ParseInt32("7").Unsafe().Unwrap();

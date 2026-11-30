@@ -1,6 +1,8 @@
 // Wrap: Unit Tests
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
+#pragma warning disable CS0618 // tests of obsolete methods, which are removed in 3.0
+
 namespace Wrap.Extensions.EnumerableExtensions_Tests;
 
 public partial class FilterAsync_Tests

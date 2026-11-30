@@ -96,7 +96,7 @@ These won't show up as errors. Search your code for each one.
    - An MVC value that doesn't parse is a ModelState error (a 400 with `[ApiController]`). It used to bind as `None`. A missing or empty value is still `None`.
    - A Dapper ID stored as text that doesn't fit, such as `"3000000000"` for an `IntId`, throws `OverflowException`. It used to become `0`.
 4. **Failures from exceptions have a `Kind`.** `R.Try` and `R.Fail(ex)` set it to `Timeout`, `Cancelled` or `Unexpected`. `Kind` is part of equality, so a test that compares one of these with a failure built by hand will fail.
-5. **`Bind` and `Map` on a list of `Maybe<T>` run on every item.** Use `FilterBind` or `FilterMap` to skip the `None` items.
+5. **`Bind` and `Map` on a list of `Maybe<T>` run on every item.** Use `Values()` to skip the `None` items, for example `maybes.Values().Where(test).Select(f)`.
 6. **`ToResult` no longer catches** an exception thrown by its `fNone` handler. It reaches you, as it does in `Bind`.
 7. **UTC stays UTC.** `M.ParseDateTime("…Z")` no longer converts to server time, and `M.ParseDateTimeOffset` reads a time with no offset as UTC.
 

@@ -50,7 +50,7 @@ var sent = await GetUserAsync(1)
 | `maybes.Values()`, `results.Values()` | The values of the `Some` or `Ok` items, unwrapped |
 | `results.Failures()` | The `Failure` items |
 | `results.Partition()` | Both at once, reading the list only once: `var (values, failures) = results.Partition();` |
-| `maybes.FilterMap(test, f)`, `FilterBind(test, f)` | `Map` or `Bind` the values that pass a test |
+| `maybes.Values().Where(test).Select(f)` | Converts the values that pass a test, dropping the `None` items |
 | `maybes.Iterate(f)` | Runs an action on each value |
 
 ## When you must have the value
