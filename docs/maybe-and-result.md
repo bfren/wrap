@@ -62,6 +62,12 @@ To change the failure and stay a `Failure`, as Rust's `map_err` does, use `MapFa
 var explained = failed.MapFailure(f => f.WithMessage("Age is required")); // Failure("Age is required")
 ```
 
+For a value that is optional but must be valid when it is there, `Transpose` turns a `Maybe<Result<T>>` into a `Result<Maybe<T>>`, as Rust's `transpose` does. `Transpose` on a `Result<Maybe<T>>` turns it back:
+
+```csharp
+var checkedAge = nobody.Map(x => R.Wrap(x.Length)).Transpose(); // Ok(None): no name is fine
+```
+
 ## What a Failure holds
 
 | Property | What it is |

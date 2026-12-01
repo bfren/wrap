@@ -132,6 +132,14 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public async Task Transpose_Swaps_Maybe_And_Result()
+	{
+		default(Maybe<Result<int>>).Transpose().AssertOk().AssertNone();
+		M.Wrap(R.Fail<int>("x")).Transpose().AssertFailure("x");
+		(await R.Fail<Maybe<int>>("x").AsTask().TransposeAsync()).AssertSome().AssertFailure("x");
+	}
+
+	[Fact]
 	public void Result_ToMaybe_Drops_Failure()
 	{
 		R.Wrap(1).ToMaybe().AssertSome(1);
