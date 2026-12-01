@@ -2,7 +2,7 @@
 
 ## JSON
 
-Add the Wrap converters to your `System.Text.Json` options:
+A `Maybe<T>` needs no setup: it is marked with its converter. For typed IDs and other `Monad` types, add the Wrap converters to your `System.Text.Json` options:
 
 ```csharp
 var options = new JsonSerializerOptions();
@@ -25,7 +25,24 @@ builder.Services.AddControllers()
 
 - Invalid JSON for a `Maybe<T>` or an ID throws `JsonException`.
 - To leave `None` out, use `JsonIgnoreCondition.WhenWritingDefault`. `WhenWritingNull` doesn't skip it, because a `Maybe<T>` is a struct.
-- The converters don't support trimming or native AOT, so `AddWrapConverters` gives the trim and AOT warnings IL2026 and IL3050. The rest of Wrap, apart from the MVC binders, `Wrap.Id.Dapper` and the testing packages, is AOT-compatible.
+
+### Trimming and native AOT
+
+`AddWrapConverters` uses reflection, so it gives the trim and AOT warnings IL2026 and IL3050. Skip it, and mark each ID or other `Monad` type with its converter instead. List your types in a source-generated context as usual, with the value type of each `Maybe<T>` and ID:
+
+```csharp
+[JsonConverter(typeof(MonadJsonConverter<ProductId, int>))]
+public sealed record class ProductId : IntId<ProductId>;
+
+public sealed record class Product(ProductId Id, Maybe<string> Name);
+
+[JsonSerializable(typeof(Product))]
+[JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(string))]
+public partial class AppJsonContext : JsonSerializerContext;
+```
+
+The rest of Wrap supports AOT too, apart from the MVC binders, `Wrap.Id.Dapper` and the testing packages.
 
 ## MVC
 

@@ -5,6 +5,7 @@
 // When you change an example in docs/, change it here too. The members around them only give them something to call.
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Dapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -37,6 +38,17 @@ public sealed record class Model(UserId UserId, Maybe<string> Nickname, Maybe<bo
 // ids.md
 public sealed record class UserId : IntId<UserId>;
 public sealed record class OrderId : GuidId<OrderId>;
+
+// json-mvc-caching.md
+[JsonConverter(typeof(MonadJsonConverter<ProductId, int>))]
+public sealed record class ProductId : IntId<ProductId>;
+
+public sealed record class Product(ProductId Id, Maybe<string> Name);
+
+[JsonSerializable(typeof(Product))]
+[JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(string))]
+public partial class AppJsonContext : JsonSerializerContext;
 
 // maybe-and-result.md
 public static partial class Fail

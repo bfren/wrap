@@ -188,6 +188,18 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void Json_Source_Generated_Context_Round_Trips_Maybe_And_Marked_Id()
+	{
+		var options = new JsonSerializerOptions { TypeInfoResolver = Docs.AppJsonContext.Default };
+		var product = new Docs.Product(new Docs.ProductId { Value = 7 }, M.None);
+
+		var json = JsonSerializer.Serialize(product, options);
+
+		Assert.Equal("""{"Id":7,"Name":null}""", json);
+		Assert.Equal(product, JsonSerializer.Deserialize<Docs.Product>(json, options));
+	}
+
+	[Fact]
 	public void Json_Round_Trips_Maybe_Id_And_Failure()
 	{
 		var options = new JsonSerializerOptions();
