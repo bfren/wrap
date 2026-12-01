@@ -58,6 +58,8 @@ Decided in #176, which has the full tables.
 ## MVC
 
 - **A missing or empty `Maybe<T>` value binds as `None`, and a value that doesn't parse fails binding** (a 400 with `[ApiController]`). The attempted value for `None` is empty, so a form shown again leaves the field blank.
+- **Typed IDs implement `ISpanParsable<TId>`**, so ASP.NET Core binds them from a route or query string in Minimal APIs, native AOT included, and MVC. Minimal APIs and the AOT request delegate generator find the static `TryParse` inherited from `IntId<TId>` and the other base types. They read with `F.DefaultCulture` and ignore the provider passed in, like Wrap's other parsers. The span overloads match the `M.Parse…` functions, though ASP.NET Core only calls the `string` ones. `IUtf8SpanParsable` is left out, as nothing in Wrap reads UTF-8. CA1000 is suppressed on them, as the interface needs static members on the type (#186).
+- **`Maybe<T>` doesn't implement `IParsable`.** Minimal APIs already bind `int?`, which `M.Wrap` turns into a `Maybe`, and a missing `Maybe<int>` would still be a 400 without `= default`. `TryParse` can't call `T.TryParse` on an unconstrained `T`, so under AOT it could only parse a fixed list of types, and would reject valid values of any other type. It would also add a second way to parse beside `M.Parse…`. A prototype showed both (#186).
 - **`Html.CheckBoxForMaybe` never gives `None`.** A checkbox always posts a value, so it binds as `Some(true)` or `Some(false)`. Use a select or radio buttons to keep `None`.
 
 ## Cache

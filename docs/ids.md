@@ -17,6 +17,19 @@ var raw = userId.Value;              // 42
 
 IDs are records, so two IDs with the same value are equal.
 
+## ASP.NET Core
+
+IDs implement `ISpanParsable`, so ASP.NET Core binds them from a route or query string with no setup, in Minimal APIs (native AOT included) and MVC:
+
+```csharp
+app.MapGet("/users/{id}", (UserId id) => id.Value);
+```
+
+- A value that doesn't parse gives a 400.
+- Declare the parameter as `UserId?` to make it optional: a missing value binds as `null`.
+- Values are read with `F.DefaultCulture`, whatever culture ASP.NET Core passes in.
+- `UserId.Parse("42", null)` and `UserId.TryParse(input, null, out var id)` work anywhere else, and take a `string` or a `ReadOnlySpan<char>`.
+
 ## Dapper
 
 Add `Wrap.Id.Dapper` and register a handler for each ID type once at startup:

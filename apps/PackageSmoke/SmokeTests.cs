@@ -200,6 +200,14 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void Id_Parses_For_AspNetCore_Binding()
+	{
+		Assert.True(UserId.TryParse("7", null, out var id));
+		Assert.Equal(7, id.Value);
+		Assert.False(UserId.TryParse("x", null, out _));
+	}
+
+	[Fact]
 	public void Json_Round_Trips_Maybe_Id_And_Failure()
 	{
 		var options = new JsonSerializerOptions();

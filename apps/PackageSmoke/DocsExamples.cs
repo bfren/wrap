@@ -191,12 +191,14 @@ public static class Snippets
 		GC.KeepAlive(new object?[] { total, order, sent, values, failures, id, port });
 	}
 
-	public static void Ids(SqliteConnection db)
+	public static void Ids(SqliteConnection db, WebApplication app)
 	{
 		// ids.md
 		var userId = new UserId { Value = 42 };
 		var same = 42.WrapId<UserId>();
 		var raw = userId.Value;              // 42
+
+		app.MapGet("/users/{id}", (UserId id) => id.Value);
 
 		SqlMapper.AddTypeHandler(new IntIdTypeHandler<UserId>());
 		SqlMapper.AddTypeHandler(new GuidIdTypeHandler<OrderId>());
