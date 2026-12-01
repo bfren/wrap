@@ -31,7 +31,7 @@ Decided in #176, which has the full tables.
 
 - **A name means what it means in Rust, F#, Haskell, Scala and LanguageExt**, so people coming from those don't guess wrong. Where those differ, Rust's name wins if it fits C# and Wrap's own words (`Failure`, `Some`, `None`, `Ok`).
 - **A method that only joins two others is dropped** in favour of the chain (`Filter(fTest).Map(f)`, not `MapIf`), unless its name says more than its steps (`UnwrapOr`, `Inspect`, `OrElse`, `Audit`).
-- **Old names are marked `[Obsolete]` and live in the `Wrap.Obsolete` package in 2.x, so `Wrap` shows only the current API, and are removed in 3.0.** Code built against an earlier 2.x release that calls them must be rebuilt. Each one calls its replacement, except `If`, `IfNot` and `MatchIf`, where calling `Bind` or `Match` would allocate a closure on every call (the Allocations workflow holds them at 0), and Result's `Unwrap(fFail, fValue)`, where `InspectFailure` would start ignoring exceptions thrown by `fFail`.
+- **Old names are marked `[Obsolete]` and live in the `Wrap.Obsolete` package in 2.x, so `Wrap` shows only the current API, and are removed in 3.0.** Code built against an earlier 2.x release that calls them must be rebuilt. Each one calls its replacement, except `If`, `IfNot` and `MatchIf`, where calling `Bind` or `Match` would allocate a closure on every call (the Allocations workflow holds them at 0), and Result's `Unwrap(fFail, fValue)`, where `InspectFailure` would start ignoring exceptions thrown by `fFail`. The classes are named `ObsoleteMaybeExtensions`, `ObsoleteResultExtensions` and `ObsoleteEnumerableExtensions`, in `Wrap.Extensions`, because a second `Wrap.Extensions.MaybeExtensions` in another assembly would make an explicit `MaybeExtensions.X(…)` call ambiguous. `Wrap.Obsolete` has package validation off, as it has no 2.0.0 release to compare with.
 - **`UnwrapOr` and the sync `UnwrapOrElse` are members of `Maybe<T>` and `Result<T>`**, next to the obsolete `Unwrap`. Only the `…Async` forms are extensions.
 - **`Failure`, never `Err`**: `MapFailure` and `InspectFailure`, not `MapErr` and `InspectErr`.
 - **`Unwrap` with a fallback becomes `UnwrapOrElse`**, because a Rust user expects `Unwrap()` to throw, as it now does, next to `Expect(message)`. Both are members, like `UnwrapOr`, so `UnsafeUnwrapException` lives in Common. The messages follow Rust's: `Expect` on `None` gives only your message, and on a `Failure` your message then the `Failure`.
@@ -87,7 +87,7 @@ No test or real use covers these yet.
 - The cache under load.
 - MVC binding with `[ApiController]`. It was checked in a scratch app (a bad value gives a 400), but there is no test for it in the repo.
 - `Html.TextBoxForMaybe` and `Html.CheckBoxForMaybe` rendered in a real view. Their tests check the arguments passed to MVC's helpers.
-- The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`).
+- The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`). In particular, that `publish.yml` packs and publishes `Wrap.Obsolete`, a project added after the workflow was written.
 - The vendored JavaScript under `apps/AppMvc/wwwroot`.
 - A native AOT publish of an app that uses Wrap. Only the analyzers have been run (#164).
 - Binary compatibility with the 2.0.0 betas, which only matters if anyone ships against them.
