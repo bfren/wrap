@@ -20,7 +20,7 @@ internal static class C
 	internal static class Aot
 	{
 		internal const string Json =
-			"Wrap's JSON converters use reflection and System.Text.Json without type information, so they don't support trimming or native AOT.";
+			"Wrap's JSON converter factories use reflection, so they don't support trimming or native AOT. Maybe<T> needs no registration, and a monad type can be marked with [JsonConverter(typeof(MonadJsonConverter<TMonad, TValue>))].";
 	}
 
 	/// <summary>

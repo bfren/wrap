@@ -10,6 +10,7 @@ namespace Wrap.Json;
 
 /// <summary>
 /// JSON converter factory that creates a <see cref="MaybeJsonConverter{T}"/> for each <see cref="Maybe{T}"/> type.
+/// It is no longer needed, because <see cref="Maybe{T}"/> is marked with <see cref="MaybeJsonConverter{T}"/>.
 /// </summary>
 [RequiresUnreferencedCode(C.Aot.Json)]
 [RequiresDynamicCode(C.Aot.Json)]
