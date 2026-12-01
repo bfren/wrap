@@ -22,14 +22,14 @@ public static partial class ObsoleteMaybeExtensions
 	public static Maybe<TReturn> If<T, TReturn>(this Maybe<T> @this, Func<T, bool> fTest, Func<T, Maybe<TReturn>> fTrue, Func<T, Maybe<TReturn>> fFalse) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -41,14 +41,14 @@ public static partial class ObsoleteMaybeExtensions
 	public static async Task<Maybe<TReturn>> IfAsync<T, TReturn>(this Maybe<T> @this, Func<T, bool> fTest, Func<T, Task<Maybe<TReturn>>> fTrue, Func<T, Task<Maybe<TReturn>>> fFalse) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -60,14 +60,14 @@ public static partial class ObsoleteMaybeExtensions
 	public static async Task<Maybe<TReturn>> IfAsync<T, TReturn>(this Maybe<T> @this, Func<T, bool> fTest, Func<T, Task<Maybe<TReturn>>> fTrue, Func<T, Maybe<TReturn>> fFalse) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -79,14 +79,14 @@ public static partial class ObsoleteMaybeExtensions
 	public static async Task<Maybe<TReturn>> IfAsync<T, TReturn>(this Maybe<T> @this, Func<T, bool> fTest, Func<T, Maybe<TReturn>> fTrue, Func<T, Task<Maybe<TReturn>>> fFalse) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -98,14 +98,14 @@ public static partial class ObsoleteMaybeExtensions
 	public static async Task<Maybe<TReturn>> IfAsync<T, TReturn>(this Task<Maybe<T>> @this, Func<T, bool> fTest, Func<T, Maybe<TReturn>> fTrue, Func<T, Maybe<TReturn>> fFalse) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -117,14 +117,14 @@ public static partial class ObsoleteMaybeExtensions
 	public static async Task<Maybe<TReturn>> IfAsync<T, TReturn>(this Task<Maybe<T>> @this, Func<T, bool> fTest, Func<T, Task<Maybe<TReturn>>> fTrue, Func<T, Maybe<TReturn>> fFalse) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -136,14 +136,14 @@ public static partial class ObsoleteMaybeExtensions
 	public static async Task<Maybe<TReturn>> IfAsync<T, TReturn>(this Task<Maybe<T>> @this, Func<T, bool> fTest, Func<T, Maybe<TReturn>> fTrue, Func<T, Task<Maybe<TReturn>>> fFalse) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -155,14 +155,14 @@ public static partial class ObsoleteMaybeExtensions
 	public static async Task<Maybe<TReturn>> IfAsync<T, TReturn>(this Task<Maybe<T>> @this, Func<T, bool> fTest, Func<T, Task<Maybe<TReturn>>> fTrue, Func<T, Task<Maybe<TReturn>>> fFalse) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>

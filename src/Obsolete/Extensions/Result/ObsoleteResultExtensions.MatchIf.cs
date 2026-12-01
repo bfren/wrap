@@ -29,14 +29,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -53,14 +53,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -77,14 +77,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -101,14 +101,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -125,14 +125,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -149,14 +149,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -173,14 +173,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -197,14 +197,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -221,14 +221,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -245,14 +245,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -269,14 +269,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -293,14 +293,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -317,14 +317,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -341,14 +341,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -365,14 +365,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -389,14 +389,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -413,14 +413,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -437,14 +437,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -461,14 +461,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -485,14 +485,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -509,14 +509,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -533,14 +533,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -557,14 +557,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -581,14 +581,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		@this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -605,14 +605,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -629,14 +629,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -653,14 +653,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -677,14 +677,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -701,14 +701,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -725,14 +725,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			Failure f =>
@@ -749,14 +749,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>
@@ -773,14 +773,14 @@ public static partial class ObsoleteResultExtensions
 	) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				await fTest(x.Value) switch
+			Ok<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			Failure f =>

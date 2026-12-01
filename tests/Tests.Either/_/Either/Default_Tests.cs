@@ -28,8 +28,8 @@ public class Default_Tests
 		// Act
 		var result = either switch
 		{
-			Left<int> l =>
-				l.Value,
+			Left<int>(var l) =>
+				l,
 
 			Right<string> =>
 				-1

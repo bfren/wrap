@@ -22,14 +22,14 @@ public static partial class ObsoleteResultExtensions
 	public static Result<TReturn> If<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Result<TReturn>> fTrue, Func<T, Result<TReturn>> fFalse) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			{ } x =>
@@ -41,14 +41,14 @@ public static partial class ObsoleteResultExtensions
 	public static async Task<Result<TReturn>> IfAsync<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Task<Result<TReturn>>> fTrue, Func<T, Result<TReturn>> fFalse) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			{ } x =>
@@ -60,14 +60,14 @@ public static partial class ObsoleteResultExtensions
 	public static async Task<Result<TReturn>> IfAsync<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Result<TReturn>> fTrue, Func<T, Task<Result<TReturn>>> fFalse) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			{ } x =>
@@ -79,14 +79,14 @@ public static partial class ObsoleteResultExtensions
 	public static async Task<Result<TReturn>> IfAsync<T, TReturn>(this Result<T> @this, Func<T, bool> fTest, Func<T, Task<Result<TReturn>>> fTrue, Func<T, Task<Result<TReturn>>> fFalse) =>
 		@this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			{ } x =>
@@ -98,14 +98,14 @@ public static partial class ObsoleteResultExtensions
 	public static async Task<Result<TReturn>> IfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Result<TReturn>> fTrue, Func<T, Result<TReturn>> fFalse) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			{ } x =>
@@ -117,14 +117,14 @@ public static partial class ObsoleteResultExtensions
 	public static async Task<Result<TReturn>> IfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Task<Result<TReturn>>> fTrue, Func<T, Result<TReturn>> fFalse) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			{ } x =>
@@ -136,14 +136,14 @@ public static partial class ObsoleteResultExtensions
 	public static async Task<Result<TReturn>> IfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Result<TReturn>> fTrue, Func<T, Task<Result<TReturn>>> fFalse) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			{ } x =>
@@ -155,14 +155,14 @@ public static partial class ObsoleteResultExtensions
 	public static async Task<Result<TReturn>> IfAsync<T, TReturn>(this Task<Result<T>> @this, Func<T, bool> fTest, Func<T, Task<Result<TReturn>>> fTrue, Func<T, Task<Result<TReturn>>> fFalse) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				fTest(x.Value) switch
+			Ok<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			{ } x =>

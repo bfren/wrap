@@ -51,8 +51,8 @@ public static partial class ObsoleteResultExtensions
 	{
 		switch (@this)
 		{
-			case Ok<T> x:
-				return x.Value;
+			case Ok<T>(var x):
+				return x;
 
 			case Failure f:
 				await fFail(f);
@@ -70,8 +70,8 @@ public static partial class ObsoleteResultExtensions
 	{
 		switch (@this)
 		{
-			case Ok<T> x:
-				return x.Value;
+			case Ok<T>(var x):
+				return x;
 
 			case Failure f:
 				await fFail(f);
@@ -89,8 +89,8 @@ public static partial class ObsoleteResultExtensions
 	{
 		switch (@this)
 		{
-			case Ok<T> x:
-				return x.Value;
+			case Ok<T>(var x):
+				return x;
 
 			case Failure f:
 				fFail(f);
@@ -108,8 +108,8 @@ public static partial class ObsoleteResultExtensions
 	{
 		switch (await @this)
 		{
-			case Ok<T> x:
-				return x.Value;
+			case Ok<T>(var x):
+				return x;
 
 			case Failure f:
 				fFail(f);
@@ -127,8 +127,8 @@ public static partial class ObsoleteResultExtensions
 	{
 		switch (await @this)
 		{
-			case Ok<T> x:
-				return x.Value;
+			case Ok<T>(var x):
+				return x;
 
 			case Failure f:
 				await fFail(f);
@@ -146,8 +146,8 @@ public static partial class ObsoleteResultExtensions
 	{
 		switch (await @this)
 		{
-			case Ok<T> x:
-				return x.Value;
+			case Ok<T>(var x):
+				return x;
 
 			case Failure f:
 				fFail(f);
@@ -165,8 +165,8 @@ public static partial class ObsoleteResultExtensions
 	{
 		switch (await @this)
 		{
-			case Ok<T> x:
-				return x.Value;
+			case Ok<T>(var x):
+				return x;
 
 			case Failure f:
 				await fFail(f);

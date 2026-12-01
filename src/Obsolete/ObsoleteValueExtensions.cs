@@ -55,8 +55,8 @@ public static class ObsoleteValueExtensions
 	{
 		switch (@this)
 		{
-			case Ok<T> x:
-				return x.Value;
+			case Ok<T>(var x):
+				return x;
 
 			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
 			// even on the Ok path (see R.Match)

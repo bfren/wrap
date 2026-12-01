@@ -29,14 +29,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -53,14 +53,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -77,14 +77,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -101,14 +101,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -125,14 +125,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -149,14 +149,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -173,14 +173,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -197,14 +197,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -221,14 +221,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -245,14 +245,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -269,14 +269,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -293,14 +293,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -317,14 +317,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -341,14 +341,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -365,14 +365,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -389,14 +389,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -413,14 +413,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -437,14 +437,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -461,14 +461,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -485,14 +485,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -509,14 +509,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -533,14 +533,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -557,14 +557,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -581,14 +581,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		@this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -605,14 +605,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -629,14 +629,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -653,14 +653,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -677,14 +677,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				fTest(x.Value) switch
+			Some<T>(var x) =>
+				fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -701,14 +701,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -725,14 +725,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						fTrue(x.Value)
+						fTrue(x)
 				},
 
 			None =>
@@ -749,14 +749,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						fFalse(x.Value),
+						fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
@@ -773,14 +773,14 @@ public static partial class ObsoleteMaybeExtensions
 	) =>
 		await @this switch
 		{
-			Some<T> x =>
-				await fTest(x.Value) switch
+			Some<T>(var x) =>
+				await fTest(x) switch
 				{
 					false =>
-						await fFalse(x.Value),
+						await fFalse(x),
 
 					true =>
-						await fTrue(x.Value)
+						await fTrue(x)
 				},
 
 			None =>
