@@ -2,7 +2,6 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Wrap.Exceptions;
@@ -13,16 +12,21 @@ namespace Wrap.Json;
 /// Convert <see cref="Maybe{T}"/> values to and from JSON: <see cref="Some{T}"/> as its value, <see cref="None"/> as JSON <c>null</c>.
 /// </summary>
 /// <remarks>
+/// <para>
 /// <see cref="JsonIgnoreCondition.WhenWritingNull"/> does not skip a <see cref="None"/> property, because
 /// <see cref="Maybe{T}"/> is a struct and is never <see langword="null"/> itself. Use
 /// <see cref="JsonIgnoreCondition.WhenWritingDefault"/> instead: <c>default(Maybe&lt;T&gt;)</c> is <see cref="None"/>,
 /// so it skips <see cref="None"/> and still writes <c>Some(0)</c>. Set it on the property with
 /// <c>[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]</c>, or as the default option, which also skips
 /// other default values such as <c>0</c> and <see langword="false"/>.
+/// </para>
+/// <para>
+/// <see cref="Maybe{T}"/> is marked with this converter, so it is used without being registered. It reads and writes
+/// <typeparamref name="T"/> through <see cref="JsonSerializerOptions.GetTypeInfo{T}"/>, so with source generation
+/// <typeparamref name="T"/> must be in your <see cref="JsonSerializerContext"/>, and it supports trimming and native AOT.
+/// </para>
 /// </remarks>
 /// <typeparam name="T">Some value type.</typeparam>
-[RequiresUnreferencedCode(C.Aot.Json)]
-[RequiresDynamicCode(C.Aot.Json)]
 public sealed class MaybeJsonConverter<T> : JsonConverter<Maybe<T>>
 {
 	/// <summary>
@@ -51,7 +55,7 @@ public sealed class MaybeJsonConverter<T> : JsonConverter<Maybe<T>>
 		try
 		{
 			// Attempt to deserialise the value
-			return JsonSerializer.Deserialize<T>(ref reader, options) switch
+			return JsonSerializer.Deserialize(ref reader, options.GetTypeInfo<T>()) switch
 			{
 				T x =>
 					x,
@@ -84,7 +88,7 @@ public sealed class MaybeJsonConverter<T> : JsonConverter<Maybe<T>>
 		switch (value)
 		{
 			case Some<T> x:
-				JsonSerializer.Serialize(writer, x.Value, options);
+				JsonSerializer.Serialize(writer, x.Value, options.GetTypeInfo<T>());
 				break;
 
 			case None:
