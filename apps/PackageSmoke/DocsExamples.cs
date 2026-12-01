@@ -160,6 +160,11 @@ public static class Snippets
 		_ = results.Failures();
 		var (values, failures) = results.Partition();
 		_ = maybes.Values().Where(x => x > 0).Select(x => x * 2);
+		_ = results.Collect();
+		_ = maybes.Collect();
+		_ = await results.Select(Task.FromResult).CollectAsync();
+		var strings = new[] { "1", "x" };
+		_ = strings.FilterMap(s => M.ParseInt32(s));
 		maybes.Iterate(x => Console.WriteLine(x));
 
 		var id = M.ParseInt32("7").Unwrap();

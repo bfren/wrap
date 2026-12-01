@@ -91,6 +91,25 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public async Task List_Collect_Stops_At_First_Failure()
+	{
+		Assert.Equal([1, 2], new[] { M.Wrap(1), M.Wrap(2) }.Collect().AssertSome());
+		new[] { M.Wrap(1), default }.Collect().AssertNone();
+
+		var results = new[] { R.Wrap(1), R.Fail<int>("x"), R.Fail<int>("y") };
+		results.Collect().AssertFailure("x");
+		(await results.Select(Task.FromResult).CollectAsync()).AssertFailure("x");
+	}
+
+	[Fact]
+	public async Task List_FilterMap_Keeps_Some_Values()
+	{
+		string[] input = ["1", "x", "3"];
+		Assert.Equal([1, 3], input.FilterMap(s => M.ParseInt32(s)));
+		Assert.Equal([1, 3], await input.FilterMapAsync(s => Task.FromResult(M.ParseInt32(s))));
+	}
+
+	[Fact]
 	public void Result_ToMaybe_Drops_Failure()
 	{
 		R.Wrap(1).ToMaybe().AssertSome(1);

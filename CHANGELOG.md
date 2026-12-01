@@ -15,7 +15,9 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 - `UnwrapOr(value)` and `UnwrapOrElse(f)` on `Maybe` and `Result` return the value, or a fallback value or the one `f` returns, as Rust's `unwrap_or` and `unwrap_or_else` do. `UnwrapOrElseAsync` takes an async callback, or a `Task<Maybe<T>>` or `Task<Result<T>>`. `UnwrapOrElse` replaces `Unwrap` with a fallback (#176).
 - `Inspect`, `InspectNone` and `InspectFailure` run a callback with the value, on `None` or with the failure, and return the Maybe or Result unchanged, as Rust's `inspect` and `inspect_err` do. An exception thrown by the callback is ignored, as in `Audit`. Each has `…Async` forms. They replace `IfSome` and `IfOk`, `IfNone`, and `IfFailed` (#176).
 - `result.ToMaybe()` with no callback turns `Ok` into `Some` and a `Failure` into `None`, as Rust's `ok()` does. `ToMaybeAsync()` works on a `Task<Result<T>>` (#176).
-- `Values()` on a list of `Maybe` or `Result` returns the values of the `Some` or `Ok` items, unwrapped. On a list of `Result`, `Failures()` returns the failures, and `Partition()` returns both as `(Values, Failures)`. Each has an `…Async` form on a `Task<IEnumerable<…>>`. They replace the list `Filter`, `FilterMap` and `FilterBind` (#176).
+- `Values()` on a list of `Maybe` or `Result` returns the values of the `Some` or `Ok` items, unwrapped. On a list of `Result`, `Failures()` returns the failures, and `Partition()` returns both as `(Values, Failures)`. Each has an `…Async` form on a `Task<IEnumerable<…>>`. They replace the list `Filter`, `FilterMap(fTest, f)` and `FilterBind` (#176).
+- `Collect()` on a list of `Result` returns `Ok` holding every value, or the first `Failure`, and on a list of `Maybe` returns `Some` holding every value, or `None`, as Rust's `collect` does. It stops reading the list at the first `Failure` or `None`. `CollectAsync()` works on a `Task<IEnumerable<…>>`, or on a list of tasks, which it awaits in turn: `ids.Select(LoadAsync).CollectAsync()` (#176).
+- `FilterMap(f)` on any list runs `f`, which returns a `Maybe`, on each item and returns the values of the `Some` results, as Rust's `filter_map` does. `FilterMapAsync` takes an async `f`, or a `Task<IEnumerable<T>>`. It sits next to the obsolete two-callback `FilterMap(fTest, f)` in `Wrap.Obsolete` (#176).
 - The `Wrap.Obsolete` package holds every name marked `[Obsolete]`, so `Wrap` shows only the current API. Each keeps its warning, which names the replacement. They are removed in 3.0 (#176).
 
 ### Changed
@@ -26,7 +28,7 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 
 ### Removed
 
-- **Breaking:** the names marked `[Obsolete]` are no longer in `Wrap`, `Wrap.Maybe` and `Wrap.Result`: `If`, `IfNot`, `MapIf`, `BindIf`, `MatchIf`, `IfSome`, `IfNone`, `IfOk`, `IfFailed`, `Unsafe()` on Maybe and Result, `Filter`, `FilterMap` and `FilterBind` on lists, `UnwrapAsync` with a fallback, and `Unwrap` with a fallback on Maybe and Result. Add the `Wrap.Obsolete` package to keep using them. A library built against an earlier 2.x release that calls one must be rebuilt, because the method has moved to another class and assembly: it throws `MissingMethodException` when the call runs, even with the package added (#176).
+- **Breaking:** the names marked `[Obsolete]` are no longer in `Wrap`, `Wrap.Maybe` and `Wrap.Result`: `If`, `IfNot`, `MapIf`, `BindIf`, `MatchIf`, `IfSome`, `IfNone`, `IfOk`, `IfFailed`, `Unsafe()` on Maybe and Result, `Filter`, `FilterMap(fTest, f)` and `FilterBind` on lists, `UnwrapAsync` with a fallback, and `Unwrap` with a fallback on Maybe and Result. Add the `Wrap.Obsolete` package to keep using them. A library built against an earlier 2.x release that calls one must be rebuilt, because the method has moved to another class and assembly: it throws `MissingMethodException` when the call runs, even with the package added (#176).
 
 ### Fixed
 

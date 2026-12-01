@@ -51,6 +51,8 @@ var sent = await GetUserAsync(1)
 | `results.Failures()` | The `Failure` items |
 | `results.Partition()` | Both at once, reading the list only once: `var (values, failures) = results.Partition();` |
 | `maybes.Values().Where(test).Select(f)` | Converts the values that pass a test, dropping the `None` items |
+| `results.Collect()`, `maybes.Collect()` | One `Result` or `Maybe` holding every value, or the first `Failure` or `None`, as Rust's `collect` does. `ids.Select(LoadAsync).CollectAsync()` loads each in turn and stops at the first failure |
+| `strings.FilterMap(s => M.ParseInt32(s))` | Runs a function that returns a `Maybe` on each item and keeps the values, as Rust's `filter_map` does |
 | `maybes.Iterate(f)` | Runs an action on each value |
 
 ## When you must have the value
