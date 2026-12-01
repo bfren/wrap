@@ -2,7 +2,6 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Wrap.Extensions;
 
@@ -22,10 +21,10 @@ public static partial class EnumerableExtensions
 	/// </returns>
 	public static Maybe<T> SingleOrNone<T>(this IEnumerable<T> @this) =>
 		// can't use SingleOrDefault() because it throws an exception if there is more than one element
-		@this.Select(M.Wrap).Take(2).ToArray() switch
+		ReadUpToTwo(@this) switch
 		{
-			[var x] =>
-				x,
+			(1, var x) =>
+				M.Wrap(x),
 
 			_ =>
 				M.None

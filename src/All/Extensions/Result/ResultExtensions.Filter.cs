@@ -8,6 +8,13 @@ namespace Wrap.Extensions;
 
 public static partial class ResultExtensions
 {
+	// joined at compile time, so a failed test doesn't join the strings on every call (WithContext does)
+	private const string FilterContext =
+		nameof(ResultExtensions) + "." + nameof(Filter) + "()";
+
+	private const string FilterAsyncContext =
+		nameof(ResultExtensions) + "." + nameof(FilterAsync) + "()";
+
 	/// <summary>
 	/// Keep the value of <paramref name="this"/> only if <paramref name="fTest"/> returns <see langword="true"/>.
 	/// </summary>
@@ -26,7 +33,7 @@ public static partial class ResultExtensions
 				@this,
 
 			Ok<T> =>
-				R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(Filter)),
+				R.Fail(C.TestFalseMessage) with { Context = FilterContext },
 
 			{ } x =>
 				x
@@ -40,7 +47,7 @@ public static partial class ResultExtensions
 				@this,
 
 			Ok<T> =>
-				R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(FilterAsync)),
+				R.Fail(C.TestFalseMessage) with { Context = FilterAsyncContext },
 
 			{ } x =>
 				x
@@ -54,7 +61,7 @@ public static partial class ResultExtensions
 				x,
 
 			Ok<T> =>
-				R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(FilterAsync)),
+				R.Fail(C.TestFalseMessage) with { Context = FilterAsyncContext },
 
 			{ } x =>
 				x
@@ -68,7 +75,7 @@ public static partial class ResultExtensions
 				x,
 
 			Ok<T> =>
-				R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(FilterAsync)),
+				R.Fail(C.TestFalseMessage) with { Context = FilterAsyncContext },
 
 			{ } x =>
 				x

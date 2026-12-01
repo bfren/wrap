@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Wrap.Exceptions;
 
@@ -43,7 +42,7 @@ public static partial class UnsafeExtensions
 				fLeft(left),
 
 			false =>
-				@this.Value.TryGetRight(out var right) && right.Take(2).ToArray() is [var single]
+				@this.Value.TryGetRight(out var right) && EnumerableExtensions.ReadUpToTwo(right) is (1, var single)
 					? single
 					: throw new UnsafeUnwrapSingleException(typeof(TRight), typeof(TSingle))
 		};
