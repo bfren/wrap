@@ -23,7 +23,7 @@ public class Read_Tests
 				var converter = new MonadJsonConverter<Test, string>();
 
 				// Act
-				var result = converter.Read(ref reader, typeof(Test), new());
+				var result = converter.Read(ref reader, typeof(Test), JsonSerializerOptions.Default);
 
 				// Assert
 				var test = Assert.IsType<Test>(result);
@@ -47,7 +47,7 @@ public class Read_Tests
 			var result = Record.Exception(() =>
 			{
 				var reader = new Utf8JsonReader(Encoding.UTF8.GetBytes(input));
-				return converter.Read(ref reader, typeof(Test), new());
+				return converter.Read(ref reader, typeof(Test), JsonSerializerOptions.Default);
 			});
 
 			// Assert
