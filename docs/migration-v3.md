@@ -26,7 +26,7 @@ A library built against Wrap 2.x that calls one of these names must be rebuilt, 
 
 ## Either
 
-`Either<TLeft, TRight>`, `Left<T>`, `Right<T>`, `E`, `IEither`, `Unsafe()`, `ToEither()`, `UnsafeUnwrapSingleException`, the `AssertLeft` and `AssertRight` assertions, and the `Wrap.Either` and `Wrap.Either.Testing` packages are removed. C# union types cover what `Either` was for, so declare your own:
+`Either<TLeft, TRight>`, `Left<T>`, `Right<T>`, `E`, `IEither`, `Unsafe()`, `ToEither()`, `UnsafeUnwrapSingleException`, the `AssertLeft` and `AssertRight` assertions, and the `Wrap.Either` and `Wrap.Either.Testing` packages are removed. Remove any reference to those two packages: `Wrap.Either` 2.x would load `Wrap.Common` 3.0, which has no `IEither`, and throw `TypeLoadException` when it runs. C# union types cover what `Either` was for, so declare your own:
 
 ```csharp
 public sealed record class NotFound(string Key);
@@ -41,7 +41,7 @@ var name = lookup switch
 
 A `switch` over it is checked for exhaustiveness, as it was over `Either`. Where the left side is a failure, use `Result<T>` instead.
 
-The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)` constructors are removed too, because only `Unsafe()` used them.
+The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)` constructors are removed too, because only `Unsafe()` used them. So is `IWithException`, which only `Unsafe()` read: use `Failure.Exception` directly.
 
 ## Lists of Maybe and Result
 
