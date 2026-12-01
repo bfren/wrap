@@ -12,10 +12,4 @@
     <ProjectReference Include="..\Maybe\Maybe.csproj" />
     <ProjectReference Include="..\Result\Result.csproj" />
   </ItemGroup>
-  <ItemGroup Label="Test Internals">
-    <!-- the obsolete tests moved from Tests.All still check internal messages -->
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>Tests.Obsolete</_Parameter1>
-    </AssemblyAttribute>
-  </ItemGroup>
 </Project>

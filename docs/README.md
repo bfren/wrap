@@ -16,6 +16,6 @@ Wrap gives C# four types that make missing values and failures part of the type,
 5. [JSON, MVC and caching](json-mvc-caching.md).
 6. [Testing](testing.md): assertions for xunit v3.
 
-Moving from Wrap 1.x? Follow the [migration guide](migration-v2.md). Every change is in the [CHANGELOG](../CHANGELOG.md).
+Moving from Wrap 1.x? Follow the [migration guide](migration-v2.md). From 2.x to 3.0? See [Moving from Wrap 2.x to 3.0](migration-v3.md). Every change is in the [CHANGELOG](../CHANGELOG.md).
 
 Each method also has documentation in your editor: hover over it.

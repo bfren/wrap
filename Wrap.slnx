@@ -68,7 +68,6 @@
     <Project Path="src/Id/Id.csproj" />
     <Project Path="src/Maybe.Testing/Maybe.Testing.csproj" />
     <Project Path="src/Maybe/Maybe.csproj" />
-    <Project Path="src/Obsolete/Obsolete.csproj" Id="d830913d-5df5-49f7-80fe-1d86839bdfc5" />
     <Project Path="src/Result.Testing/Result.Testing.csproj" />
     <Project Path="src/Result/Result.csproj" />
   </Folder>
@@ -103,9 +102,6 @@
       <Build Solution="Release|Any CPU" Project="false" />
     </Project>
     <Project Path="tests/Tests.Maybe/Tests.Maybe.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-    </Project>
-    <Project Path="tests/Tests.Obsolete/Tests.Obsolete.csproj">
       <Build Solution="Release|Any CPU" Project="false" />
     </Project>
     <Project Path="tests/Tests.Result/Tests.Result.csproj">
