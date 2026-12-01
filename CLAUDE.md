@@ -5,7 +5,6 @@
 **Wrap** is a functional monad library for .NET that brings together several mature projects:
 - **Result<T>** - for handling success/failure outcomes
 - **Maybe<T>** - for handling null/empty values (Some/None)
-- **Either<TLeft, TRight>** - for railway-oriented programming
 - **Id<T>** - strong type IDs (int, uint, long, ulong, Guid)
 - **Caching** - distributed caching support
 - **Common** - shared utilities
@@ -89,7 +88,7 @@ Every project has `GenerateDocumentationFile` on, and the comments become the Nu
 - `<remarks>`: only for non-obvious behaviour such as null handling, allocation, culture or exhaustiveness. Wrap a code sample in `<code>` and escape generics in it as `&lt;T&gt;`.
 - Recheck any remark that justifies a design choice against the language as it is now. For example, "a switch could miss a case, so use Match" is no longer true. A `switch` over a union is checked for exhaustiveness, so `Match` is now shorthand rather than a safety net.
 - Write keywords as `<see langword="null"/>`, `true` and `false` the same way, and literals or expressions as `<c>…</c>`.
-- Write "Some value type." for a `T` that is a Maybe's value. Name the cases `Some{T}`, `None`, `Ok{T}`, `Failure`, `Left{T}` and `Right{T}`, never `NoneImpl`/`FailureImpl`, which no longer exist.
+- Write "Some value type." for a `T` that is a Maybe's value. Name the cases `Some{T}`, `None`, `Ok{T}` and `Failure`, never `NoneImpl`/`FailureImpl`, which no longer exist.
 
 **Reuse**
 - Use `<inheritdoc/>` for interface or override members only after you have opened the base member and read its docs. If they are stale or describe another type, write explicit docs instead and report the stale base.
@@ -103,7 +102,7 @@ Every project has `GenerateDocumentationFile` on, and the comments become the Nu
 1. `dotnet build <project> --no-restore -warnaserror`: no warnings, including CS1572–CS1574, CS1580, CS1587 and CS1591.
 2. In `bin/Debug/net11.0/Wrap.<Project>.xml`, every `cref="…"` must resolve to the intended symbol prefix (`T:` type, `P:` property, `M:` method). For example, `grep -oE 'cref="[^"]*None[^"]*"'` should show `T:Wrap.None`, not `P:Wrap.M.None`, wherever you meant the type.
 
-Apply the IDE0001 (simplify name) suggestions in crefs, from the editor or with `dotnet format style Wrap.slnx --no-restore --severity info --diagnostics IDE0001 --include src/<Project>/`. IDE0001 is a suggestion, so plain `dotnet format style` doesn't apply it, and `--diagnostics` stops `--severity info` applying anything else. Do **not** apply IDE0004 (redundant cast) anywhere near `Maybe`/`Result`/`Either`. A cast such as `(Maybe<T>)M.None` passed to an `object` parameter changes what gets boxed, so prefer `default(Maybe<T>)` there.
+Apply the IDE0001 (simplify name) suggestions in crefs, from the editor or with `dotnet format style Wrap.slnx --no-restore --severity info --diagnostics IDE0001 --include src/<Project>/`. IDE0001 is a suggestion, so plain `dotnet format style` doesn't apply it, and `--diagnostics` stops `--severity info` applying anything else. Do **not** apply IDE0004 (redundant cast) anywhere near `Maybe`/`Result`. A cast such as `(Maybe<T>)M.None` passed to an `object` parameter changes what gets boxed, so prefer `default(Maybe<T>)` there.
 
 Files use LF line endings (`.editorconfig` and `.gitattributes`), so files written by tools that save LF need no conversion. Don't convert files to CRLF.
 
@@ -116,8 +115,6 @@ Files use LF line endings (`.editorconfig` and `.gitattributes`), so files writt
   ├── All.Testing/         # Testing utilities
   ├── Caching/             # Distributed caching support
   ├── Common/              # Shared utilities
-  ├── Either/              # Either<TLeft, TRight> monad (Left/Right)
-  ├── Either.Testing/      # Either testing utilities
   ├── Id/                  # Strong type IDs
   ├── Id.Dapper/           # Dapper ORM integration for IDs
   ├── Id.Testing/          # ID testing utilities
@@ -132,7 +129,6 @@ Files use LF line endings (`.editorconfig` and `.gitattributes`), so files writt
   ├── Tests.Caching/
   ├── Tests.Common/
   ├── Tests.Common.Invariant/   # runs with InvariantGlobalization
-  ├── Tests.Either/
   ├── Tests.Id/
   ├── Tests.Id.Dapper/
   ├── Tests.Maybe/
@@ -148,26 +144,26 @@ Files use LF line endings (`.editorconfig` and `.gitattributes`), so files writt
 
 ### Async Overloads
 Every `…Async` extension has one overload for each sync/async mix of its callbacks, on both receivers:
-- On `Maybe<T>`, `Result<T>` or `Either<TLeft, TRight>`, every mix except all-sync, which is the non-async method. With n callbacks that is 2ⁿ − 1 overloads.
+- On `Maybe<T>` or `Result<T>`, every mix except all-sync, which is the non-async method. With n callbacks that is 2ⁿ − 1 overloads.
 - On `Task<…>`, every mix including all-sync, which is 2ⁿ overloads.
 
 Fewer allocations beat neater syntax. An `…Async` form on a `Task<…>` receiver awaits it directly: `async … => (await @this).X(…)`, or `await (await @this).XAsync(…)`. Never pass a lambda to a helper that awaits for you (Wrap had one, `Then`, and removed it): a lambda that captures a callback or argument allocates a closure on every call, and one that captures nothing saves nothing. A list form whose sync method is lazy returns a finished list, `[.. (await @this).X(…)]`, so nothing runs after the caller stops awaiting.
 
-A callback is sync as `Action<…>`/`Func<…, TReturn>` and async as `Func<…, Task>`/`Func<…, Task<TReturn>>`, and a predicate is `Func<T, bool>` or `Func<T, Task<bool>>`. Order overloads by receiver (value, then `Task<…>`), then count through the callbacks from all-sync to all-async with the last callback changing fastest. `MatchIf` is the exception: it groups by `fNone`/`fFail` first, then by receiver. The `Match` extensions are the public API: the static `M.Match`, `R.Match` and `E.Match` functions behind them are internal.
+A callback is sync as `Action<…>`/`Func<…, TReturn>` and async as `Func<…, Task>`/`Func<…, Task<TReturn>>`, and a predicate is `Func<T, bool>` or `Func<T, Task<bool>>`. Order overloads by receiver (value, then `Task<…>`), then count through the callbacks from all-sync to all-async with the last callback changing fastest. The `Match` extensions are the public API: the static `M.Match` and `R.Match` functions behind them are internal.
 
 Exceptions:
 - `Audit`/`AuditAsync` have no mixed forms, because their callbacks are nullable and a mix would make `null` arguments ambiguous.
-- `IfAsync`, `IfNotAsync`, `BindIfAsync` and `MapIfAsync` take only a sync predicate. `MatchIfAsync` and `FilterAsync` take both.
+- `FilterAsync` takes both a sync and an async predicate.
 
 ### Testing
 - Each sub-project has corresponding test project
-- Use of Testing utilities (Either.Testing, Maybe.Testing, Result.Testing, Id.Testing) for creating test values
+- Use of Testing utilities (Maybe.Testing, Result.Testing, Id.Testing) for creating test values
 - Tests run on .NET 11 via GitHub Actions
 
 ## Guidelines for Changes
 
 ### When Adding Features
-1. Add to appropriate sub-project (Maybe, Result, Either, Id, Caching, Common)
+1. Add to appropriate sub-project (Maybe, Result, Id, Caching, Common)
 2. Add corresponding test project updates
 3. Build with `-warnaserror` and fix every warning
 4. Ensure all tests pass
