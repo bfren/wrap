@@ -24,8 +24,8 @@ public static partial class ResultExtensions
 	public static Result<TReturn> Bind<T, TReturn>(this Result<T> @this, Func<T, Result<TReturn>> f) =>
 		@this switch
 		{
-			Ok<T> x =>
-				f(x.Value),
+			Ok<T>(var x) =>
+				f(x),
 
 			// a discard, not `Failure =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
 			// even on the Ok path (Result Chain measured 28.8 ns with it, 17.7 ns without)
@@ -37,8 +37,8 @@ public static partial class ResultExtensions
 	public static async Task<Result<TReturn>> BindAsync<T, TReturn>(this Result<T> @this, Func<T, Task<Result<TReturn>>> f) =>
 		@this switch
 		{
-			Ok<T> x =>
-				await f(x.Value),
+			Ok<T>(var x) =>
+				await f(x),
 
 			// a discard, not `Failure =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
 			// even on the Ok path (Result Chain measured 28.8 ns with it, 17.7 ns without)

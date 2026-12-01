@@ -22,8 +22,8 @@ public static partial class ResultExtensions
 	public static Result<T> Filter<T>(this Result<T> @this, Func<T, bool> fTest) =>
 		@this switch
 		{
-			Ok<T> x when fTest(x.Value) =>
-				x,
+			Ok<T>(var x) when fTest(x) =>
+				@this,
 
 			Ok<T> =>
 				R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(Filter)),
@@ -36,8 +36,8 @@ public static partial class ResultExtensions
 	public static async Task<Result<T>> FilterAsync<T>(this Result<T> @this, Func<T, Task<bool>> fTest) =>
 		@this switch
 		{
-			Ok<T> x when await fTest(x.Value) =>
-				x,
+			Ok<T>(var x) when await fTest(x) =>
+				@this,
 
 			Ok<T> =>
 				R.Fail(C.TestFalseMessage).WithContext(nameof(ResultExtensions), nameof(FilterAsync)),
@@ -50,7 +50,7 @@ public static partial class ResultExtensions
 	public static async Task<Result<T>> FilterAsync<T>(this Task<Result<T>> @this, Func<T, bool> fTest) =>
 		await @this switch
 		{
-			Ok<T> x when fTest(x.Value) =>
+			Ok<T>(var x) when fTest(x) =>
 				x,
 
 			Ok<T> =>
@@ -64,7 +64,7 @@ public static partial class ResultExtensions
 	public static async Task<Result<T>> FilterAsync<T>(this Task<Result<T>> @this, Func<T, Task<bool>> fTest) =>
 		await @this switch
 		{
-			Ok<T> x when await fTest(x.Value) =>
+			Ok<T>(var x) when await fTest(x) =>
 				x,
 
 			Ok<T> =>

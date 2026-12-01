@@ -41,11 +41,11 @@ public static partial class MaybeToResultExtensions
 	public static Result<TReturn> SelectMany<T, TInner, TReturn>(this Maybe<T> @this, Func<T, Result<TInner>> f, Func<T, TInner, TReturn> g) =>
 		@this switch
 		{
-			Some<T> x =>
-				f(x.Value) switch
+			Some<T>(var x) =>
+				f(x) switch
 				{
-					Ok<TInner> y =>
-						R.Try(g, x.Value, y.Value, R.DefaultExceptionHandler),
+					Ok<TInner>(var y) =>
+						R.Try(g, x, y, R.DefaultExceptionHandler),
 
 					{ } y =>
 						y.PassFailure<TReturn>()
@@ -59,11 +59,11 @@ public static partial class MaybeToResultExtensions
 	public static async Task<Result<TReturn>> SelectMany<T, TInner, TReturn>(this Maybe<T> @this, Func<T, Task<Result<TInner>>> f, Func<T, TInner, TReturn> g) =>
 		@this switch
 		{
-			Some<T> x =>
-				await f(x.Value) switch
+			Some<T>(var x) =>
+				await f(x) switch
 				{
-					Ok<TInner> y =>
-						R.Try(g, x.Value, y.Value, R.DefaultExceptionHandler),
+					Ok<TInner>(var y) =>
+						R.Try(g, x, y, R.DefaultExceptionHandler),
 
 					{ } y =>
 						y.PassFailure<TReturn>()
@@ -77,11 +77,11 @@ public static partial class MaybeToResultExtensions
 	public static async Task<Result<TReturn>> SelectMany<T, TInner, TReturn>(this Task<Maybe<T>> @this, Func<T, Result<TInner>> f, Func<T, TInner, TReturn> g) =>
 		await @this switch
 		{
-			Some<T> x =>
-				f(x.Value) switch
+			Some<T>(var x) =>
+				f(x) switch
 				{
-					Ok<TInner> y =>
-						R.Try(g, x.Value, y.Value, R.DefaultExceptionHandler),
+					Ok<TInner>(var y) =>
+						R.Try(g, x, y, R.DefaultExceptionHandler),
 
 					{ } y =>
 						y.PassFailure<TReturn>()
@@ -95,11 +95,11 @@ public static partial class MaybeToResultExtensions
 	public static async Task<Result<TReturn>> SelectMany<T, TInner, TReturn>(this Task<Maybe<T>> @this, Func<T, Task<Result<TInner>>> f, Func<T, TInner, TReturn> g) =>
 		await @this switch
 		{
-			Some<T> x =>
-				await f(x.Value) switch
+			Some<T>(var x) =>
+				await f(x) switch
 				{
-					Ok<TInner> y =>
-						R.Try(g, x.Value, y.Value, R.DefaultExceptionHandler),
+					Ok<TInner>(var y) =>
+						R.Try(g, x, y, R.DefaultExceptionHandler),
 
 					{ } y =>
 						y.PassFailure<TReturn>()

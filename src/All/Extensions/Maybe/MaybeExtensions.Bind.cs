@@ -20,8 +20,8 @@ public static partial class MaybeExtensions
 	public static Maybe<TReturn> Bind<T, TReturn>(this Maybe<T> @this, Func<T, Maybe<TReturn>> f) =>
 		@this switch
 		{
-			Some<T> x =>
-				f(x.Value),
+			Some<T>(var x) =>
+				f(x),
 
 			None =>
 				M.None
@@ -31,8 +31,8 @@ public static partial class MaybeExtensions
 	public static async Task<Maybe<TReturn>> BindAsync<T, TReturn>(this Maybe<T> @this, Func<T, Task<Maybe<TReturn>>> f) =>
 		@this switch
 		{
-			Some<T> x =>
-				await f(x.Value),
+			Some<T>(var x) =>
+				await f(x),
 
 			None =>
 				M.None

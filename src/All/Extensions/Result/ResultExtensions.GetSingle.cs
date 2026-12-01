@@ -31,8 +31,8 @@ public static partial class ResultExtensions
 		where T : IEnumerable =>
 		@this switch
 		{
-			Ok<T> x =>
-				x.Value switch
+			Ok<T>(var x) =>
+				x switch
 				{
 					IEnumerable<TSingle> y => y.Take(2).ToArray() switch
 					{

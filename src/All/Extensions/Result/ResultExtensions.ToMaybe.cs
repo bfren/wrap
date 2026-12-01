@@ -24,8 +24,8 @@ public static partial class ResultExtensions
 	public static Maybe<T> ToMaybe<T>(this Result<T> @this) =>
 		@this switch
 		{
-			Ok<T> x =>
-				x.Value,
+			Ok<T>(var x) =>
+				x,
 
 			// _, not `Failure`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see R.Match)
 			_ =>
@@ -51,8 +51,8 @@ public static partial class ResultExtensions
 	{
 		switch (@this)
 		{
-			case Ok<T> x:
-				return x.Value;
+			case Ok<T>(var x):
+				return x;
 
 			// default, not `case Failure x:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
 			// even on the Ok path (see R.Match)
@@ -67,8 +67,8 @@ public static partial class ResultExtensions
 	{
 		switch (@this)
 		{
-			case Ok<T> x:
-				return x.Value;
+			case Ok<T>(var x):
+				return x;
 
 			case Failure x:
 				await fFail(x);
@@ -110,8 +110,8 @@ public static partial class ResultExtensions
 	public static async Task<Maybe<T>> ToMaybeAsync<T>(this Task<Result<T>> @this, Func<Failure, Maybe<T>> fFail) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				x.Value,
+			Ok<T>(var x) =>
+				x,
 
 			Failure x =>
 				fFail(x)
@@ -121,8 +121,8 @@ public static partial class ResultExtensions
 	public static async Task<Maybe<T>> ToMaybeAsync<T>(this Task<Result<T>> @this, Func<Failure, Task<Maybe<T>>> fFail) =>
 		await @this switch
 		{
-			Ok<T> x =>
-				x.Value,
+			Ok<T>(var x) =>
+				x,
 
 			Failure x =>
 				await fFail(x)

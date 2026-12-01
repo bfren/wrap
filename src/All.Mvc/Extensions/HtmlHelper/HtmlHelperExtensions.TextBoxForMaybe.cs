@@ -38,8 +38,8 @@ public static partial class HtmlHelperExtensions
 		var value = @this.ViewData.Model switch
 		{
 			// a monad prints as its record (Postcode { Value = … }), so write its inner value, which the binder reads back
-			TModel model when GetMonad(expression, model) is Some<T> x =>
-				Convert.ToString(x.Value is IMonad m ? m.Value : x.Value, F.DefaultCulture) ?? string.Empty,
+			TModel model when GetMonad(expression, model) is Some<T>(var x) =>
+				Convert.ToString(x is IMonad m ? m.Value : x, F.DefaultCulture) ?? string.Empty,
 
 			_ =>
 				string.Empty

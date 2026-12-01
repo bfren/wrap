@@ -28,9 +28,9 @@ public static partial class MaybeExtensions
 			{
 				fNone();
 			}
-			else if (@this is Some<T> x && fSome is not null)
+			else if (@this is Some<T>(var x) && fSome is not null)
 			{
-				fSome(x.Value);
+				fSome(x);
 			}
 		}
 		catch
@@ -75,9 +75,9 @@ public static partial class MaybeExtensions
 			{
 				await fNone();
 			}
-			else if (@this is Some<T> x && fSome is not null)
+			else if (@this is Some<T>(var x) && fSome is not null)
 			{
-				await fSome(x.Value);
+				await fSome(x);
 			}
 		}
 		catch

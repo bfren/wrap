@@ -31,8 +31,8 @@ public static partial class MaybeToMaybeExtensions
 	public static Maybe<TReturn> SelectMany<T, TInner, TReturn>(this Maybe<T> @this, Func<T, Maybe<TInner>> f, Func<T, TInner, TReturn> g) =>
 		@this switch
 		{
-			Some<T> x when f(x.Value) is Some<TInner> y =>
-				g(x.Value, y.Value),
+			Some<T>(var x) when f(x) is Some<TInner>(var y) =>
+				g(x, y),
 
 			_ =>
 				M.None
@@ -42,8 +42,8 @@ public static partial class MaybeToMaybeExtensions
 	public static async Task<Maybe<TReturn>> SelectMany<T, TInner, TReturn>(this Maybe<T> @this, Func<T, Task<Maybe<TInner>>> f, Func<T, TInner, TReturn> g) =>
 		@this switch
 		{
-			Some<T> x when await f(x.Value) is Some<TInner> y =>
-				g(x.Value, y.Value),
+			Some<T>(var x) when await f(x) is Some<TInner>(var y) =>
+				g(x, y),
 
 			_ =>
 				M.None
@@ -53,8 +53,8 @@ public static partial class MaybeToMaybeExtensions
 	public static async Task<Maybe<TReturn>> SelectMany<T, TInner, TReturn>(this Task<Maybe<T>> @this, Func<T, Maybe<TInner>> f, Func<T, TInner, TReturn> g) =>
 		await @this switch
 		{
-			Some<T> x when f(x.Value) is Some<TInner> y =>
-				g(x.Value, y.Value),
+			Some<T>(var x) when f(x) is Some<TInner>(var y) =>
+				g(x, y),
 
 			_ =>
 				M.None
@@ -64,8 +64,8 @@ public static partial class MaybeToMaybeExtensions
 	public static async Task<Maybe<TReturn>> SelectMany<T, TInner, TReturn>(this Task<Maybe<T>> @this, Func<T, Task<Maybe<TInner>>> f, Func<T, TInner, TReturn> g) =>
 		await @this switch
 		{
-			Some<T> x when await f(x.Value) is Some<TInner> y =>
-				g(x.Value, y.Value),
+			Some<T>(var x) when await f(x) is Some<TInner>(var y) =>
+				g(x, y),
 
 			_ =>
 				M.None

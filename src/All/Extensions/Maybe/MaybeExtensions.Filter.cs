@@ -20,7 +20,7 @@ public static partial class MaybeExtensions
 		@this switch
 		{
 			// return @this, not x: converting the Some<T> struct back to Maybe<T> boxes it again
-			Some<T> x when fTest(x.Value) =>
+			Some<T>(var x) when fTest(x) =>
 				@this,
 
 			_ =>
@@ -31,7 +31,7 @@ public static partial class MaybeExtensions
 	public static async Task<Maybe<T>> FilterAsync<T>(this Maybe<T> @this, Func<T, Task<bool>> fTest) =>
 		@this switch
 		{
-			Some<T> x when await fTest(x.Value) =>
+			Some<T>(var x) when await fTest(x) =>
 				@this,
 
 			_ =>

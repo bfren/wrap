@@ -76,7 +76,7 @@ internal static class IntegerIdValue
 			string s =>
 				parse(s) switch
 				{
-					Some<T> x =>
+					Some<T>(var x) =>
 						x,
 
 					None =>
@@ -102,8 +102,8 @@ internal static class IntegerIdValue
 		where T : struct, IBinaryInteger<T>, IMinMaxValue<T> =>
 		Convert(value, parse) switch
 		{
-			Some<T> x =>
-				x.Value,
+			Some<T>(var x) =>
+				x,
 
 			None =>
 				fallback(value)
