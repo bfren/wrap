@@ -37,8 +37,8 @@ public sealed class GuidIdTypeHandler<T>() : IdTypeHandler<T, Guid>(DbType.Guid)
 				_ =>
 					M.ParseGuid(Convert.ToString(value, F.DefaultCulture)) switch
 					{
-						Some<Guid> x =>
-							x.Value,
+						Some<Guid>(var x) =>
+							x,
 
 						None =>
 							DefaultOrThrow(value)

@@ -36,8 +36,8 @@ public static partial class ResultExtensions
 	public static Result<TReturn> Map<T, TReturn>(this Result<T> @this, Func<T, TReturn> f, R.ExceptionHandler handler) =>
 		@this switch
 		{
-			Ok<T> x =>
-				R.Try(f, x.Value, handler),
+			Ok<T>(var x) =>
+				R.Try(f, x, handler),
 
 			// a discard, not `Failure =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
 			// even on the Ok path (Result Chain measured 28.8 ns with it, 17.7 ns without)
@@ -53,8 +53,8 @@ public static partial class ResultExtensions
 	public static Task<Result<TReturn>> MapAsync<T, TReturn>(this Result<T> @this, Func<T, Task<TReturn>> f, R.ExceptionHandler handler) =>
 		@this switch
 		{
-			Ok<T> x =>
-				R.TryAsync(f, x.Value, handler),
+			Ok<T>(var x) =>
+				R.TryAsync(f, x, handler),
 
 			// a discard, not `Failure =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
 			// even on the Ok path (Result Chain measured 28.8 ns with it, 17.7 ns without)

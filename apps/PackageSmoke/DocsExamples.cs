@@ -5,12 +5,14 @@
 // When you change an example in docs/, change it here too. The members around them only give them something to call.
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Dapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
+using PackageSmoke.Docs; // for the [module: TypeHandler] examples, which sit outside the namespace
 using Wrap;            // the types, and the M, R and E functions
 using Wrap.Caching;
 using Wrap.Dapper;
@@ -22,6 +24,10 @@ using Wrap.Logging;
 using Wrap.Mvc;
 using Wrap.Testing;
 using Xunit;
+
+// ids.md, Using with Dapper.AOT
+[module: TypeHandler(typeof(UserId), typeof(IntIdTypeHandler<UserId>))]
+[module: TypeHandler(typeof(OrderId), typeof(GuidIdTypeHandler<OrderId>))]
 
 namespace PackageSmoke.Docs;
 
@@ -37,6 +43,17 @@ public sealed record class Model(UserId UserId, Maybe<string> Nickname, Maybe<bo
 // ids.md
 public sealed record class UserId : IntId<UserId>;
 public sealed record class OrderId : GuidId<OrderId>;
+
+// json-mvc-caching.md
+[JsonConverter(typeof(MonadJsonConverter<ProductId, int>))]
+public sealed record class ProductId : IntId<ProductId>;
+
+public sealed record class Product(ProductId Id, Maybe<string> Name);
+
+[JsonSerializable(typeof(Product))]
+[JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(string))]
+public partial class AppJsonContext : JsonSerializerContext;
 
 // maybe-and-result.md
 public static partial class Fail
@@ -77,7 +94,7 @@ public static class Snippets
 		// getting-started.md
 		var greeting = GetUser(1)
 			.Map(user => $"Hello, {user.Name}!")
-			.Unwrap(failure => failure.Message);
+			.UnwrapOrElse(failure => failure.Message);
 
 		F.DefaultCulture = CultureInfo.GetCultureInfo("en-US");
 
@@ -91,6 +108,7 @@ public static class Snippets
 		Maybe<string> nobody = M.None;            // None
 		var fromNullable = M.Wrap(Lookup("x"));   // a null value becomes None
 		var age = M.ParseInt32("42");             // Some(42); "abc" gives None
+		_ = M.ParseEnum<DayOfWeek>("Monday");
 
 		Result<int> ok = 42;                                         // Ok(42)
 		Result<int> failed = R.Fail("Age {Age} is too high", 200);   // a Failure
@@ -109,11 +127,13 @@ public static class Snippets
 		};
 
 		var label2 = name.Match(fNone: () => "(no name)", fSome: x => x);
-		var value = parsed.Unwrap(fFail: _ => 0);
-		_ = parsed.IfFailed(f => Console.WriteLine(f.Message));
+		var value = parsed.UnwrapOrElse(fFail: _ => 0);
+		_ = parsed.InspectFailure(f => Console.WriteLine(f.Message));
 
 		var someone = nobody.OrElse(() => name); // Some("Ann")
 		var recovered = failed.OrElse(_ => R.Wrap(18)); // Ok(18)
+		var explained = failed.MapFailure(f => f.WithMessage("Age is required")); // Failure("Age is required")
+		var checkedAge = nobody.Map(x => R.Wrap(x.Length)).Transpose(); // Ok(None): no name is fine
 
 		var failure = R.Fail("Order {Id} was not found", 7)
 			.WithContext("Orders", "Get")
@@ -125,7 +145,7 @@ public static class Snippets
 		var either = E.WrapRight<string, int>(42);
 		var length = either.Match(fLeft: x => x.Length, fRight: x => x);
 
-		GC.KeepAlive(new object?[] { nobody, fromNullable, age, ok, failed, text, label, label2, value, someone, recovered, msLevel, length });
+		GC.KeepAlive(new object?[] { nobody, fromNullable, age, ok, failed, text, label, label2, value, someone, recovered, explained, checkedAge, msLevel, length });
 	}
 
 	public static async Task Chaining(string input, int price)
@@ -146,30 +166,44 @@ public static class Snippets
 			.MapAsync(user => user.Email)
 			.BindAsync(email => SendAsync(email));
 
+		_ = M.ParseInt32(input).IsSomeAnd(x => x > 0);
+		_ = R.Wrap(price).IsOkAnd(x => x > 0);
+
 		var list = new[] { 1, 2 };
 		var dictionary = new Dictionary<string, int> { ["a"] = 1 };
 		var maybes = new[] { M.Wrap(1), default };
+		var results = new[] { R.Wrap(1), R.Fail<int>("x") };
 		_ = list.FirstOrNone();
 		_ = list.LastOrNone();
 		_ = list.SingleOrNone();
 		_ = list.ElementAtOrNone(1);
 		_ = dictionary.GetValueOrNone("a");
-		_ = maybes.Filter();
-		_ = maybes.FilterMap(x => x > 0, x => x * 2);
-		_ = maybes.FilterBind(x => x > 0, x => M.Wrap(x * 2));
+		_ = maybes.Values();
+		_ = results.Values();
+		_ = results.Failures();
+		var (values, failures) = results.Partition();
+		_ = maybes.Values().Where(x => x > 0).Select(x => x * 2);
+		_ = results.Collect();
+		_ = maybes.Collect();
+		_ = await results.Select(x => x.AsTask()).CollectAsync();
+		var strings = new[] { "1", "x" };
+		_ = strings.FilterMap(s => M.ParseInt32(s));
 		maybes.Iterate(x => Console.WriteLine(x));
 
-		var id = M.ParseInt32("7").Unsafe().Unwrap();
+		var id = M.ParseInt32("7").Unwrap();
+		var port = M.ParseInt32("8080").Expect("the port is a number");
 
-		GC.KeepAlive(new object?[] { total, order, sent, id });
+		GC.KeepAlive(new object?[] { total, order, sent, values, failures, id, port });
 	}
 
-	public static void Ids(SqliteConnection db)
+	public static void Ids(SqliteConnection db, WebApplication app)
 	{
 		// ids.md
 		var userId = new UserId { Value = 42 };
 		var same = 42.WrapId<UserId>();
 		var raw = userId.Value;              // 42
+
+		app.MapGet("/users/{id}", (UserId id) => id.Value);
 
 		SqlMapper.AddTypeHandler(new IntIdTypeHandler<UserId>());
 		SqlMapper.AddTypeHandler(new GuidIdTypeHandler<OrderId>());
@@ -263,8 +297,8 @@ public class DocsTests
 		_ = default(Result<int>).AssertFailure();
 		R.Ok().AssertTrue();
 
-		// chaining.md: Filter() keeps only the Some items, Unsafe throws on None
-		Assert.Single(new[] { M.Wrap(1), default }.Filter());
-		_ = Assert.Throws<Wrap.Exceptions.UnsafeUnwrapException>(() => default(Maybe<int>).Unsafe().Unwrap());
+		// chaining.md: Values() keeps only the values of the Some items, Unwrap throws on None
+		Assert.Equal([1], new[] { M.Wrap(1), default }.Values());
+		_ = Assert.Throws<Wrap.Exceptions.UnsafeUnwrapException>(() => default(Maybe<int>).Unwrap());
 	}
 }

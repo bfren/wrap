@@ -62,7 +62,7 @@ public class SmokeTests
 	public async Task Async_Extensions_Work()
 	{
 		var called = false;
-		var result = await M.Wrap(1).AsTask().IfNoneAsync(() => called = true);
+		var result = await M.Wrap(1).AsTask().InspectNoneAsync(() => called = true);
 		Assert.False(called);
 		result.AssertSome(1);
 
@@ -72,8 +72,105 @@ public class SmokeTests
 		var recovered = await R.Fail<int>("x").AsTask().OrElseAsync(_ => R.Wrap(3));
 		recovered.AssertOk(3);
 
+		var changed = await R.Fail<int>("x").AsTask().MapFailureAsync(f => f.WithMessage("y"));
+		changed.AssertFailure("y");
+
 		var mapped = await R.Wrap(2).MapAsync(async x => { await Task.Yield(); return x * 2; });
 		mapped.AssertOk(4);
+	}
+
+	[Fact]
+	public void List_Values_Failures_And_Partition_Work()
+	{
+		Assert.Equal([1], new[] { M.Wrap(1), default }.Values());
+
+		var results = new[] { R.Wrap(1), R.Fail<int>("x") };
+		Assert.Equal([1], results.Values());
+		Assert.Equal("x", Assert.Single(results.Failures()).Message);
+
+		var (values, failures) = results.Partition();
+		Assert.Equal([1], values);
+		Assert.Single(failures);
+	}
+
+	[Fact]
+	public async Task List_Collect_Stops_At_First_Failure()
+	{
+		Assert.Equal([1, 2], new[] { M.Wrap(1), M.Wrap(2) }.Collect().AssertSome());
+		new[] { M.Wrap(1), default }.Collect().AssertNone();
+
+		var results = new[] { R.Wrap(1), R.Fail<int>("x"), R.Fail<int>("y") };
+		results.Collect().AssertFailure("x");
+		(await results.Select(x => x.AsTask()).CollectAsync()).AssertFailure("x");
+	}
+
+	[Fact]
+	public async Task List_FilterMap_Keeps_Some_Values()
+	{
+		string[] input = ["1", "x", "3"];
+		Assert.Equal([1, 3], input.FilterMap(s => M.ParseInt32(s)));
+		Assert.Equal([1, 3], await input.FilterMapAsync(s => M.ParseInt32(s).AsTask()));
+	}
+
+	[Fact]
+	public void IsSomeAnd_And_IsOkAnd_Test_The_Value()
+	{
+		Assert.True(M.Wrap(1).IsSomeAnd(x => x > 0));
+		Assert.False(M.Wrap(1).IsSomeAnd(x => x < 0));
+		Assert.False(default(Maybe<int>).IsSomeAnd(_ => true));
+		Assert.True(R.Wrap(1).IsOkAnd(x => x > 0));
+		Assert.False(R.Fail<int>("x").IsOkAnd(_ => true));
+	}
+
+	[Fact]
+	public void ParseEnum_Accepts_Members_Only()
+	{
+		M.ParseEnum<DayOfWeek>("Monday").AssertSome(DayOfWeek.Monday);
+		M.ParseEnum<DayOfWeek>("1").AssertSome(DayOfWeek.Monday);
+		M.ParseEnum<DayOfWeek>("monday").AssertNone();
+		M.ParseEnum<DayOfWeek>("7").AssertNone();
+	}
+
+	[Fact]
+	public async Task Transpose_Swaps_Maybe_And_Result()
+	{
+		default(Maybe<Result<int>>).Transpose().AssertOk().AssertNone();
+		M.Wrap(R.Fail<int>("x")).Transpose().AssertFailure("x");
+		(await R.Fail<Maybe<int>>("x").AsTask().TransposeAsync()).AssertSome().AssertFailure("x");
+	}
+
+	[Fact]
+	public void Result_ToMaybe_Drops_Failure()
+	{
+		R.Wrap(1).ToMaybe().AssertSome(1);
+		R.Fail<int>("x").ToMaybe().AssertNone();
+	}
+
+	[Fact]
+	public void Obsolete_Names_Compile_Through_Obsolete_Package()
+	{
+#pragma warning disable CS0618 // checks the Wrap.Obsolete package
+		M.Wrap(1).MapIf(x => x > 0, x => x + 1).AssertSome(2);
+		Assert.Equal(3, default(Maybe<int>).Unwrap(() => 3));
+		Assert.Equal(4, R.Fail<int>("x").Unwrap(_ => 4));
+#pragma warning restore CS0618
+	}
+
+	[Fact]
+	public void Unwrap_Expect_And_Foreach_Work_As_In_Rust()
+	{
+		Assert.Equal(1, R.Wrap(1).Unwrap());
+		var ex = Assert.Throws<Wrap.Exceptions.UnsafeUnwrapException>(() => R.Fail<int>("x").Expect("why"));
+		Assert.StartsWith("why: ", ex.Message);
+		foreach (var x in R.Wrap(2))
+		{
+			Assert.Equal(2, x);
+		}
+
+		// what replaces Unsafe().UnwrapSingle(…)
+		Assert.Equal(7, M.Wrap<int[]>([7]).Bind(x => x.SingleOrNone()).Unwrap());
+		Assert.Equal(7, R.Wrap<int[]>([7]).Bind(x => x.SingleOrNone().ToResult(() => R.Fail("Expected one item"))).Unwrap());
+		_ = Assert.Throws<Wrap.Exceptions.UnsafeUnwrapException>(() => M.Wrap<int[]>([7, 8]).Bind(x => x.SingleOrNone()).Unwrap());
 	}
 
 	[Fact]
@@ -88,6 +185,26 @@ public class SmokeTests
 		var f = Fails.Unreadable(ex, "/tmp/x");
 		Assert.Same(ex, f.Exception);
 		Assert.Equal("Fails.Unreadable()", f.Context);
+	}
+
+	[Fact]
+	public void Json_Source_Generated_Context_Round_Trips_Maybe_And_Marked_Id()
+	{
+		var options = new JsonSerializerOptions { TypeInfoResolver = Docs.AppJsonContext.Default };
+		var product = new Docs.Product(new Docs.ProductId { Value = 7 }, M.None);
+
+		var json = JsonSerializer.Serialize(product, options);
+
+		Assert.Equal("""{"Id":7,"Name":null}""", json);
+		Assert.Equal(product, JsonSerializer.Deserialize<Docs.Product>(json, options));
+	}
+
+	[Fact]
+	public void Id_Parses_For_AspNetCore_Binding()
+	{
+		Assert.True(UserId.TryParse("7", null, out var id));
+		Assert.Equal(7, id.Value);
+		Assert.False(UserId.TryParse("x", null, out _));
 	}
 
 	[Fact]

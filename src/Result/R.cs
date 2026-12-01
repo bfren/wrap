@@ -30,5 +30,9 @@ public static partial class R
 	/// with the <see cref="Logging.LogLevel.Error"/> log level.
 	/// </summary>
 	public static ExceptionHandler DefaultExceptionHandler =>
+		CachedExceptionHandler;
+
+	// a static readonly field, not `=> Fail`, so the getter inlines to a constant: the method-group cache stopped it inlining
+	private static readonly ExceptionHandler CachedExceptionHandler =
 		Fail;
 }

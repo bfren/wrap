@@ -4,13 +4,16 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace Wrap.Extensions;
 
 public static partial class ResultExtensions
 {
+	// joined at compile time, so a failure doesn't join the strings on every call (WithContext does)
+	private const string GetSingleContext =
+		nameof(ResultExtensions) + "." + nameof(GetSingle) + "()";
+
 	/// <summary>
 	/// Get the only item in the list held by <paramref name="this"/>.
 	/// </summary>
@@ -31,27 +34,24 @@ public static partial class ResultExtensions
 		where T : IEnumerable =>
 		@this switch
 		{
-			Ok<T> x =>
-				x.Value switch
+			Ok<T>(var x) =>
+				x switch
 				{
-					IEnumerable<TSingle> y => y.Take(2).ToArray() switch
+					IEnumerable<TSingle> y => EnumerableExtensions.ReadUpToTwo(y) switch
 					{
-						{ Length: 1 } z =>
-							R.Wrap(z[0]),
+						(1, var single) =>
+							R.Wrap(single),
 
-						{ Length: 0 } =>
-							onError?.Invoke(C.GetSingle.EmptyList) ?? R.Fail(C.GetSingle.EmptyList)
-								.WithContext(nameof(ResultExtensions), nameof(GetSingle)),
+						(0, _) =>
+							onError?.Invoke(C.GetSingle.EmptyList) ?? R.Fail(C.GetSingle.EmptyList) with { Context = GetSingleContext },
 
 						_ =>
-							onError?.Invoke(C.GetSingle.MultipleValues) ?? R.Fail(C.GetSingle.MultipleValues)
-								.WithContext(nameof(ResultExtensions), nameof(GetSingle))
+							onError?.Invoke(C.GetSingle.MultipleValues) ?? R.Fail(C.GetSingle.MultipleValues) with { Context = GetSingleContext }
 					},
 
 					// T is always an IEnumerable, so anything that isn't a list of TSingle holds the wrong item type
 					_ =>
-						onError?.Invoke(C.GetSingle.IncorrectType, typeof(TSingle).Name, typeof(T).Name) ?? R.Fail(C.GetSingle.IncorrectType, typeof(TSingle).Name, typeof(T).Name)
-							.WithContext(nameof(ResultExtensions), nameof(GetSingle))
+						onError?.Invoke(C.GetSingle.IncorrectType, typeof(TSingle).Name, typeof(T).Name) ?? R.Fail(C.GetSingle.IncorrectType, typeof(TSingle).Name, typeof(T).Name) with { Context = GetSingleContext }
 				},
 
 			{ } x =>
@@ -94,10 +94,10 @@ public static partial class ResultExtensions
 		GetSingleAsync(@this, unwrap, null);
 
 	/// <inheritdoc cref="GetSingle{T, TSingle}(Result{T}, Func{FluentGetSingle{T}, Result{TSingle}}, R.ErrorHandler?)"/>
-	public static Task<Result<TSingle>> GetSingleAsync<T, TSingle>(this Task<Result<T>> @this,
+	public static async Task<Result<TSingle>> GetSingleAsync<T, TSingle>(this Task<Result<T>> @this,
 		Func<FluentGetSingle<T>, Result<TSingle>> unwrap, R.ErrorHandler? onError)
 		where T : IEnumerable<TSingle> =>
-		@this.Then(x => x.GetSingle(unwrap, onError));
+		(await @this).GetSingle(unwrap, onError);
 
 	/// <summary>
 	/// Fluent helper used by <see cref="GetSingle{T, TSingle}(Result{T}, Func{FluentGetSingle{T}, Result{TSingle}}, R.ErrorHandler?)"/>.

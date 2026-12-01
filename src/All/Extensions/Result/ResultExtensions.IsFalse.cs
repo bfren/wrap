@@ -13,15 +13,9 @@ public static partial class ResultExtensions
 	/// <param name="this">Result object.</param>
 	/// <returns><see langword="true"/> if <paramref name="this"/> holds <see langword="false"/>; <see langword="false"/> if it holds <see langword="true"/> or is a <see cref="Failure"/>.</returns>
 	public static bool IsFalse(this Result<bool> @this) =>
-		R.Match(@this,
-			fFail: _ => false,
-			fOk: x => !x
-		);
+		@this is Ok<bool>(false);
 
 	/// <inheritdoc cref="IsFalse(Result{bool})"/>
-	public static Task<bool> IsFalseAsync(this Task<Result<bool>> @this) =>
-		R.MatchAsync(@this,
-			fFail: _ => false,
-			fOk: x => !x
-		);
+	public static async Task<bool> IsFalseAsync(this Task<Result<bool>> @this) =>
+		(await @this).IsFalse();
 }

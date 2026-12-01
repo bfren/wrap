@@ -7,11 +7,11 @@ Each method runs only on a value. A `None` or a `Failure` skips the rest of the 
 | `Map(x => …)` | Changes it |
 | `Bind(x => …)` | Runs something that returns another `Maybe` or `Result` |
 | `Filter(x => …)` | Keeps it only if the test passes |
-| `If(test, fTrue, fFalse)` | Picks one of two `Bind`s |
-| `IfSome`, `IfOk` | Runs an action and keeps the value |
-| `IfNone`, `IfFailed` | Runs an action when there is no value |
+| `Inspect` | Runs an action and keeps the value |
+| `InspectNone`, `InspectFailure` | Runs an action when there is no value |
 | `Match(…)` | Ends the chain: one function for each case |
-| `Unwrap(…)` | Ends the chain: the value, or what to use instead |
+| `IsSomeAnd(x => …)`, `IsOkAnd(x => …)` | Ends the chain: `true` if there is a value and it passes the test |
+| `UnwrapOr(…)`, `UnwrapOrElse(…)` | Ends the chain: the value, or what to use instead |
 
 ```csharp
 var total = M.ParseInt32(input)
@@ -48,16 +48,23 @@ var sent = await GetUserAsync(1)
 |---|---|
 | `list.FirstOrNone()`, `LastOrNone()`, `SingleOrNone()`, `ElementAtOrNone(i)` | `None` instead of an exception |
 | `dictionary.GetValueOrNone(key)` | `None` for a missing key |
-| `maybes.Filter()` | Only the `Some` items |
-| `maybes.FilterMap(test, f)`, `FilterBind(test, f)` | `Map` or `Bind` the values that pass a test |
+| `maybes.Values()`, `results.Values()` | The values of the `Some` or `Ok` items, unwrapped |
+| `results.Failures()` | The `Failure` items |
+| `results.Partition()` | Both at once, reading the list only once: `var (values, failures) = results.Partition();` |
+| `maybes.Values().Where(test).Select(f)` | Converts the values that pass a test, dropping the `None` items |
+| `results.Collect()`, `maybes.Collect()` | One `Result` or `Maybe` holding every value, or the first `Failure` or `None`, as Rust's `collect` does. `ids.Select(LoadAsync).CollectAsync()` loads each in turn and stops at the first failure |
+| `strings.FilterMap(s => M.ParseInt32(s))` | Runs a function that returns a `Maybe` on each item and keeps the values, as Rust's `filter_map` does |
 | `maybes.Iterate(f)` | Runs an action on each value |
 
 ## When you must have the value
 
-`Unsafe()` gives a value or throws an `UnsafeUnwrapException`. Use it only where a missing value is a bug, such as in tests:
+`Unwrap()` gives the value or throws an `UnsafeUnwrapException`, and `Expect("why")` adds your message to it, as in Rust. Use them only where a missing value is a bug, such as in tests:
 
 ```csharp
-var id = M.ParseInt32("7").Unsafe().Unwrap();
+var id = M.ParseInt32("7").Unwrap();
+var port = M.ParseInt32("8080").Expect("the port is a number");
 ```
+
+`foreach` over a `Maybe` or `Result` runs once when there is a value.
 
 Next: [Typed IDs](ids.md).

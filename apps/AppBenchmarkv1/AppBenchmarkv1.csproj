@@ -2,6 +2,8 @@
   <!-- Benchmarks the latest 1.x release from NuGet. The code is shared with AppBenchmarkv2 so results compare like for like. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- lets the shared code leave out benchmarks of methods that 1.x does not have -->
+    <DefineConstants>$(DefineConstants);WRAP_V1</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <!-- apps/Directory.Build.props references the local 2.x code, which must not be used here -->

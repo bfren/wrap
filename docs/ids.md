@@ -17,6 +17,19 @@ var raw = userId.Value;              // 42
 
 IDs are records, so two IDs with the same value are equal.
 
+## ASP.NET Core
+
+IDs implement `ISpanParsable`, so ASP.NET Core binds them from a route or query string with no setup, in Minimal APIs (native AOT included) and MVC:
+
+```csharp
+app.MapGet("/users/{id}", (UserId id) => id.Value);
+```
+
+- A value that doesn't parse gives a 400.
+- Declare the parameter as `UserId?` to make it optional: a missing value binds as `null`.
+- Values are read with `F.DefaultCulture`, whatever culture ASP.NET Core passes in.
+- `UserId.Parse("42", null)` and `UserId.TryParse(input, null, out var id)` work anywhere else, and take a `string` or a `ReadOnlySpan<char>`.
+
 ## Dapper
 
 Add `Wrap.Id.Dapper` and register a handler for each ID type once at startup:
@@ -35,6 +48,18 @@ var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users WHERE 
 - A `null` ID is written as `DBNull`.
 - A number that doesn't fit the ID type throws `OverflowException`, even when it is stored as text.
 - Text that isn't a number reads as the default ID (`0` or `Guid.Empty`).
+
+### Using with Dapper.AOT
+
+[Dapper.AOT](https://aot.dapperlib.dev/) ignores `SqlMapper.AddTypeHandler`. Register the same handlers with attributes instead, alongside `[module: DapperAot]`:
+
+```csharp
+[module: TypeHandler(typeof(UserId), typeof(IntIdTypeHandler<UserId>))]
+[module: TypeHandler(typeof(OrderId), typeof(GuidIdTypeHandler<OrderId>))]
+```
+
+- Use the non-generic `TypeHandler`: the generic `TypeHandler<TValue, THandler>` is obsolete and doesn't accept these handlers.
+- A number that doesn't fit throws `OverflowException` directly. Plain Dapper wraps it in a `DataException`.
 
 ## JSON
 

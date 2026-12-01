@@ -11,7 +11,7 @@ var fromNullable = M.Wrap(Lookup("x"));   // a null value becomes None
 var age = M.ParseInt32("42");             // Some(42); "abc" gives None
 ```
 
-There is an `M.Parse…` function for each number type, `bool`, `char`, `Guid`, `DateTime` and `DateTimeOffset`. They all use `F.DefaultCulture`.
+There is an `M.Parse…` function for each number type, `bool`, `char`, `Guid`, `DateTime` and `DateTimeOffset`. They all use `F.DefaultCulture`. `M.ParseEnum<DayOfWeek>("Monday")` reads a member name, which is case-sensitive, or its number, and gives `None` for anything that isn't a member. A list such as `"Read, Write"` is read only for a `[Flags]` enum.
 
 ## Result
 
@@ -41,12 +41,12 @@ var label = name switch
 };
 ```
 
-Or use `Match`, `Unwrap` or an `If…` method:
+Or use `Match`, `UnwrapOrElse` or an `Inspect…` method:
 
 ```csharp
 var label2 = name.Match(fNone: () => "(no name)", fSome: x => x);
-var value = parsed.Unwrap(fFail: _ => 0);
-_ = parsed.IfFailed(f => Console.WriteLine(f.Message));
+var value = parsed.UnwrapOrElse(fFail: _ => 0);
+_ = parsed.InspectFailure(f => Console.WriteLine(f.Message));
 ```
 
 To try another source when a Maybe is `None`, or recover when a Result is a `Failure`, use `OrElse`. The fallback is a Maybe or a Result too, so it can also be `None` or a `Failure`:
@@ -54,6 +54,18 @@ To try another source when a Maybe is `None`, or recover when a Result is a `Fai
 ```csharp
 var someone = nobody.OrElse(() => name);        // Some("Ann")
 var recovered = failed.OrElse(_ => R.Wrap(18)); // Ok(18)
+```
+
+To change the failure and stay a `Failure`, as Rust's `map_err` does, use `MapFailure`:
+
+```csharp
+var explained = failed.MapFailure(f => f.WithMessage("Age is required")); // Failure("Age is required")
+```
+
+For a value that is optional but must be valid when it is there, `Transpose` turns a `Maybe<Result<T>>` into a `Result<Maybe<T>>`, as Rust's `transpose` does. `Transpose` on a `Result<Maybe<T>>` turns it back:
+
+```csharp
+var checkedAge = nobody.Map(x => R.Wrap(x.Length)).Transpose(); // Ok(None): no name is fine
 ```
 
 ## What a Failure holds

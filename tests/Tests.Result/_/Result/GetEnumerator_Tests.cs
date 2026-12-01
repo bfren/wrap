@@ -1,8 +1,6 @@
 // Wrap: Unit Tests
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
-using Wrap.Extensions;
-
 namespace Wrap.Result_Tests;
 
 public class GetEnumerator_Tests
@@ -18,7 +16,7 @@ public class GetEnumerator_Tests
 			// Act
 			var result = 0;
 			var counter = 0;
-			foreach (var item in value.Unsafe())
+			foreach (var item in value)
 			{
 				result = item;
 				counter++;
@@ -42,7 +40,7 @@ public class GetEnumerator_Tests
 			// Act
 			var result = 0;
 			var counter = 0;
-			foreach (var item in value.Unsafe())
+			foreach (var item in value)
 			{
 				result = item;
 				counter++;

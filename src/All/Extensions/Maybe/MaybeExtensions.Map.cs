@@ -23,8 +23,8 @@ public static partial class MaybeExtensions
 	public static Maybe<TReturn> Map<T, TReturn>(this Maybe<T> @this, Func<T, TReturn> f) =>
 		@this switch
 		{
-			Some<T> x =>
-				M.Wrap(f(x.Value)),
+			Some<T>(var x) =>
+				M.Wrap(f(x)),
 
 			None =>
 				M.None
@@ -34,8 +34,8 @@ public static partial class MaybeExtensions
 	public static async Task<Maybe<TReturn>> MapAsync<T, TReturn>(this Maybe<T> @this, Func<T, Task<TReturn>> f) =>
 		@this switch
 		{
-			Some<T> x =>
-				M.Wrap(await f(x.Value)),
+			Some<T>(var x) =>
+				M.Wrap(await f(x)),
 
 			None =>
 				M.None

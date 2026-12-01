@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Wrap.Exceptions;
 
@@ -43,14 +42,14 @@ public static partial class UnsafeExtensions
 				fLeft(left),
 
 			false =>
-				@this.Value.TryGetRight(out var right) && right.Take(2).ToArray() is [var single]
+				@this.Value.TryGetRight(out var right) && EnumerableExtensions.ReadUpToTwo(right) is (1, var single)
 					? single
 					: throw new UnsafeUnwrapSingleException(typeof(TRight), typeof(TSingle))
 		};
 
 	/// <inheritdoc cref="UnwrapSingle{TEither, TLeft, TRight, TSingle}(Unsafe{TEither, TLeft, TRight}, Func{TLeft, TSingle})"/>
-	public static Task<TSingle> UnwrapSingleAsync<TEither, TLeft, TRight, TSingle>(this Task<Unsafe<TEither, TLeft, TRight>> @this, Func<TLeft, TSingle> fLeft)
+	public static async Task<TSingle> UnwrapSingleAsync<TEither, TLeft, TRight, TSingle>(this Task<Unsafe<TEither, TLeft, TRight>> @this, Func<TLeft, TSingle> fLeft)
 		where TEither : IEither<TLeft, TRight>
 		where TRight : IEnumerable<TSingle> =>
-		@this.Then(x => x.UnwrapSingle(fLeft));
+		(await @this).UnwrapSingle(fLeft);
 }

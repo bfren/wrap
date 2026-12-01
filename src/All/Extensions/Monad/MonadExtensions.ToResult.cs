@@ -22,8 +22,8 @@ public static partial class MonadExtensions
 		@this.Value;
 
 	/// <inheritdoc cref="ToResult{T}(IMonad{T})"/>
-	public static Task<Result<T>> ToResultAsync<T>(this Task<IMonad<T>> @this) =>
-		@this.Then(x => x.ToResult());
+	public static async Task<Result<T>> ToResultAsync<T>(this Task<IMonad<T>> @this) =>
+		(await @this).ToResult();
 
 	/// <inheritdoc cref="ToResult{T}(IMonad{T})"/>
 	/// <returns>One <see cref="Result{T}"/> for each monad in <paramref name="this"/> that is not <see langword="null"/>.</returns>
@@ -43,6 +43,6 @@ public static partial class MonadExtensions
 		Task.FromResult(ToResult(@this));
 
 	/// <inheritdoc cref="ToResult{T}(IMonad{T})"/>
-	public static Task<IEnumerable<Result<T>>> ToResultAsync<T>(this Task<IEnumerable<IMonad<T>>> @this) =>
-		@this.Then(x => x.ToResult());
+	public static async Task<IEnumerable<Result<T>>> ToResultAsync<T>(this Task<IEnumerable<IMonad<T>>> @this) =>
+		[.. (await @this).ToResult()];
 }

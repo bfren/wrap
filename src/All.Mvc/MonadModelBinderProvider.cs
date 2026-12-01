@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Wrap.Exceptions;
 
@@ -11,6 +12,8 @@ namespace Wrap.Mvc;
 /// MVC model binder provider that creates a <see cref="MonadModelBinder{TMonad, TValue}"/> for
 /// <see cref="IMonad{TMonad, TValue}"/> properties, such as strongly typed IDs.
 /// </summary>
+[RequiresUnreferencedCode(C.Aot.Mvc)]
+[RequiresDynamicCode(C.Aot.Mvc)]
 public sealed class MonadModelBinderProvider : IModelBinderProvider
 {
 	/// <summary>

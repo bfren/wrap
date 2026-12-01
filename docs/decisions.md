@@ -1,0 +1,97 @@
+# Decisions
+
+Why the code is the way it is, and what has never been checked. Each decision was looked at and kept on purpose: change one only for a new reason. Work still to do is in [GitHub issues](https://github.com/bfren/wrap/issues), by milestone.
+
+Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wrap/tree/06396aaa58534d937fbe6eebcbaf78bd7006cd1f/docs): the move to union types (`union-types-analysis.md`), the bug audits (`audit-plan.md`, and #157), the API review (`api-review.md`, #146 and #147) and the style checks (`style-checks-plan.md`).
+
+## API shape
+
+- **`x.Wrap()` returns a `Monad<T>`**, not a `Maybe<T>` or `Result<T>` like `M.Wrap` and `R.Wrap`. It converts implicitly to both, and projects that use Wrap rely on that (#146).
+- **Every sync/async mix of the callbacks stays** in the `…Async` families. The rule and its exceptions are in CLAUDE.md (#147).
+- **`Failure` stays a `readonly record struct`.** A record class would save one 40-byte copy but allocate a new object on every `WithMessage` or `WithContext` call, and make `default(Failure)` `null`.
+- **`default(Result<T>)` is a `Failure`** with the message `Uninitialised Failure`. **`default(Either<TLeft, TRight>)` is `Left(default)`**, matching `default(Maybe<T>)` being `None`.
+- **`Maybe<T>` and `Result<T>` have `GetEnumerator`**, so you can `foreach` over them, as Rust iterates `Option` and `Result`. `Either` doesn't, except through `Unsafe()`.
+- **`IEither` stays**, with `TryGetLeft` and `TryGetRight` in place of the old `IEither.Match`. **`Unsafe` stays for `Either` only**: on `Maybe` and `Result` it is obsolete, because Rust puts `unwrap()`, `expect()` and iteration on the type itself. `UnwrapSingle` has no replacement method, as Rust has none: `Bind(x => x.SingleOrNone())` gets the only item, as `and_then(|v| v.into_iter().exactly_one().ok())` does, and `Unwrap()`, `Expect()` or `UnwrapOrElse()` decide what a miss means.
+- **Wrap throws only where you ask it to**: `Unwrap`, `Expect` and `Unsafe`. Exceptions from your callbacks follow one rule:
+  - **Caught where your code returns a plain value**, because that is ordinary .NET code that throws: `Map` on a `Result` (and on a list of `Result`), and the projection in `Select` and `SelectMany` on `Result`. Each runs it through `R.Try`, so the exception becomes a `Failure` that keeps it, and `Map` takes an `R.ExceptionHandler` to change how. This makes `Map(f)` differ from `Bind(x => R.Wrap(f(x)))`. Stopping would be a silent runtime break, so it stays in 3.0 too unless there is a strong new reason.
+  - **Ignored by `Audit` and `Inspect`**, so watching a value never changes the result. Their docs say so.
+  - **Let through everywhere else**: a callback that returns a `Result`, `Maybe` or `Failure` (`Bind`, `OrElse`, `MapFailure`) is Wrap-aware and reports failure through what it returns, and tests, fallbacks and `Match` arms are your code. Catching there would hide the original failure (`MapFailure`, `OrElse`) or have nowhere to put the exception (every `Maybe` method).
+- **Internal code uses `switch` over the union, not `M.Match` or `R.Match`**, which are only for the public `Match` extensions. A `switch` is a type check and a branch, where `Match` calls through delegates the JIT can't inline, and a lambda that captures anything allocates on every call. In a sync `switch` on a `Result`, use `_ =>` and `GetFailure()` rather than a `Failure f` arm, which makes the JIT set up a 40-byte local even on the `Ok` path (see `R.Match`).
+- **`AssertMessage` doesn't check args when none are given**, so a test can check the message alone. Use `Assert.Empty(failure.Args)` to check there are none.
+- **`GetSingle` has only the fluent form**, `result.GetSingle(x => x.Value<int>())`. It infers the list type, and checks at compile time that the list holds the item type. The explicit form, `GetSingle<List<int>, int>()`, is internal: it does the work behind the fluent one.
+- **`R.Ok()` returns `Result<bool>`** holding `true`, so `Result<bool>` means either a yes/no answer or "it worked". A `Unit` type would add a type and break every caller.
+- **`IMonad<T>.Value`, `IWithException.Exception` and `IWithId<TId, TValue>.Id` keep their `init` accessors.** Generic code sets them through the interface: `F.Wrap` creates monads with `new TMonad { Value = … }`, and a data layer can create entities with `new T { Id = … }`.
+- **Callback parameters are named for the case they handle**: `fNone`, `fSome`, `fFail`, `fOk`, `fLeft` and `fRight`, with `fValue` for a fallback value. Sync and async forms of a method use the same names.
+- **`Either` stays a plain two-case union in 2.x**, to `switch` over. It has `Match`/`MatchAsync`, `Unwrap`, `Unsafe`, `TryGetValue` and `AsTask`, and no `Bind`, `Map`, `IfLeft`/`IfRight`, `Filter`, `Audit`, LINQ or `OrElse`. A chaining API that treats `Right` as success, as `Unwrap` does, is a possible 3.0 feature (#183). If it is added, it uses Result's method names.
+- **`ToMaybe` can only replace the failure on a `Task<Result<T>>`**: there is no `ToMaybe(Func<Failure, Maybe<T>>)` or `ToMaybeAsync(Func<Failure, Task<Maybe<T>>>)` on a plain `Result<T>`. A `T` converts to `Maybe<T>`, so on a `Result<string>` a logging lambda that returns a string, such as `f => Log(f)` or `async f => await LogAsync(f)`, would pick a replacing overload and return `Some` instead of `None`. `ToMaybe_Tests` and `ToMaybeAsync_Tests` hold this.
+
+## API names
+
+Decided in #176, which has the full tables.
+
+- **A name means what it means in Rust, F#, Haskell, Scala and LanguageExt**, so people coming from those don't guess wrong. Where those differ, Rust's name wins if it fits C# and Wrap's own words (`Failure`, `Some`, `None`, `Ok`).
+- **A method that only joins two others is dropped** in favour of the chain (`Filter(fTest).Map(f)`, not `MapIf`), unless its name says more than its steps (`UnwrapOr`, `Inspect`, `OrElse`, `Audit`).
+- **Old names are marked `[Obsolete]` and live in the `Wrap.Obsolete` package in 2.x, so `Wrap` shows only the current API, and are removed in 3.0.** Code built against an earlier 2.x release that calls them must be rebuilt. Each one calls its replacement, except `If`, `IfNot` and `MatchIf`, where calling `Bind` or `Match` would allocate a closure on every call (the Allocations workflow holds them at 0), and Result's `Unwrap(fFail, fValue)`, where `InspectFailure` would start ignoring exceptions thrown by `fFail`. The classes are named `ObsoleteMaybeExtensions`, `ObsoleteResultExtensions` and `ObsoleteEnumerableExtensions`, in `Wrap.Extensions`, because a second `Wrap.Extensions.MaybeExtensions` in another assembly would make an explicit `MaybeExtensions.X(…)` call ambiguous. `Wrap.Obsolete` has package validation off, as it has no 2.0.0 release to compare with.
+- **`UnwrapOr` and the sync `UnwrapOrElse` are members of `Maybe<T>` and `Result<T>`**, next to the obsolete `Unwrap`. Only the `…Async` forms are extensions.
+- **`Failure`, never `Err`**: `MapFailure` and `InspectFailure`, not `MapErr` and `InspectErr`.
+- **`Unwrap` with a fallback becomes `UnwrapOrElse`**, because a Rust user expects `Unwrap()` to throw, as it now does, next to `Expect(message)`. Both are members, like `UnwrapOr`, so `UnsafeUnwrapException` lives in Common. The messages follow Rust's: `Expect` on `None` gives only your message, and on a `Failure` your message then the `Failure`.
+- **Dropping a `Failure` is the caller's choice, as in Rust**: `results.Values()` drops the `Failure` items with no callback, as `flatten()` does, because `Failures()` and `Partition()` keep them. `result.ToMaybe()` drops it as `ok()` does, next to `ToMaybe(fFail)`.
+- **`FilterMap` means Rust's `filter_map`**: run a function that returns a `Maybe` on each item and keep the values.
+- **No `TryFold`**: `Try` already means "catch exceptions" (`R.Try`), and in .NET the bool-and-`out` pattern.
+
+## Culture and formatting
+
+- **`F.DefaultCulture` is one setting for the whole process**, en-GB by default. Wrap is a library, so the app sets it once at startup. Everything formats and parses with it (rule in CLAUDE.md).
+- **The default culture is built by Wrap, not loaded from the operating system**: the invariant culture with British date, currency and percent formats (`F.CreateDefaultCulture`). Loading en-GB threw in apps with `InvariantGlobalization`, and ICU's en-GB data can change between ICU versions. Only British conventions are copied, long dates have no comma after the day name (`Friday 3 April 2026`), and weeks start on Sunday. ICU quirks (`Sept`, three decimal places for `N` and `P`, `∞`, `am`/`pm`) stay invariant. `DefaultCulture_Tests` pins the formats, and `Tests.Common.Invariant` runs in invariant mode to check the culture loads there.
+- **`F.Format` looks up named placeholders on the static type `T`**, not the runtime type, so `F.Format("{Name}", (object)user)` leaves `{Name}` in the text. Nothing in Wrap calls it that way. Keep it: it is what makes the lookup trim-safe without consumers registering types.
+- **`F.Format` prints an array argument as its type name**, as `string.Format` does. Pass `string.Join(", ", names)` to show the values.
+- **`F.Format` never throws.** Invalid input, including an invalid format such as `{0:Q}`, or a property getter that throws, returns the format string unchanged.
+
+## JSON
+
+- **`Maybe<T>` is marked `[JsonConverter(typeof(MaybeJsonConverter<>))]`**, so it needs no registration and works with source generation and native AOT. The converter lives in `Wrap.Maybe` for that reason, forwarded from `Wrap`. System.Text.Json's own union handling doesn't fit: it writes `{"Value":42}` and `{}`, and can't read them back without a custom classifier. Typed IDs keep the factory in `AddWrapConverters`, because an open generic converter can't match a closed ID type such as `UserId`. For AOT, mark each one with a closed `MonadJsonConverter<TMonad, TValue>` (#164).
+- **`None` is written as JSON `null`**, by Wrap's own converter, which takes priority over the built-in union handling (that would write `{}`). With `WhenWritingNull` a `None` is still written, because `Maybe<T>` is a struct. Use `WhenWritingDefault`, which skips `None` and still writes `Some(0)`.
+- **In a nested `Maybe<Maybe<T>>`, `Some(None)` is written as `null`**, so it reads back as `None`.
+- **A `Maybe<T>` can't be a dictionary key.** Typed IDs can.
+- **The converters detect empty input by matching English exception text.** No clean fix was found: a reader passed in directly starts at `JsonTokenType.None` even when it holds valid JSON.
+
+## MVC
+
+- **A missing or empty `Maybe<T>` value binds as `None`, and a value that doesn't parse fails binding** (a 400 with `[ApiController]`). The attempted value for `None` is empty, so a form shown again leaves the field blank.
+- **Typed IDs implement `ISpanParsable<TId>`**, so ASP.NET Core binds them from a route or query string in Minimal APIs, native AOT included, and MVC. Minimal APIs and the AOT request delegate generator find the static `TryParse` inherited from `IntId<TId>` and the other base types. They read with `F.DefaultCulture` and ignore the provider passed in, like Wrap's other parsers. The span overloads match the `M.Parse…` functions, though ASP.NET Core only calls the `string` ones. `IUtf8SpanParsable` is left out, as nothing in Wrap reads UTF-8. CA1000 is suppressed on them, as the interface needs static members on the type (#186).
+- **`Maybe<T>` doesn't implement `IParsable`.** Minimal APIs already bind `int?`, which `M.Wrap` turns into a `Maybe`, and a missing `Maybe<int>` would still be a 400 without `= default`. `TryParse` can't call `T.TryParse` on an unconstrained `T`, so under AOT it could only parse a fixed list of types, and would reject valid values of any other type. It would also add a second way to parse beside `M.Parse…`. A prototype showed both (#186).
+- **`Html.CheckBoxForMaybe` never gives `None`.** A checkbox always posts a value, so it binds as `Some(true)` or `Some(false)`. Use a select or radio buttons to keep `None`.
+
+## Cache
+
+- **`WrapCache` has no locking.** Calls for a missing key that arrive together each run their value factory, and the last value stored wins. A `shortcut:` comment in `WrapCache.cs` says when to add per-key de-duplication.
+- **Options you pass must set `Size`.** Calls without options use `Size = 1`, which `MemoryCache` ignores when there is no size limit (#129).
+- **Entries have no default expiry**, the same as `IMemoryCache` used directly, so with no size limit every key stays until it is removed. The `IWrapCache` docs say so. A default expiry was not added, because it would change behaviour (#157).
+- **The sync and async `GetOrCreate` bodies stay as near-copies.** Merging them would mean blocking on async code.
+
+## Dapper
+
+- **A database value that is a number but doesn't fit the ID type throws `OverflowException`**, whether it is a number type or text such as `"3000000000"`. A whole number stored as text (`"42.0"`, `"1,000"`) is read as that number. Text that isn't a number gives the default ID, as `Parse_Tests` expects.
+- **A 16-byte array is read as a Guid in `Guid.ToByteArray()` order.** Bytes in RFC 4122 order (MySQL `UUID_TO_BIN`, Oracle `SYS_GUID`) read back as a different Guid. A `shortcut:` comment in `GuidIdTypeHandler.cs` records this.
+- **The ID handlers work with Dapper.AOT as they are**, registered with `[module: TypeHandler(typeof(TId), typeof(THandler))]`: its generated code adapts a plain `SqlMapper.TypeHandler<T>`. Native `DbValueHandler<T>` handlers were left out: they would only save a box per value, for a second package and a second copy of the parse rules. Tested with Microsoft.Data.Sqlite under `dotnet run` and a native AOT publish, with no warnings (#196).
+
+## Release and CI
+
+- **Every package except the `….Testing` packages sets `IsAotCompatible`**, so the trim and AOT analyzers run on every build. The JSON converter factories and MVC model binders are marked `[RequiresUnreferencedCode]` and `[RequiresDynamicCode]`, so an app that publishes with native AOT is warned where it calls `AddWrapConverters` or `AddWrapModelBinders`. The converters themselves read and write values through `options.GetTypeInfo<T>()`, so they are AOT-safe and use the app's source-generated context. Plain Dapper emits IL at runtime, so under AOT `Wrap.Id.Dapper` needs Dapper.AOT (see Dapper above). A native AOT publish of a console app using Maybe, Result, `F.Format`, and JSON through a source-generated context with a marked ID, ran with no warnings from Wrap. The cache was referenced but not called (#164).
+- **Wrap 2.x targets .NET 11 only.** 1.x lives on the `v1` branch and gets fixes only. Targeting .NET 10 as well was tried and not merged (see CLAUDE.md).
+- **`main`'s CHANGELOG lists every release, 1.x included.** The `v1` branch has its own CHANGELOG, updated in the same pull request as each fix. After each 1.x release, copy its entry to `main` in a separate commit, in version order (so 1.4.1 sits below 2.0.0), with its compare link. Nothing reads the CHANGELOG automatically, so it is kept for readers only (#160).
+- **Allocation regressions are checked by the `Allocations` workflow**, not unit tests, because CI tests a Debug build, which boxes values that a Release build doesn't. The limits are in `apps/Benchmarks/allocations.json`.
+- **No PublicApiAnalyzers.** Package validation against the last release (`PackageValidationBaselineVersion` in `src/Directory.Build.props`) catches breaking changes, and additions are reviewed in the source diff (#180).
+- **The build is the only style gate**, so the shared workflow runs with `style: false` (see CLAUDE.md).
+- **The packed packages are tested by the `Package smoke test` workflow**, which runs `apps/PackageSmoke/run.sh`: it packs every package, installs them in an xunit v3 project with its own package cache, and runs one check per feature. It also compiles a copy of every example in `docs/` (`DocsExamples.cs`), and runs the testing page's examples. The copy is kept by hand: pulling the examples out of the Markdown would mean writing every example to compile on its own. The project is listed in the solution as files, not a project, because it only restores from the packages the script packs. It covers what the unit tests can't: packaging mistakes, and APIs that only work through `InternalsVisibleTo`.
+
+## Never checked
+
+No test or real use covers these yet.
+
+- The cache under load.
+- MVC binding with `[ApiController]`. It was checked in a scratch app (a bad value gives a 400), but there is no test for it in the repo.
+- `Html.TextBoxForMaybe` and `Html.CheckBoxForMaybe` rendered in a real view. Their tests check the arguments passed to MVC's helpers.
+- The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`). In particular, that `publish.yml` packs and publishes `Wrap.Obsolete`, a project added after the workflow was written.
+- The vendored JavaScript under `apps/AppMvc/wwwroot`.
+- Binary compatibility with the 2.0.0 betas, which only matters if anyone ships against them.

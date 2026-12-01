@@ -24,8 +24,8 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 	public Result<TValue> GetValue<TValue>(TKey key) =>
 		Find<TValue>(key, nameof(GetValue)) switch
 		{
-			Some<Result<TValue>> x =>
-				x.Value,
+			Some<Result<TValue>>(var x) =>
+				x,
 
 			None =>
 				Fail(nameof(GetValue), "Cache entry '{Key}' not found.", key)
@@ -73,9 +73,9 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 	public Result<TValue> GetOrCreate<TValue>(TKey key, Func<Result<TValue>> valueFactory, MemoryCacheEntryOptions options)
 	{
 		// Return the value if it exists, or the failure if the lookup failed
-		if (Find<TValue>(key, nameof(GetOrCreate)) is Some<Result<TValue>> existing)
+		if (Find<TValue>(key, nameof(GetOrCreate)) is Some<Result<TValue>>(var existing))
 		{
-			return existing.Value;
+			return existing;
 		}
 
 		try
@@ -104,9 +104,9 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 	public async Task<Result<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<Result<TValue>>> valueFactory, MemoryCacheEntryOptions options)
 	{
 		// Return the value if it exists, or the failure if the lookup failed
-		if (Find<TValue>(key, nameof(GetOrCreateAsync)) is Some<Result<TValue>> existing)
+		if (Find<TValue>(key, nameof(GetOrCreateAsync)) is Some<Result<TValue>>(var existing))
 		{
-			return existing.Value;
+			return existing;
 		}
 
 		try
@@ -174,11 +174,12 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 	private Result<TValue> Store<TValue>(TKey key, Result<TValue> value, MemoryCacheEntryOptions options) =>
 		value switch
 		{
-			Ok<TValue> x =>
-				Cache.Set(key, x.Value, options),
+			Ok<TValue>(var x) =>
+				Cache.Set(key, x, options),
 
-			Failure x =>
-				x
+			// _, not `Failure x`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			_ =>
+				value
 		};
 
 	/// <summary>

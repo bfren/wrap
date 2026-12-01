@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Wrap methods marked obsolete in 2.x, kept for code that still uses them. Removed in 3.0.</Description>
+  </PropertyGroup>
+  <PropertyGroup>
+    <PackageId>Wrap.Obsolete</PackageId>
+    <RootNamespace>Wrap</RootNamespace>
+    <AssemblyName>Wrap.Obsolete</AssemblyName>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- new package: there is no 2.0.0 baseline to validate against -->
+    <EnablePackageValidation>false</EnablePackageValidation>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\All\All.csproj" />
+  </ItemGroup>
+</Project>

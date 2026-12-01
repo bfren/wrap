@@ -24,9 +24,10 @@ public static partial class ResultExtensions
 	{
 		try
 		{
-			if (@this is Failure y && fFail is not null)
+			// `is not Ok<T>`, not `is Failure y`: a Failure pattern makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			if (@this is not Ok<T> && fFail is not null)
 			{
-				fFail(y);
+				fFail(@this.GetFailure());
 			}
 			else if (@this is Ok<T>(var x) && fOk is not null)
 			{
@@ -89,12 +90,12 @@ public static partial class ResultExtensions
 	}
 
 	/// <inheritdoc cref="Audit{T}(Result{T}, Action{Failure}?, Action{T}?)"/>
-	public static Task<Result<T>> AuditAsync<T>(this Task<Result<T>> @this, Action<Failure>? fFail, Action<T>? fOk) =>
-		@this.Then(x => x.Audit(fFail, fOk));
+	public static async Task<Result<T>> AuditAsync<T>(this Task<Result<T>> @this, Action<Failure>? fFail, Action<T>? fOk) =>
+		(await @this).Audit(fFail, fOk);
 
 	/// <inheritdoc cref="Audit{T}(Result{T}, Action{Failure}?, Action{T}?)"/>
-	public static Task<Result<T>> AuditAsync<T>(this Task<Result<T>> @this, Func<Failure, Task>? fFail, Func<T, Task>? fOk) =>
-		@this.Then(x => x.AuditAsync(fFail, fOk));
+	public static async Task<Result<T>> AuditAsync<T>(this Task<Result<T>> @this, Func<Failure, Task>? fFail, Func<T, Task>? fOk) =>
+		await (await @this).AuditAsync(fFail, fOk);
 
 	/// <inheritdoc cref="Audit{T}(Result{T}, Action{Result{T}})"/>
 	public static async Task<Result<T>> AuditAsync<T>(this Result<T> @this, Func<Result<T>, Task> f)
@@ -112,10 +113,10 @@ public static partial class ResultExtensions
 	}
 
 	/// <inheritdoc cref="Audit{T}(Result{T}, Action{Result{T}})"/>
-	public static Task<Result<T>> AuditAsync<T>(this Task<Result<T>> @this, Action<Result<T>> f) =>
-		@this.Then(x => x.Audit(f));
+	public static async Task<Result<T>> AuditAsync<T>(this Task<Result<T>> @this, Action<Result<T>> f) =>
+		(await @this).Audit(f);
 
 	/// <inheritdoc cref="Audit{T}(Result{T}, Action{Result{T}})"/>
-	public static Task<Result<T>> AuditAsync<T>(this Task<Result<T>> @this, Func<Result<T>, Task> f) =>
-		@this.Then(x => x.AuditAsync(f));
+	public static async Task<Result<T>> AuditAsync<T>(this Task<Result<T>> @this, Func<Result<T>, Task> f) =>
+		await (await @this).AuditAsync(f);
 }

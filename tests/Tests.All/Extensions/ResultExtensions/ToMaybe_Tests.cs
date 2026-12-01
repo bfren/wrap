@@ -35,6 +35,19 @@ public class ToMaybe_Tests
 		}
 
 		[Fact]
+		public void No_Handler__Returns_None()
+		{
+			// Arrange
+			var input = R.Fail<int>(Rnd.Str);
+
+			// Act
+			var result = input.ToMaybe();
+
+			// Assert
+			result.AssertNone();
+		}
+
+		[Fact]
 		public void Handler_Returning_T__Still_Returns_None()
 		{
 			// Arrange
@@ -78,6 +91,33 @@ public class ToMaybe_Tests
 
 			// Assert
 			result.AssertSome(value);
+		}
+
+		[Fact]
+		public void No_Handler__Returns_Some_With_Value()
+		{
+			// Arrange
+			var value = Rnd.Int;
+			var input = R.Wrap(value);
+
+			// Act
+			var result = input.ToMaybe();
+
+			// Assert
+			result.AssertSome(value);
+		}
+
+		[Fact]
+		public void No_Handler__Null_Value__Returns_None()
+		{
+			// Arrange
+			Result<string?> input = new Ok<string?>(null);
+
+			// Act
+			var result = input.ToMaybe();
+
+			// Assert
+			result.AssertNone();
 		}
 	}
 }

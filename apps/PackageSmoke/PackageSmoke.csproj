@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- Dapper.AOT is only here to compile the [module: TypeHandler] docs example: the smoke tests use plain Dapper -->
+    <NoWarn>$(NoWarn);DAP005</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -10,11 +12,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Dapper.AOT" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="Wrap" />
     <PackageReference Include="Wrap.Caching" />
     <PackageReference Include="Wrap.Id.Dapper" />
     <PackageReference Include="Wrap.Mvc" />
+    <PackageReference Include="Wrap.Obsolete" />
     <PackageReference Include="Wrap.Testing" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>

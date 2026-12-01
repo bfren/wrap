@@ -4,7 +4,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using Wrap.Json;
 
 namespace Wrap;
 
@@ -29,6 +31,7 @@ namespace Wrap;
 /// </remarks>
 /// <typeparam name="T">Some value type.</typeparam>
 [Union]
+[JsonConverter(typeof(MaybeJsonConverter<>))]
 public readonly partial struct Maybe<T> : IEither<None, T>, IEquatable<Maybe<T>>
 {
 	/// <summary>
@@ -111,9 +114,9 @@ public readonly partial struct Maybe<T> : IEither<None, T>, IEquatable<Maybe<T>>
 	public IEnumerator<T> GetEnumerator()
 	{
 		// keep this a yield iterator: the JIT can then stack-allocate it in an inlined foreach (0 B), which a collection prevents
-		if (this is Some<T> some)
+		if (this is Some<T>(var some))
 		{
-			yield return some.Value;
+			yield return some;
 		}
 	}
 }

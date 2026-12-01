@@ -13,7 +13,7 @@ public static partial class ResultExtensions
 	/// </summary>
 	/// <remarks>
 	/// Use this to recover from a <see cref="Failure"/> or try another source. Unlike
-	/// <see cref="Result{T}.Unwrap(Func{Failure, T})"/>, the fallback can itself be a <see cref="Failure"/>.
+	/// <see cref="Result{T}.UnwrapOrElse(Func{Failure, T})"/>, the fallback can itself be a <see cref="Failure"/>.
 	/// A <typeparamref name="T"/> converts to <see cref="Result{T}"/>, so on a <c>Result&lt;string&gt;</c>,
 	/// <c>f => f.Message</c> gives <c>Ok(message)</c>.
 	/// </remarks>
@@ -27,8 +27,9 @@ public static partial class ResultExtensions
 			Ok<T> =>
 				@this,
 
-			Failure f =>
-				fFail(f)
+			// _, not `Failure f`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			_ =>
+				fFail(@this.GetFailure())
 		};
 
 	/// <inheritdoc cref="OrElse{T}(Result{T}, Func{Failure, Result{T}})"/>
@@ -38,8 +39,9 @@ public static partial class ResultExtensions
 			Ok<T> =>
 				Task.FromResult(@this),
 
-			Failure f =>
-				fFail(f)
+			// _, not `Failure f`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			_ =>
+				fFail(@this.GetFailure())
 		};
 
 	/// <inheritdoc cref="OrElse{T}(Result{T}, Func{Failure, Result{T}})"/>

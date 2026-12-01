@@ -32,8 +32,9 @@ public readonly partial struct Result<T>
 			Ok<T>(var x) when this is Ok<T>(var y) =>
 				EqualityComparer<T>.Default.Equals(x, y),
 
-			Failure x when this is Failure y =>
-				EqualityComparer<Failure>.Default.Equals(x, y),
+			// not `Failure x when this is Failure y`: a Failure pattern makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			not Ok<T> when this is not Ok<T> =>
+				EqualityComparer<Failure>.Default.Equals(GetFailure(), other.GetFailure()),
 
 			_ =>
 				false

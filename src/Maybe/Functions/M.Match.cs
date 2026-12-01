@@ -32,8 +32,8 @@ public static partial class M
 				fNone();
 				return;
 
-			case Some<T> x:
-				fSome(x.Value);
+			case Some<T>(var x):
+				fSome(x);
 				return;
 
 			// IDE0010 does not treat the union cases as complete, so it needs this arm
@@ -51,8 +51,8 @@ public static partial class M
 				fNone();
 				return;
 
-			case Some<T> x:
-				await fSome(x.Value);
+			case Some<T>(var x):
+				await fSome(x);
 				return;
 
 			// IDE0010 does not treat the union cases as complete, so it needs this arm
@@ -70,8 +70,8 @@ public static partial class M
 				await fNone();
 				return;
 
-			case Some<T> x:
-				fSome(x.Value);
+			case Some<T>(var x):
+				fSome(x);
 				return;
 
 			// IDE0010 does not treat the union cases as complete, so it needs this arm
@@ -89,8 +89,8 @@ public static partial class M
 				await fNone();
 				return;
 
-			case Some<T> x:
-				await fSome(x.Value);
+			case Some<T>(var x):
+				await fSome(x);
 				return;
 
 			// IDE0010 does not treat the union cases as complete, so it needs this arm
@@ -141,8 +141,8 @@ public static partial class M
 			global::Wrap.None =>
 				fNone(),
 
-			Some<T> x =>
-				fSome(x.Value)
+			Some<T>(var x) =>
+				fSome(x)
 		};
 
 	/// <inheritdoc cref="Match{T, TReturn}(Maybe{T}, Func{TReturn}, Func{T, TReturn})"/>
@@ -152,8 +152,8 @@ public static partial class M
 			global::Wrap.None =>
 				fNone(),
 
-			Some<T> x =>
-				await fSome(x.Value)
+			Some<T>(var x) =>
+				await fSome(x)
 		};
 
 	/// <inheritdoc cref="Match{T, TReturn}(Maybe{T}, Func{TReturn}, Func{T, TReturn})"/>
@@ -163,8 +163,8 @@ public static partial class M
 			global::Wrap.None =>
 				await fNone(),
 
-			Some<T> x =>
-				fSome(x.Value)
+			Some<T>(var x) =>
+				fSome(x)
 		};
 
 	/// <inheritdoc cref="Match{T, TReturn}(Maybe{T}, Func{TReturn}, Func{T, TReturn})"/>
@@ -174,8 +174,8 @@ public static partial class M
 			global::Wrap.None =>
 				await fNone(),
 
-			Some<T> x =>
-				await fSome(x.Value)
+			Some<T>(var x) =>
+				await fSome(x)
 		};
 
 	/// <inheritdoc cref="Match{T, TReturn}(Maybe{T}, Func{TReturn}, Func{T, TReturn})"/>

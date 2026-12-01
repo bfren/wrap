@@ -8,11 +8,13 @@
     <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901</WarningsNotAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="Dapper.AOT" Version="1.1.0" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.0" />
     <PackageVersion Include="Wrap" Version="$(WrapVersion)" />
     <PackageVersion Include="Wrap.Caching" Version="$(WrapVersion)" />
     <PackageVersion Include="Wrap.Id.Dapper" Version="$(WrapVersion)" />
     <PackageVersion Include="Wrap.Mvc" Version="$(WrapVersion)" />
+    <PackageVersion Include="Wrap.Obsolete" Version="$(WrapVersion)" />
     <PackageVersion Include="Wrap.Testing" Version="$(WrapVersion)" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>

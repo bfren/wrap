@@ -1,15 +1,12 @@
 // Wrap: Functional Monads for .NET
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
-using System.Text;
 using Wrap.Logging;
 
 namespace Wrap;
 
 public readonly partial record struct Failure
 {
-	private static readonly CompositeFormat ContextFormat = CompositeFormat.Parse("{0}.{1}()");
-
 	/// <summary>
 	/// Replace the arguments used to fill the placeholders in <see cref="Message"/>.
 	/// </summary>
@@ -37,7 +34,7 @@ public readonly partial record struct Failure
 	public Failure WithContext(string className, string functionName) =>
 		this with
 		{
-			Context = string.Format(F.DefaultCulture, ContextFormat, className, functionName)
+			Context = string.Concat(className, ".", functionName, "()")
 		};
 
 	/// <summary>

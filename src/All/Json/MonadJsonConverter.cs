@@ -12,6 +12,12 @@ namespace Wrap.Json;
 /// <summary>
 /// Convert <see cref="IMonad{TMonad, TValue}"/> types to and from JSON.
 /// </summary>
+/// <remarks>
+/// <see cref="MonadJsonConverterFactory"/> creates one for each monad type by reflection. For trimming or native AOT,
+/// mark the type instead: <c>[JsonConverter(typeof(MonadJsonConverter&lt;Postcode, string&gt;))]</c>. It reads and writes
+/// <typeparamref name="TValue"/> through <see cref="JsonSerializerOptions.GetTypeInfo{T}"/>, so with source generation
+/// <typeparamref name="TValue"/> must be in your <see cref="JsonSerializerContext"/>.
+/// </remarks>
 /// <typeparam name="TMonad">Monad type.</typeparam>
 /// <typeparam name="TValue">Monad value type.</typeparam>
 public sealed class MonadJsonConverter<TMonad, TValue> : JsonConverter<TMonad>
@@ -31,7 +37,7 @@ public sealed class MonadJsonConverter<TMonad, TValue> : JsonConverter<TMonad>
 		try
 		{
 			// Attempt to deserialise the value
-			return JsonSerializer.Deserialize<TValue>(ref reader, options) switch
+			return JsonSerializer.Deserialize(ref reader, options.GetTypeInfo<TValue>()) switch
 			{
 				TValue x =>
 					F.Wrap<TMonad, TValue>(x),
@@ -67,7 +73,7 @@ public sealed class MonadJsonConverter<TMonad, TValue> : JsonConverter<TMonad>
 			return;
 		}
 
-		JsonSerializer.Serialize(writer, value.Value, options);
+		JsonSerializer.Serialize(writer, value.Value, options.GetTypeInfo<TValue>());
 	}
 
 	/// <summary>
@@ -95,5 +101,5 @@ public sealed class MonadJsonConverter<TMonad, TValue> : JsonConverter<TMonad>
 		ValueConverter(options).WriteAsPropertyName(writer, value.Value!, options);
 
 	private static JsonConverter<TValue> ValueConverter(JsonSerializerOptions options) =>
-		(JsonConverter<TValue>)options.GetConverter(typeof(TValue));
+		(JsonConverter<TValue>)options.GetTypeInfo<TValue>().Converter;
 }

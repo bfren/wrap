@@ -39,6 +39,7 @@ public class ToMaybeAsync_Tests
 			var r2 = await input.ToMaybeAsync(_ => Task.CompletedTask);
 			var r3 = await input.ToMaybeAsync(async _ => M.None);
 			var r4 = await source.ToMaybeAsync(_ => Task.CompletedTask);
+			var r5 = await input.ToMaybeAsync();
 
 			// Assert
 			r0.AssertNone();
@@ -46,6 +47,7 @@ public class ToMaybeAsync_Tests
 			r2.AssertNone();
 			r3.AssertNone();
 			r4.AssertNone();
+			r5.AssertNone();
 		}
 
 		[Fact]
@@ -96,6 +98,7 @@ public class ToMaybeAsync_Tests
 			var r2 = await input.ToMaybeAsync(_ => Task.CompletedTask);
 			var r3 = await input.ToMaybeAsync(async _ => M.None);
 			var r4 = await source.ToMaybeAsync(_ => Task.CompletedTask);
+			var r5 = await input.ToMaybeAsync();
 
 			// Assert
 			r0.AssertSome(value);
@@ -103,6 +106,7 @@ public class ToMaybeAsync_Tests
 			r2.AssertSome(value);
 			r3.AssertSome(value);
 			r4.AssertSome(value);
+			r5.AssertSome(value);
 		}
 	}
 }

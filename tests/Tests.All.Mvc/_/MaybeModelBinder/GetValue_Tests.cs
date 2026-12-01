@@ -124,12 +124,50 @@ public class GetValue_Tests
 				Assert.IsType<Maybe<DayOfWeek>>(bindingResult.Model, false).AssertSome(DayOfWeek.Monday);
 			}
 
-			[Fact]
-			public void Unknown_Name__Fails()
+			[Theory]
+			[InlineData("Funday")]
+			[InlineData("99")]
+			[InlineData("-1")]
+			[InlineData("Monday, Tuesday")]
+			[InlineData("Monday,Friday")]
+			public void Not_A_Member__Fails(string input)
 			{
 				// Arrange
 				var (binder, v) = Setup(DayOfWeek.Monday);
-				v.Provider.GetValue(v.ModelName).Returns(new ValueProviderResult("Funday"));
+				v.Provider.GetValue(v.ModelName).Returns(new ValueProviderResult(input));
+
+				// Act
+				var (_, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
+
+				// Assert
+				Assert.Equal(ModelBindingResult.Failed(), bindingResult);
+			}
+		}
+
+		public class Nullable_Enum_Type : MaybeModelBinder_Tests<DayOfWeek?>
+		{
+			[Fact]
+			public void Returns_Model_Value()
+			{
+				// Arrange
+				var (binder, v) = Setup(DayOfWeek.Monday);
+				v.Provider.GetValue(v.ModelName).Returns(new ValueProviderResult("monday"));
+
+				// Act
+				var (_, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
+
+				// Assert
+				Assert.IsType<Maybe<DayOfWeek?>>(bindingResult.Model, false).AssertSome(DayOfWeek.Monday);
+			}
+
+			[Theory]
+			[InlineData("99")]
+			[InlineData("Monday, Tuesday")]
+			public void Not_A_Member__Fails(string input)
+			{
+				// Arrange
+				var (binder, v) = Setup(DayOfWeek.Monday);
+				v.Provider.GetValue(v.ModelName).Returns(new ValueProviderResult(input));
 
 				// Act
 				var (_, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
