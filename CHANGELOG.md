@@ -37,7 +37,7 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 ### Removed
 
 - **Breaking:** the names marked `[Obsolete]` in 2.x are removed: `If`, `IfNot`, `MapIf`, `BindIf`, `MatchIf`, `IfSome`, `IfNone`, `IfOk`, `IfFailed`, `Unsafe()` on Maybe and Result, `Filter`, `FilterMap(fTest, f)` and `FilterBind` on lists, `UnwrapAsync` with a fallback, and `Unwrap` with a fallback on Maybe and Result. A library built against 2.x that calls one must be rebuilt, or it throws `MissingMethodException` when the call runs. Fix the CS0618 warnings on 2.x first: each names the replacement, and [Moving from Wrap 2.x to 3.0](docs/migration-v3.md) lists them all (#176, #182).
-- **Breaking:** `Either<TLeft, TRight>` is removed, with `Left<T>`, `Right<T>`, `E`, `IEither`, `Unsafe()`, `ToEither()`, `UnsafeUnwrapSingleException`, `AssertLeft` and `AssertRight`, and the `Wrap.Either` and `Wrap.Either.Testing` packages. C# union types cover what it was for: declare a union of your own two cases and `switch` over it. `Maybe<T>` and `Result<T>` no longer implement `IEither`, and the public `UnsafeUnwrapException` constructors that only `Unsafe()` used are removed (#183).
+- **Breaking:** `Either<TLeft, TRight>` is removed, with `Left<T>`, `Right<T>`, `E`, `IEither`, `Unsafe()`, `ToEither()`, `UnsafeUnwrapSingleException`, `AssertLeft` and `AssertRight`, and the `Wrap.Either` and `Wrap.Either.Testing` packages. C# union types cover what it was for: declare a union of your own two cases and `switch` over it. `Maybe<T>` and `Result<T>` no longer implement `IEither`, and `IWithException` and the public `UnsafeUnwrapException` constructors, which only `Unsafe()` used, are removed. `Failure.Exception` stays (#183).
 
 ### Fixed
 
