@@ -62,6 +62,20 @@ public class ParseEnum_Tests : Abstracts.Parse_Tests<ParseEnum_Tests.Colour>
 	}
 
 	[Theory]
+	[InlineData("Monday, Tuesday")]
+	[InlineData("Monday,Friday")]
+	public void List_On_Plain_Enum_That_Combines_To_A_Member_Returns_None(string input)
+	{
+		// Act
+		var r0 = M.ParseEnum<DayOfWeek>(input.AsSpan());
+		var r1 = M.ParseEnum<DayOfWeek>(input);
+
+		// Assert
+		r0.AssertNone();
+		r1.AssertNone();
+	}
+
+	[Theory]
 	[InlineData("Read, Delete")]
 	[InlineData("5")]
 	public void Flags_Combination_That_Is_Not_A_Member_Returns_None(string input)
