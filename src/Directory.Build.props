@@ -81,7 +81,7 @@
     <PackageLicenseFile>$(LicenceFile)</PackageLicenseFile>
     <PackageProjectUrl>https://github.com/bfren/wrap/wiki</PackageProjectUrl>
     <PackageReadmeFile>$(ReadmeFile)</PackageReadmeFile>
-    <PackageTags>async;C#;Either Type;Exception Handling;LINQ;Maybe Type;Monad;None;null;Option Type;Result Type;Some;ID;Strong ID</PackageTags>
+    <PackageTags>async;C#;Exception Handling;LINQ;Maybe Type;Monad;None;null;Option Type;Result Type;Some;ID;Strong ID</PackageTags>
     <RepositoryUrl>https://github.com/bfren/wrap</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <Version>$(WrapVersion)</Version>
@@ -92,14 +92,14 @@
 		Create Local Packages
 		Use 'DispatchToInnerBuilds' target to run after builds are completed for all frameworks
 			1. Import local repo
-			2. Enable package validation
+			2. Package validation (off: 3.0 breaks the 2.0.0 baseline on purpose)
 			3. Create package
 			4. Publish package to local repository
 			5. Cleanup
 	-->
   <Import Project="$(LocalPackPath)" Condition="Exists('$(LocalPackPath)') and '$(Configuration)'=='Release'"/>
   <PropertyGroup Label="Local Package Validation" Condition="Exists('$(LocalPackPath)') and '$(Configuration)'=='Release'">
-    <EnablePackageValidation>true</EnablePackageValidation>
+    <EnablePackageValidation>false</EnablePackageValidation>
     <PackageValidationBaselineVersion>2.0.0</PackageValidationBaselineVersion>
   </PropertyGroup>
   <Target Name="PackAndPushToLocalNuget" AfterTargets="DispatchToInnerBuilds" Condition="Exists('$(LocalPackPath)') and '$(Configuration)'=='Release'">
