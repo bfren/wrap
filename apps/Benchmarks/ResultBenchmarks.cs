@@ -3,8 +3,6 @@
 
 using BenchmarkDotNet.Attributes;
 
-#pragma warning disable CS0618 // Unsafe() is obsolete in 2.x but is what 1.x has, and AppBenchmarkv1 builds this file too
-
 namespace Benchmarks;
 
 [MemoryDiagnoser]
@@ -122,30 +120,14 @@ public class ResultBenchmarks
 #endif
 
 	[Benchmark]
-	public int UnsafeUnwrap() =>
-		ok.Unsafe().Unwrap();
-
-#pragma warning disable CS0618 // obsolete in 2.x, kept to compare with Wrap 1.x until they are removed in 3.0
-	[Benchmark]
-	public Result<int> If() =>
-		ok.If(x => x > 0, x => R.Wrap(x + 1));
-
-	[Benchmark]
-	public Result<int> MapIf() =>
-		ok.MapIf(x => x > 0, x => x + 1);
-
-	[Benchmark]
-	public int MatchIf() =>
-		ok.MatchIf(_ => 0, x => x > 0, x => x, x => x + 1);
-#pragma warning restore CS0618
-
-	[Benchmark]
 	public Maybe<int> ToMaybe() =>
 		ok.ToMaybe(_ => { });
 
-#pragma warning disable CS0618 // also built against Wrap 1.x, which has no UnwrapOrElse
 	[Benchmark]
 	public int UnwrapFailure() =>
-		failure.Unwrap(_ => 0);
-#pragma warning restore CS0618
+#if WRAP_V1
+		failure.Unwrap(_ => 0); // 1.x has no UnwrapOrElse
+#else
+		failure.UnwrapOrElse(_ => 0);
+#endif
 }

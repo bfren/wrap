@@ -5,7 +5,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
-    <ProjectReference Include="..\..\src\Obsolete\Obsolete.csproj" />
     <Compile Include="..\Benchmarks\**\*.cs" />
   </ItemGroup>
 </Project>
