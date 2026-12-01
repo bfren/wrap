@@ -1,8 +1,4 @@
 {
-  "Benchmarks.EitherBenchmarks.AsyncMatch": 152,
-  "Benchmarks.EitherBenchmarks.AsyncUnsafeDiscard": 232,
-  "Benchmarks.EitherBenchmarks.AsyncUnsafeUnwrap": 232,
-  "Benchmarks.EitherBenchmarks.AsyncUnsafeUnwrapSingle": 248,
   "Benchmarks.EnumerableBenchmarks.MaybeAsyncBind": 28952,
   "Benchmarks.EnumerableBenchmarks.MaybeAsyncIterate": 72,
   "Benchmarks.EnumerableBenchmarks.MaybeAsyncMap": 28952,

@@ -28,7 +28,6 @@ Fail.UserNotFound(99)
 | `Maybe<T>` | `AssertSome`, `AssertNone`, `AssertTrue`, `AssertFalse` |
 | `Result<T>` | `AssertOk`, `AssertFailure`, `AssertTrue`, `AssertFalse` |
 | `Failure` | `AssertMessage`, `AssertKind`, `AssertException` |
-| `Either` | `AssertLeft`, `AssertRight` |
 
 `AssertMessage` checks the args only when you pass some.
 

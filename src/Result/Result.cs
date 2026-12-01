@@ -29,7 +29,7 @@ namespace Wrap;
 /// </remarks>
 /// <typeparam name="T">Ok value type.</typeparam>
 [Union]
-public readonly partial struct Result<T> : IEither<Failure, T>, IEquatable<Result<T>>
+public readonly partial struct Result<T> : IEquatable<Result<T>>
 {
 	/// <summary>
 	/// The wrapped value - only meaningful when <see cref="isOk"/> is <see langword="true"/>.

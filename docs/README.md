@@ -1,10 +1,9 @@
 # Wrap documentation
 
-Wrap gives C# four types that make missing values and failures part of the type, so you handle them instead of forgetting them:
+Wrap gives C# three types that make missing values and failures part of the type, so you handle them instead of forgetting them:
 
 - **`Maybe<T>`**: a value or nothing. It is `Some<T>` or `None`. Use it instead of `null`.
 - **`Result<T>`**: a value or a reason it failed. It is `Ok<T>` or `Failure`. Use it instead of throwing.
-- **`Either<TLeft, TRight>`**: one of two values. It is `Left<TLeft>` or `Right<TRight>`.
 - **Typed IDs**: `UserId` instead of `int`, so you can't pass an order ID where a user ID belongs.
 
 ## Pages
