@@ -71,15 +71,34 @@ public static partial class R
 	/// <param name="value">Value to pass to <paramref name="f"/>.</param>
 	/// <param name="handler">Exception handler.</param>
 	/// <returns>The value returned by <paramref name="f"/>, or the <see cref="Failure"/> returned by <paramref name="handler"/>.</returns>
-	internal static Result<TReturn> Try<T, TReturn>(Func<T, TReturn> f, T value, ExceptionHandler handler)
+	internal static Result<TReturn> Try<T, TReturn>(Func<T, TReturn> f, T value, ExceptionHandler handler) =>
+		Invoke(f, value, out var result) is { } ex ? handler(ex) : result;
+
+	/// <summary>
+	/// Run <paramref name="f"/> with <paramref name="value"/>, catching any exception it throws.
+	/// </summary>
+	/// <remarks>
+	/// Only this method holds the <see langword="try"/>, so <see cref="Try{T, TReturn}(Func{T, TReturn}, T, ExceptionHandler)"/>
+	/// can be inlined and build the <see cref="Result{T}"/> in registers: a method with a <see langword="try"/> can't be
+	/// inlined, and returning the whole struct from one made the caller copy it back from memory.
+	/// </remarks>
+	/// <typeparam name="T">Input value type.</typeparam>
+	/// <typeparam name="TReturn">Return value type.</typeparam>
+	/// <param name="f">Function to run.</param>
+	/// <param name="value">Value to pass to <paramref name="f"/>.</param>
+	/// <param name="result">The value returned by <paramref name="f"/>, or <see langword="default"/> if it throws.</param>
+	/// <returns><see langword="null"/>, or the exception thrown by <paramref name="f"/>.</returns>
+	private static Exception? Invoke<T, TReturn>(Func<T, TReturn> f, T value, out TReturn result)
 	{
 		try
 		{
-			return f(value);
+			result = f(value);
+			return null;
 		}
 		catch (Exception ex)
 		{
-			return handler(ex);
+			result = default!;
+			return ex;
 		}
 	}
 
@@ -98,15 +117,36 @@ public static partial class R
 	/// <param name="value2">Second value to pass to <paramref name="f"/>.</param>
 	/// <param name="handler">Exception handler.</param>
 	/// <returns>The value returned by <paramref name="f"/>, or the <see cref="Failure"/> returned by <paramref name="handler"/>.</returns>
-	internal static Result<TReturn> Try<T1, T2, TReturn>(Func<T1, T2, TReturn> f, T1 value1, T2 value2, ExceptionHandler handler)
+	internal static Result<TReturn> Try<T1, T2, TReturn>(Func<T1, T2, TReturn> f, T1 value1, T2 value2, ExceptionHandler handler) =>
+		Invoke(f, value1, value2, out var result) is { } ex ? handler(ex) : result;
+
+	/// <summary>
+	/// Run <paramref name="f"/> with <paramref name="value1"/> and <paramref name="value2"/>, catching any exception it throws.
+	/// </summary>
+	/// <remarks>
+	/// Only this method holds the <see langword="try"/>, so
+	/// <see cref="Try{T1, T2, TReturn}(Func{T1, T2, TReturn}, T1, T2, ExceptionHandler)"/> can be inlined -
+	/// see <see cref="Invoke{T, TReturn}(Func{T, TReturn}, T, out TReturn)"/>.
+	/// </remarks>
+	/// <typeparam name="T1">First input value type.</typeparam>
+	/// <typeparam name="T2">Second input value type.</typeparam>
+	/// <typeparam name="TReturn">Return value type.</typeparam>
+	/// <param name="f">Function to run.</param>
+	/// <param name="value1">First value to pass to <paramref name="f"/>.</param>
+	/// <param name="value2">Second value to pass to <paramref name="f"/>.</param>
+	/// <param name="result">The value returned by <paramref name="f"/>, or <see langword="default"/> if it throws.</param>
+	/// <returns><see langword="null"/>, or the exception thrown by <paramref name="f"/>.</returns>
+	private static Exception? Invoke<T1, T2, TReturn>(Func<T1, T2, TReturn> f, T1 value1, T2 value2, out TReturn result)
 	{
 		try
 		{
-			return f(value1, value2);
+			result = f(value1, value2);
+			return null;
 		}
 		catch (Exception ex)
 		{
-			return handler(ex);
+			result = default!;
+			return ex;
 		}
 	}
 
