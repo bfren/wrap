@@ -4,6 +4,7 @@
   </PropertyGroup>
   <PropertyGroup>
     <RootNamespace>Wrap.Caching</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\All\All.csproj" />

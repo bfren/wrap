@@ -2,6 +2,7 @@
   <PropertyGroup>
     <PackageId>Wrap</PackageId>
     <RootNamespace>Wrap</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
     <AssemblyName>Wrap</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
