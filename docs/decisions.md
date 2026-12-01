@@ -73,6 +73,7 @@ Decided in #176, which has the full tables.
 
 ## Release and CI
 
+- **Every package except `Wrap.Id.Dapper` and the `….Testing` packages sets `IsAotCompatible`**, so the trim and AOT analyzers run on every build. The JSON converters and MVC model binders are marked `[RequiresUnreferencedCode]` and `[RequiresDynamicCode]` rather than rewritten, so an app that publishes with native AOT is warned where it calls `AddWrapConverters` or `AddWrapModelBinders`. AOT-safe JSON would mean a converter registered for each type instead of the factories. Dapper emits IL at runtime, so `Wrap.Id.Dapper` would need Dapper.AOT. A native AOT publish of a console app using Maybe, Result, `F.Format` and the cache ran with no warnings from Wrap (#164).
 - **Wrap 2.x targets .NET 11 only.** 1.x lives on the `v1` branch and gets fixes only. Targeting .NET 10 as well was tried and not merged (see CLAUDE.md).
 - **`main`'s CHANGELOG lists every release, 1.x included.** The `v1` branch has its own CHANGELOG, updated in the same pull request as each fix. After each 1.x release, copy its entry to `main` in a separate commit, in version order (so 1.4.1 sits below 2.0.0), with its compare link. Nothing reads the CHANGELOG automatically, so it is kept for readers only (#160).
 - **Allocation regressions are checked by the `Allocations` workflow**, not unit tests, because CI tests a Debug build, which boxes values that a Release build doesn't. The limits are in `apps/Benchmarks/allocations.json`.
@@ -89,5 +90,4 @@ No test or real use covers these yet.
 - `Html.TextBoxForMaybe` and `Html.CheckBoxForMaybe` rendered in a real view. Their tests check the arguments passed to MVC's helpers.
 - The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`). In particular, that `publish.yml` packs and publishes `Wrap.Obsolete`, a project added after the workflow was written.
 - The vendored JavaScript under `apps/AppMvc/wwwroot`.
-- A native AOT publish of an app that uses Wrap. Only the analyzers have been run (#164).
 - Binary compatibility with the 2.0.0 betas, which only matters if anyone ships against them.

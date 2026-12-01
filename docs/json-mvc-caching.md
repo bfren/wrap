@@ -25,6 +25,7 @@ builder.Services.AddControllers()
 
 - Invalid JSON for a `Maybe<T>` or an ID throws `JsonException`.
 - To leave `None` out, use `JsonIgnoreCondition.WhenWritingDefault`. `WhenWritingNull` doesn't skip it, because a `Maybe<T>` is a struct.
+- The converters don't support trimming or native AOT, so `AddWrapConverters` gives the trim and AOT warnings IL2026 and IL3050. The rest of Wrap, apart from the MVC binders, `Wrap.Id.Dapper` and the testing packages, is AOT-compatible.
 
 ## MVC
 
@@ -39,6 +40,7 @@ Now a `Maybe<T>` or a typed ID can be an action parameter or a model property:
 - A missing or empty value binds as `None`.
 - A value that doesn't parse is a ModelState error, so `[ApiController]` returns a 400.
 - `Maybe<enum>` binds from a name (`Monday`, `monday`) or a number.
+- The binders don't support trimming or native AOT, as MVC itself doesn't.
 
 In views:
 
