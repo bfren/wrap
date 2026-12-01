@@ -139,17 +139,21 @@ public readonly partial struct Maybe<T>
 	/// If this is <see cref="None"/>, <c>None: {type name}</c>.
 	/// </returns>
 	public override string ToString() =>
-		M.Match(this,
-			fNone: () => $"None: {typeof(T).Name}",
-			fSome: x => Convert.ToString(x, F.DefaultCulture) switch
-			{
-				string value =>
-					value,
+		this switch
+		{
+			Some<T>(var x) =>
+				Convert.ToString(x, F.DefaultCulture) switch
+				{
+					string value =>
+						value,
 
-				_ =>
-					$"Some: {typeof(T).Name}"
-			}
-		);
+					_ =>
+						$"Some: {typeof(T).Name}"
+				},
+
+			None =>
+				$"None: {typeof(T).Name}"
+		};
 
 	#endregion
 }

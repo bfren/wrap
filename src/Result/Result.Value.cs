@@ -153,17 +153,21 @@ public readonly partial struct Result<T>
 	/// If this is a <see cref="Failure"/>, its <see cref="Failure.Message"/> with the placeholders filled from <see cref="Failure.Args"/>.
 	/// </returns>
 	public override string ToString() =>
-		R.Match(this,
-			fFail: x => F.Format(x.Message, x.Args),
-			fOk: x => Convert.ToString(x, F.DefaultCulture) switch
-			{
-				string value =>
-					value,
+		this switch
+		{
+			Ok<T>(var x) =>
+				Convert.ToString(x, F.DefaultCulture) switch
+				{
+					string value =>
+						value,
 
-				_ =>
-					$"OK: {typeof(T).Name}"
-			}
-		);
+					_ =>
+						$"OK: {typeof(T).Name}"
+				},
+
+			Failure f =>
+				F.Format(f.Message, f.Args)
+		};
 
 	#endregion
 }

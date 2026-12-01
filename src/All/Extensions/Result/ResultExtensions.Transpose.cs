@@ -32,8 +32,9 @@ public static partial class ResultExtensions
 						M.None
 				},
 
-			Failure f =>
-				M.Wrap<Result<T>>(f)
+			// _, not `Failure f`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			_ =>
+				M.Wrap<Result<T>>(@this.GetFailure())
 		};
 
 	/// <inheritdoc cref="Transpose{T}(Result{Maybe{T}})"/>

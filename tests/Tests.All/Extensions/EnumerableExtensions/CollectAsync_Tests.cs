@@ -14,7 +14,7 @@ public class CollectAsync_Tests
 			IEnumerable<Maybe<int>> list = [];
 
 			// Act
-			var r0 = await list.Select(Task.FromResult).CollectAsync();
+			var r0 = await list.Select(x => x.AsTask()).CollectAsync();
 			var r1 = await Task.FromResult(list).CollectAsync();
 
 			// Assert
@@ -31,7 +31,7 @@ public class CollectAsync_Tests
 			IEnumerable<Maybe<int>> list = [v0, v1];
 
 			// Act
-			var r0 = await list.Select(Task.FromResult).CollectAsync();
+			var r0 = await list.Select(x => x.AsTask()).CollectAsync();
 			var r1 = await Task.FromResult(list).CollectAsync();
 
 			// Assert
@@ -47,7 +47,7 @@ public class CollectAsync_Tests
 			IEnumerable<Maybe<int>> list = [Rnd.Int, M.None, Rnd.Int];
 
 			// Act
-			var r0 = await list.Select(x => { started++; return Task.FromResult(x); }).CollectAsync();
+			var r0 = await list.Select(x => { started++; return x.AsTask(); }).CollectAsync();
 			var r1 = await Task.FromResult(list).CollectAsync();
 
 			// Assert
@@ -66,7 +66,7 @@ public class CollectAsync_Tests
 			IEnumerable<Result<int>> list = [];
 
 			// Act
-			var r0 = await list.Select(Task.FromResult).CollectAsync();
+			var r0 = await list.Select(x => x.AsTask()).CollectAsync();
 			var r1 = await Task.FromResult(list).CollectAsync();
 
 			// Assert
@@ -83,7 +83,7 @@ public class CollectAsync_Tests
 			IEnumerable<Result<int>> list = [v0, v1];
 
 			// Act
-			var r0 = await list.Select(Task.FromResult).CollectAsync();
+			var r0 = await list.Select(x => x.AsTask()).CollectAsync();
 			var r1 = await Task.FromResult(list).CollectAsync();
 
 			// Assert
@@ -101,7 +101,7 @@ public class CollectAsync_Tests
 			IEnumerable<Result<int>> list = [Rnd.Int, R.Fail<int>(m0), R.Fail<int>(m1), Rnd.Int];
 
 			// Act
-			var r0 = await list.Select(x => { started++; return Task.FromResult(x); }).CollectAsync();
+			var r0 = await list.Select(x => { started++; return x.AsTask(); }).CollectAsync();
 			var r1 = await Task.FromResult(list).CollectAsync();
 
 			// Assert

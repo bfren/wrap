@@ -17,22 +17,21 @@ public static partial class ResultExtensions
 	/// <param name="fFail">Returns the value to use, given the <see cref="Failure"/>.</param>
 	/// <returns>The <see cref="Ok{T}"/> value, or the value returned by <paramref name="fFail"/>.</returns>
 	public static Task<T> UnwrapOrElseAsync<T>(this Result<T> @this, Func<Failure, Task<T>> fFail) =>
-		R.MatchAsync(@this,
-			fFail: fFail,
-			fOk: x => x
-		);
+		@this switch
+		{
+			Ok<T>(var x) =>
+				Task.FromResult(x),
+
+			// _, not `Failure f`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			_ =>
+				fFail(@this.GetFailure())
+		};
 
 	/// <inheritdoc cref="UnwrapOrElseAsync{T}(Result{T}, Func{Failure, Task{T}})"/>
-	public static Task<T> UnwrapOrElseAsync<T>(this Task<Result<T>> @this, Func<Failure, T> fFail) =>
-		R.MatchAsync(@this,
-			fFail: fFail,
-			fOk: x => x
-		);
+	public static async Task<T> UnwrapOrElseAsync<T>(this Task<Result<T>> @this, Func<Failure, T> fFail) =>
+		(await @this).UnwrapOrElse(fFail);
 
 	/// <inheritdoc cref="UnwrapOrElseAsync{T}(Result{T}, Func{Failure, Task{T}})"/>
-	public static Task<T> UnwrapOrElseAsync<T>(this Task<Result<T>> @this, Func<Failure, Task<T>> fFail) =>
-		R.MatchAsync(@this,
-			fFail: fFail,
-			fOk: x => x
-		);
+	public static async Task<T> UnwrapOrElseAsync<T>(this Task<Result<T>> @this, Func<Failure, Task<T>> fFail) =>
+		await (await @this).UnwrapOrElseAsync(fFail);
 }

@@ -13,15 +13,9 @@ public static partial class MaybeExtensions
 	/// <param name="this">Maybe object.</param>
 	/// <returns><see langword="true"/> if <paramref name="this"/> holds <see langword="true"/>; <see langword="false"/> if it holds <see langword="false"/> or is <see cref="None"/>.</returns>
 	public static bool IsTrue(this Maybe<bool> @this) =>
-		M.Match(@this,
-			fNone: () => false,
-			fSome: x => x
-		);
+		@this is Some<bool>(true);
 
 	/// <inheritdoc cref="IsTrue(Maybe{bool})"/>
-	public static Task<bool> IsTrueAsync(this Task<Maybe<bool>> @this) =>
-		M.MatchAsync(@this,
-			fNone: () => false,
-			fSome: x => x
-		);
+	public static async Task<bool> IsTrueAsync(this Task<Maybe<bool>> @this) =>
+		(await @this).IsTrue();
 }

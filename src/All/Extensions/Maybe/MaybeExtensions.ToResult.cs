@@ -22,8 +22,8 @@ public static partial class MaybeExtensions
 	public static Result<T> ToResult<T>(this Maybe<T> @this, string className, string functionName) =>
 		@this switch
 		{
-			Some<T> x =>
-				x.Value,
+			Some<T>(var x) =>
+				x,
 
 			None =>
 				R.Fail(C.NoneFailureMessage, typeof(T).Name).WithContext(className, functionName)
@@ -46,26 +46,31 @@ public static partial class MaybeExtensions
 	/// <see cref="Ok{T}"/> holding the value, or the result returned by <paramref name="fNone"/>.
 	/// </returns>
 	public static Result<T> ToResult<T>(this Maybe<T> @this, Func<Result<T>> fNone) =>
-		M.Match(@this,
-			fNone: fNone,
-			fSome: R.Wrap
-		);
+		@this switch
+		{
+			Some<T>(var x) =>
+				x,
+
+			None =>
+				fNone()
+		};
 
 	/// <inheritdoc cref="ToResult{T}(Maybe{T}, Func{Result{T}})"/>
 	public static Task<Result<T>> ToResultAsync<T>(this Maybe<T> @this, Func<Task<Result<T>>> fNone) =>
-		M.MatchAsync(@this,
-			fNone: fNone,
-			fSome: R.Wrap
-		);
+		@this switch
+		{
+			Some<T>(var x) =>
+				R.Wrap(x).AsTask(),
+
+			None =>
+				fNone()
+		};
 
 	/// <inheritdoc cref="ToResult{T}(Maybe{T}, Func{Result{T}})"/>
 	public static async Task<Result<T>> ToResultAsync<T>(this Task<Maybe<T>> @this, Func<Result<T>> fNone) =>
 		ToResult(await @this, fNone);
 
 	/// <inheritdoc cref="ToResult{T}(Maybe{T}, Func{Result{T}})"/>
-	public static Task<Result<T>> ToResultAsync<T>(this Task<Maybe<T>> @this, Func<Task<Result<T>>> fNone) =>
-		M.MatchAsync(@this,
-			fNone: fNone,
-			fSome: R.Wrap
-		);
+	public static async Task<Result<T>> ToResultAsync<T>(this Task<Maybe<T>> @this, Func<Task<Result<T>>> fNone) =>
+		await ToResultAsync(await @this, fNone);
 }

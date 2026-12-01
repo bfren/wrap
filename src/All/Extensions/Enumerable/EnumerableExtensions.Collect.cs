@@ -97,9 +97,10 @@ public static partial class EnumerableExtensions
 			{
 				list.Add(x);
 			}
-			else if (item is Failure f)
+			else
 			{
-				return f;
+				// else, not `else if (item is Failure f)`: a Failure pattern makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+				return item.GetFailure();
 			}
 		}
 

@@ -101,7 +101,7 @@ public class SmokeTests
 
 		var results = new[] { R.Wrap(1), R.Fail<int>("x"), R.Fail<int>("y") };
 		results.Collect().AssertFailure("x");
-		(await results.Select(Task.FromResult).CollectAsync()).AssertFailure("x");
+		(await results.Select(x => x.AsTask()).CollectAsync()).AssertFailure("x");
 	}
 
 	[Fact]
@@ -109,7 +109,7 @@ public class SmokeTests
 	{
 		string[] input = ["1", "x", "3"];
 		Assert.Equal([1, 3], input.FilterMap(s => M.ParseInt32(s)));
-		Assert.Equal([1, 3], await input.FilterMapAsync(s => Task.FromResult(M.ParseInt32(s))));
+		Assert.Equal([1, 3], await input.FilterMapAsync(s => M.ParseInt32(s).AsTask()));
 	}
 
 	[Fact]

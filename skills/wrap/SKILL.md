@@ -19,7 +19,9 @@ Wrap 2.x types are C# 15 union structs: never `null`, `default(Maybe<T>)` is `No
 | `result is Ok<int>(var x)` | `result.Value is Ok<int> ok` | `Value` boxes on every call; patterns call `TryGetValue`, which doesn't. `Result.cs`, `Maybe.cs` |
 | `r switch { Ok<int>(var x) => …, Failure f => … }` | `if (r is Ok<int>) … else …` with a cast | The compiler checks a `switch` covers every case. `docs/maybe-and-result.md` |
 | `flag.IsTrue()` on `Result<bool>`/`Maybe<bool>` | `flag is Ok<bool>(true)` | One call; false for `None`/`Failure`. `ResultExtensions.IsTrue.cs` |
-| `maybe.Unwrap(() => 0)` / `result.Unwrap(fFail: _ => 0)` | a `switch` that only supplies a fallback | Shorter. `docs/maybe-and-result.md` |
+| `maybe.UnwrapOr(0)` / `maybe.UnwrapOrElse(() => Load())` / `result.UnwrapOrElse(f => f.Message)` | a `switch` that only supplies a fallback, or the obsolete `Unwrap(fallback)` | Rust's `unwrap_or` and `unwrap_or_else`. `Unwrap()` with no argument now throws. `docs/maybe-and-result.md` |
+| `x.Unwrap()` / `x.Expect("the port is set")`, only where a missing value is a bug | `x.Unsafe().Unwrap()` | `Unsafe()` on Maybe and Result is obsolete. Both throw `UnsafeUnwrapException`. `docs/chaining.md` |
+| `maybe.IsSomeAnd(x => x > 0)` / `result.IsOkAnd(x => x > 0)` | `maybe.Map(x => x > 0).IsTrue()` | One call, false for `None`/`Failure`. `MaybeExtensions.IsSomeAnd.cs` |
 
 `Match` and `switch` are equally safe now: a `switch` over a union is checked for exhaustiveness. Use `switch` for statements or several lines, `Match`/`Map`/`Bind` inside a chain.
 
@@ -35,8 +37,28 @@ A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Som
 | `M.Wrap(nullable)` | `x is null ? M.None : x` | `M.Wrap` turns `null` into `None`. `docs/maybe-and-result.md` |
 | `M.None` (or `return M.None;`) | `new None()`, `default(Maybe<T>)` in normal code | Reads as intent. Use `default(Maybe<T>)` only when boxing to `object` (CLAUDE.md, IDE0004) |
 | `R.Try(() => int.Parse(s, F.DefaultCulture))` | `try { … } catch (Exception ex) { return R.Fail(ex); }` | Same result, sets `Kind` from the exception. `R.Try.cs` |
-| `M.ParseInt32(s)` and the other `M.Parse…` | `int.TryParse(s, out var x) ? x : M.None` | Uses `F.DefaultCulture`. `docs/maybe-and-result.md` |
+| `M.ParseInt32(s)`, `M.ParseEnum<DayOfWeek>(s)` and the other `M.Parse…` | `int.TryParse(s, out var x) ? x : M.None`, `Enum.TryParse` | Uses `F.DefaultCulture`. `ParseEnum` is case-sensitive and gives `None` for a number that isn't a member. `docs/maybe-and-result.md` |
 | `list.FirstOrNone()`, `dict.GetValueOrNone(k)` | `FirstOrDefault()` then a null check | No sentinel values. `docs/chaining.md` |
+
+## Chaining
+
+| Prefer | Not | Why |
+|---|---|---|
+| `Inspect(x => …)`, `InspectNone(() => …)`, `InspectFailure(f => …)` | `IfSome`, `IfOk`, `IfNone`, `IfFailed` | Obsolete names, in the `Wrap.Obsolete` package. An exception thrown by the callback is ignored. `docs/chaining.md` |
+| `Filter(test).Map(f)` / `.Bind(f)` | `MapIf(test, f)`, `BindIf(test, f)` | Obsolete. A method that only joins two others is dropped (`docs/decisions.md`). |
+| `Bind(x => test(x) ? fTrue(x) : fFalse(x))` | `If(test, fTrue, fFalse)` | Obsolete. |
+| `Match(fNone, x => test(x) ? fTrue(x) : fFalse(x))` | `MatchIf(fNone, test, fTrue, fFalse)` | Obsolete (`fFail` for a `Result`). |
+| `result.MapFailure(f => f.WithMessage("…"))` | `result.OrElse(f => R.Fail<T>("…"))` | Rust's `map_err`: stays a `Failure`. Use `OrElse` to recover with a value. `docs/maybe-and-result.md` |
+| `email.Map(Email.Parse).Transpose()` for a value that is optional but must be valid | `email.Match(fNone: () => R.Wrap(default(Maybe<Email>)), fSome: …)` | `Maybe<Result<T>>` to `Result<Maybe<T>>`: `None` gives `Ok(None)`. `Transpose()` on a `Result<Maybe<T>>` turns it back. `MaybeExtensions.Transpose.cs` |
+
+## Lists
+
+| Prefer | Not | Why |
+|---|---|---|
+| `maybes.Values()` / `results.Values()` | the obsolete `Filter()`, or a loop with `is Some<T>` | The unwrapped values; `None` and `Failure` items are dropped. `docs/chaining.md` |
+| `results.Failures()`, `results.Partition()` | two passes with `Where` | `Partition()` gives `(values, failures)` in one read. |
+| `results.Collect()` / `maybes.Collect()` | a loop that stops at the first failure | One `Result<IEnumerable<T>>` or the first `Failure`, as Rust's `collect`. `ids.Select(LoadAsync).CollectAsync()` awaits each in turn. `docs/chaining.md` |
+| `strings.FilterMap(s => M.ParseInt32(s))` | `strings.Select(s => M.ParseInt32(s)).Values()` | Rust's `filter_map`, on any list. Not the obsolete two-callback `FilterMap(test, f)`, which is `Values().Where(test).Select(f)`. |
 
 ## Async
 
@@ -74,8 +96,18 @@ Prefer `public sealed record class Postcode : Monad<Postcode, string>;` over a h
 ## Other 2.0 changes that still compile
 
 - `MatchIf` takes `fTrue` before `fFalse` now, like `If` (`maybe.MatchIf(fNone, fTest, fTrue, fFalse)`). Positional calls written for 1.x swap the branches silently.
-- `Bind`/`Map` on a list of `Maybe<T>` run on every item; use `FilterMap`/`FilterBind` to skip `None`.
-- `maybe.Unwrap(() => …)`, not `Unwrap(none => …)`. Callback names are `fNone`, `fSome`, `fFail`, `fOk`, `fValue`.
+- `Bind`/`Map` on a list of `Maybe<T>` run on every item and keep the `None`s; use `Values()` to skip them.
+- `maybe.UnwrapOrElse(() => …)`, not `Unwrap(() => …)`, which is obsolete: `Unwrap()` now throws on `None`. Callback names are `fNone`, `fSome`, `fFail`, `fOk`, `fValue`.
+- Every name marked `[Obsolete]` lives in the `Wrap.Obsolete` package and is removed in 3.0; its warning names the replacement.
 - `Either` is a plain union in 2.x: `switch` or `Match` it, there is no `Bind`/`Map`. Create it with `E.WrapLeft`/`E.WrapRight`, not an implicit conversion.
 
 The full list is in `docs/migration-v2.md`.
+
+## Inside the library
+
+When changing Wrap itself, follow `docs/decisions.md` as well:
+
+- Use `switch` over the union, not `M.Match`/`R.Match`, which only back the public `Match` extensions.
+- In a sync `switch` on a `Result`, use `_ =>` with `GetFailure()`, not a `Failure f` arm, which slows the `Ok` path (see `R.Match`).
+- Write `Some<T>(var x) => x`, never `Some<T> x => x.Value`, and let the implicit conversions build results. Wrap explicitly only where there is no target type or two conversions would be needed (`Failure` to `Maybe<Result<T>>`).
+- Only `Map`, `Select` and `SelectMany` on `Result` catch exceptions from callbacks. Don't add catching elsewhere.

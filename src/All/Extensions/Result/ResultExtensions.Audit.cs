@@ -24,9 +24,10 @@ public static partial class ResultExtensions
 	{
 		try
 		{
-			if (@this is Failure y && fFail is not null)
+			// `is not Ok<T>`, not `is Failure y`: a Failure pattern makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			if (@this is not Ok<T> && fFail is not null)
 			{
-				fFail(y);
+				fFail(@this.GetFailure());
 			}
 			else if (@this is Ok<T>(var x) && fOk is not null)
 			{

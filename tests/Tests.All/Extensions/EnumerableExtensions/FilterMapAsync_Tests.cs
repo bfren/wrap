@@ -19,9 +19,9 @@ public class FilterMapAsync_Tests
 		var listAsync = Task.FromResult(list);
 
 		// Act
-		var r0 = await list.FilterMapAsync(x => Task.FromResult(F(x)));
+		var r0 = await list.FilterMapAsync(x => F(x).AsTask());
 		var r1 = await listAsync.FilterMapAsync(F);
-		var r2 = await listAsync.FilterMapAsync(x => Task.FromResult(F(x)));
+		var r2 = await listAsync.FilterMapAsync(x => F(x).AsTask());
 
 		// Assert
 		Assert.Empty(r0);
@@ -40,7 +40,7 @@ public class FilterMapAsync_Tests
 		var f = Substitute.For<Func<int, Maybe<string>>>();
 		f.Invoke(Arg.Any<int>()).Returns(M.None);
 		var fAsync = Substitute.For<Func<int, Task<Maybe<string>>>>();
-		fAsync.Invoke(Arg.Any<int>()).Returns(Task.FromResult<Maybe<string>>(M.None));
+		fAsync.Invoke(Arg.Any<int>()).Returns(M.NoneAsTask<string>());
 
 		// Act
 		_ = await list.FilterMapAsync(fAsync);
@@ -61,9 +61,9 @@ public class FilterMapAsync_Tests
 		var listAsync = Task.FromResult(List);
 
 		// Act
-		var r0 = await List.FilterMapAsync(x => Task.FromResult(F(x)));
+		var r0 = await List.FilterMapAsync(x => F(x).AsTask());
 		var r1 = await listAsync.FilterMapAsync(F);
-		var r2 = await listAsync.FilterMapAsync(x => Task.FromResult(F(x)));
+		var r2 = await listAsync.FilterMapAsync(x => F(x).AsTask());
 
 		// Assert
 		Assert.Equal([20, 40], r0);

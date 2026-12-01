@@ -168,7 +168,7 @@ public static class Snippets
 		_ = maybes.Values().Where(x => x > 0).Select(x => x * 2);
 		_ = results.Collect();
 		_ = maybes.Collect();
-		_ = await results.Select(Task.FromResult).CollectAsync();
+		_ = await results.Select(x => x.AsTask()).CollectAsync();
 		var strings = new[] { "1", "x" };
 		_ = strings.FilterMap(s => M.ParseInt32(s));
 		maybes.Iterate(x => Console.WriteLine(x));
