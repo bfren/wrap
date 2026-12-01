@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Wrap.Exceptions;
@@ -12,6 +13,8 @@ namespace Wrap.Json;
 /// JSON converter factory that creates a <see cref="MonadJsonConverter{TMonad, TValue}"/> for single-case monads,
 /// such as strongly typed IDs.
 /// </summary>
+[RequiresUnreferencedCode(C.Aot.Json)]
+[RequiresDynamicCode(C.Aot.Json)]
 public sealed class MonadJsonConverterFactory : JsonConverterFactory
 {
 	/// <summary>

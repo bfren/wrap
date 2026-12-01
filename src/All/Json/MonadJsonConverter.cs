@@ -14,6 +14,8 @@ namespace Wrap.Json;
 /// </summary>
 /// <typeparam name="TMonad">Monad type.</typeparam>
 /// <typeparam name="TValue">Monad value type.</typeparam>
+[RequiresUnreferencedCode(C.Aot.Json)]
+[RequiresDynamicCode(C.Aot.Json)]
 public sealed class MonadJsonConverter<TMonad, TValue> : JsonConverter<TMonad>
 	where TMonad : IMonad<TMonad, TValue>, new()
 {

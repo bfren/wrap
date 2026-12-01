@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Wrap.Exceptions;
@@ -20,6 +21,8 @@ namespace Wrap.Json;
 /// other default values such as <c>0</c> and <see langword="false"/>.
 /// </remarks>
 /// <typeparam name="T">Some value type.</typeparam>
+[RequiresUnreferencedCode(C.Aot.Json)]
+[RequiresDynamicCode(C.Aot.Json)]
 public sealed class MaybeJsonConverter<T> : JsonConverter<Maybe<T>>
 {
 	/// <summary>

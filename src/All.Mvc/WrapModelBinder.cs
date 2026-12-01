@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
@@ -14,6 +15,8 @@ namespace Wrap.Mvc;
 /// <summary>
 /// Helpers for <see cref="WrapModelBinder{TValue}"/>.
 /// </summary>
+[RequiresUnreferencedCode(C.Aot.Mvc)]
+[RequiresDynamicCode(C.Aot.Mvc)]
 internal static class WrapModelBinderHelpers
 {
 	internal static JsonSerializerOptions Options { get; private set; }
@@ -30,6 +33,8 @@ internal static class WrapModelBinderHelpers
 /// Base class for MVC model binders that read a <typeparamref name="TValue"/> from the request and wrap it in a Wrap type.
 /// </summary>
 /// <typeparam name="TValue">Wrapped value type.</typeparam>
+[RequiresUnreferencedCode(C.Aot.Mvc)]
+[RequiresDynamicCode(C.Aot.Mvc)]
 public abstract class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 {
 	private static object? FNone() =>

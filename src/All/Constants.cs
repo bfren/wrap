@@ -15,6 +15,15 @@ internal static class C
 	internal const string TestFalseMessage = "Test returned false.";
 
 	/// <summary>
+	/// Contains the messages for trimming and native AOT warnings.
+	/// </summary>
+	internal static class Aot
+	{
+		internal const string Json =
+			"Wrap's JSON converters use reflection and System.Text.Json without type information, so they don't support trimming or native AOT.";
+	}
+
+	/// <summary>
 	/// Contains error messages for single element retrieval operations.
 	/// </summary>
 	internal static class GetSingle

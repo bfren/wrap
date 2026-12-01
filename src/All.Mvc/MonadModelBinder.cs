@@ -1,6 +1,8 @@
 // Wrap: Functional Monads for .NET
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace Wrap.Mvc;
 
 /// <summary>
@@ -8,6 +10,8 @@ namespace Wrap.Mvc;
 /// </summary>
 /// <typeparam name="TMonad">Monad type.</typeparam>
 /// <typeparam name="TValue">Value type.</typeparam>
+[RequiresUnreferencedCode(C.Aot.Mvc)]
+[RequiresDynamicCode(C.Aot.Mvc)]
 public sealed class MonadModelBinder<TMonad, TValue> : WrapModelBinder<TValue>
 	where TMonad : IMonad<TMonad, TValue>, new()
 {

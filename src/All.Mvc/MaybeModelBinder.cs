@@ -1,6 +1,7 @@
 // Wrap: Functional Monads for .NET
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Wrap.Mvc;
@@ -10,6 +11,8 @@ namespace Wrap.Mvc;
 /// cannot be parsed fails binding.
 /// </summary>
 /// <typeparam name="T">Some value type.</typeparam>
+[RequiresUnreferencedCode(C.Aot.Mvc)]
+[RequiresDynamicCode(C.Aot.Mvc)]
 public sealed class MaybeModelBinder<T> : WrapModelBinder<T>
 {
 	/// <summary>
