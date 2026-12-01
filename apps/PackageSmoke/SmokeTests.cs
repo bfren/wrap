@@ -110,6 +110,25 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void IsSomeAnd_And_IsOkAnd_Test_The_Value()
+	{
+		Assert.True(M.Wrap(1).IsSomeAnd(x => x > 0));
+		Assert.False(M.Wrap(1).IsSomeAnd(x => x < 0));
+		Assert.False(default(Maybe<int>).IsSomeAnd(_ => true));
+		Assert.True(R.Wrap(1).IsOkAnd(x => x > 0));
+		Assert.False(R.Fail<int>("x").IsOkAnd(_ => true));
+	}
+
+	[Fact]
+	public void ParseEnum_Accepts_Members_Only()
+	{
+		M.ParseEnum<DayOfWeek>("Monday").AssertSome(DayOfWeek.Monday);
+		M.ParseEnum<DayOfWeek>("1").AssertSome(DayOfWeek.Monday);
+		M.ParseEnum<DayOfWeek>("monday").AssertNone();
+		M.ParseEnum<DayOfWeek>("7").AssertNone();
+	}
+
+	[Fact]
 	public void Result_ToMaybe_Drops_Failure()
 	{
 		R.Wrap(1).ToMaybe().AssertSome(1);

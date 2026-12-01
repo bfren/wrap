@@ -91,6 +91,7 @@ public static class Snippets
 		Maybe<string> nobody = M.None;            // None
 		var fromNullable = M.Wrap(Lookup("x"));   // a null value becomes None
 		var age = M.ParseInt32("42");             // Some(42); "abc" gives None
+		_ = M.ParseEnum<DayOfWeek>("Monday");
 
 		Result<int> ok = 42;                                         // Ok(42)
 		Result<int> failed = R.Fail("Age {Age} is too high", 200);   // a Failure
@@ -145,6 +146,9 @@ public static class Snippets
 		var sent = await GetUserAsync(1)
 			.MapAsync(user => user.Email)
 			.BindAsync(email => SendAsync(email));
+
+		_ = M.ParseInt32(input).IsSomeAnd(x => x > 0);
+		_ = R.Wrap(price).IsOkAnd(x => x > 0);
 
 		var list = new[] { 1, 2 };
 		var dictionary = new Dictionary<string, int> { ["a"] = 1 };
