@@ -124,8 +124,8 @@ public abstract class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 				TValue x =>
 					(result, ModelBindingResult.Success(Wrap(x))),
 
-				// serialise the raw text so quotes and backslashes are escaped, not interpreted;
-				// not for an enum, as JsonStringEnumConverter accepts any number and ORs a list of names
+				// serialise the raw text so quotes and backslashes are escaped, not interpreted
+				// enums skip this, as JsonStringEnumConverter accepts any number and ORs a list of names
 				_ when EnumType is null && JsonSerializer.Deserialize<TValue>(JsonSerializer.Serialize(value), WrapModelBinderHelpers.Options) is TValue x =>
 					(result, ModelBindingResult.Success(Wrap(x))),
 
