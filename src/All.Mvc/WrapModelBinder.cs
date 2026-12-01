@@ -37,6 +37,12 @@ internal static class WrapModelBinderHelpers
 [RequiresDynamicCode(C.Aot.Mvc)]
 public abstract class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 {
+	/// <summary>
+	/// The enum type when <typeparamref name="TValue"/> is an enum or a nullable enum, otherwise <see langword="null"/>.
+	/// </summary>
+	private static readonly Type? EnumType =
+		(Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue)) is { IsEnum: true } t ? t : null;
+
 	private static object? FNone() =>
 		null;
 
@@ -80,8 +86,9 @@ public abstract class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// Read, parse and wrap the value named <paramref name="model"/> from <paramref name="provider"/>.
 	/// </summary>
 	/// <remarks>
-	/// Supported primitive types are parsed with the <c>M.Parse*</c> functions; any other type is read from the value
-	/// as a JSON string, so its converter must accept one.
+	/// Supported primitive types are parsed with the <c>M.Parse*</c> functions, and an enum must be a member name
+	/// (ignoring case) or a member's number, as in <c>M.ParseEnum</c>. Any other type is read from the value as a JSON
+	/// string, so its converter must accept one.
 	/// </remarks>
 	/// <param name="provider">Value provider to read from.</param>
 	/// <param name="model">Model name.</param>
@@ -117,8 +124,9 @@ public abstract class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 				TValue x =>
 					(result, ModelBindingResult.Success(Wrap(x))),
 
-				// serialise the raw text so quotes and backslashes are escaped, not interpreted
-				_ when JsonSerializer.Deserialize<TValue>(JsonSerializer.Serialize(value), WrapModelBinderHelpers.Options) is TValue x =>
+				// serialise the raw text so quotes and backslashes are escaped, not interpreted;
+				// not for an enum, as JsonStringEnumConverter accepts any number and ORs a list of names
+				_ when EnumType is null && JsonSerializer.Deserialize<TValue>(JsonSerializer.Serialize(value), WrapModelBinderHelpers.Options) is TValue x =>
 					(result, ModelBindingResult.Success(Wrap(x))),
 
 				_ =>
@@ -202,6 +210,9 @@ public abstract class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 			nuint =>
 				M.ParseUIntPtr(value).Match(FNone, FSome),
 
+			_ when EnumType is not null =>
+				ParseEnum(EnumType, value),
+
 			// returned as it is, so it skips the JSON round trip in GetValue, which would give back the same text;
 			// checked by type because default(string) is null, which a 'string' pattern never matches
 			_ when typeof(TValue) == typeof(string) =>
@@ -210,6 +221,23 @@ public abstract class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 			_ =>
 				null
 		};
+
+	/// <summary>
+	/// Parse <paramref name="value"/> as a member of <paramref name="enumType"/>, with the rules of <c>M.ParseEnum</c>
+	/// but ignoring case, as MVC binds enums.
+	/// </summary>
+	/// <param name="enumType">Enum type.</param>
+	/// <param name="value">String value.</param>
+	/// <returns>
+	/// The parsed value, boxed, or <see langword="null"/> if it is not a member, or is a comma-separated list and
+	/// <paramref name="enumType"/> is not a <see cref="FlagsAttribute"/> enum.
+	/// </returns>
+	private static object? ParseEnum(Type enumType, string? value) =>
+		Enum.TryParse(enumType, value, ignoreCase: true, out var x) && Enum.IsDefined(enumType, x)
+			// Enum.TryParse ORs a list together, which on a plain enum can land on another member
+			&& (value?.Contains(',', StringComparison.Ordinal) != true || enumType.IsDefined(typeof(FlagsAttribute), false))
+			? x
+			: null;
 
 	/// <summary>
 	/// Return the result used when a value is present but cannot be parsed: binding fails.
