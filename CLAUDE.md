@@ -153,7 +153,6 @@ A callback is sync as `Action<…>`/`Func<…, TReturn>` and async as `Func<…,
 
 Exceptions:
 - `Audit`/`AuditAsync` have no mixed forms, because their callbacks are nullable and a mix would make `null` arguments ambiguous.
-- `FilterAsync` takes both a sync and an async predicate.
 
 ### Testing
 - Each sub-project has corresponding test project
