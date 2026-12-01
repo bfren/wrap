@@ -42,7 +42,7 @@ public sealed record class Product(ProductId Id, Maybe<string> Name);
 public partial class AppJsonContext : JsonSerializerContext;
 ```
 
-The rest of Wrap supports AOT too, apart from the MVC binders, `Wrap.Id.Dapper` and the testing packages.
+The rest of Wrap supports AOT too, apart from the MVC binders and the testing packages. `Wrap.Id.Dapper` needs Dapper.AOT (see [Using with Dapper.AOT](ids.md#using-with-dapperaot)).
 
 ## MVC
 

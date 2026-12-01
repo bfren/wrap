@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
+using PackageSmoke.Docs; // for the [module: TypeHandler] examples, which sit outside the namespace
 using Wrap;            // the types, and the M, R and E functions
 using Wrap.Caching;
 using Wrap.Dapper;
@@ -23,6 +24,10 @@ using Wrap.Logging;
 using Wrap.Mvc;
 using Wrap.Testing;
 using Xunit;
+
+// ids.md, Using with Dapper.AOT
+[module: TypeHandler(typeof(UserId), typeof(IntIdTypeHandler<UserId>))]
+[module: TypeHandler(typeof(OrderId), typeof(GuidIdTypeHandler<OrderId>))]
 
 namespace PackageSmoke.Docs;
 

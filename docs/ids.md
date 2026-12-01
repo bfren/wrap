@@ -49,6 +49,18 @@ var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users WHERE 
 - A number that doesn't fit the ID type throws `OverflowException`, even when it is stored as text.
 - Text that isn't a number reads as the default ID (`0` or `Guid.Empty`).
 
+### Using with Dapper.AOT
+
+[Dapper.AOT](https://aot.dapperlib.dev/) ignores `SqlMapper.AddTypeHandler`. Register the same handlers with attributes instead, alongside `[module: DapperAot]`:
+
+```csharp
+[module: TypeHandler(typeof(UserId), typeof(IntIdTypeHandler<UserId>))]
+[module: TypeHandler(typeof(OrderId), typeof(GuidIdTypeHandler<OrderId>))]
+```
+
+- Use the non-generic `TypeHandler`: the generic `TypeHandler<TValue, THandler>` is obsolete and doesn't accept these handlers.
+- A number that doesn't fit throws `OverflowException` directly. Plain Dapper wraps it in a `DataException`.
+
 ## JSON
 
 With the Wrap converters (see [JSON](json-mvc-caching.md#json)), an ID is written as its value, `42`, and can be a dictionary key.
