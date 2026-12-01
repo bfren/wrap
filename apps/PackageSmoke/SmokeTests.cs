@@ -72,6 +72,9 @@ public class SmokeTests
 		var recovered = await R.Fail<int>("x").AsTask().OrElseAsync(_ => R.Wrap(3));
 		recovered.AssertOk(3);
 
+		var changed = await R.Fail<int>("x").AsTask().MapFailureAsync(f => f.WithMessage("y"));
+		changed.AssertFailure("y");
+
 		var mapped = await R.Wrap(2).MapAsync(async x => { await Task.Yield(); return x * 2; });
 		mapped.AssertOk(4);
 	}

@@ -56,6 +56,12 @@ var someone = nobody.OrElse(() => name);        // Some("Ann")
 var recovered = failed.OrElse(_ => R.Wrap(18)); // Ok(18)
 ```
 
+To change the failure and stay a `Failure`, as Rust's `map_err` does, use `MapFailure`:
+
+```csharp
+var explained = failed.MapFailure(f => f.WithMessage("Age is required")); // Failure("Age is required")
+```
+
 ## What a Failure holds
 
 | Property | What it is |
