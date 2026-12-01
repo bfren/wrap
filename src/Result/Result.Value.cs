@@ -73,8 +73,8 @@ public readonly partial struct Result<T>
 	public T UnwrapOr(T valueIfFailure) =>
 		this switch
 		{
-			Ok<T> x =>
-				x.Value,
+			Ok<T>(var x) =>
+				x,
 
 			// a discard, not `Failure =>`, for the same reason as UnwrapOrElse
 			_ =>
@@ -89,8 +89,8 @@ public readonly partial struct Result<T>
 	public T UnwrapOrElse(Func<Failure, T> fFail) =>
 		this switch
 		{
-			Ok<T> x =>
-				x.Value,
+			Ok<T>(var x) =>
+				x,
 
 			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
 			// even on the Ok path (see R.Match)
@@ -109,7 +109,7 @@ public readonly partial struct Result<T>
 	/// <exception cref="UnsafeUnwrapException">Thrown when this is a <see cref="Failure"/>. The message includes the
 	/// <see cref="Failure"/>, and the inner exception is the <see cref="Failure"/>'s exception, if it has one.</exception>
 	public T Unwrap() =>
-		this is Ok<T> x ? x.Value : ThrowUnwrapException("Called Unwrap() on a Failure");
+		this is Ok<T>(var x) ? x : ThrowUnwrapException("Called Unwrap() on a Failure");
 
 	/// <summary>
 	/// Return the value if this is an <see cref="Ok{T}"/>, otherwise throw with <paramref name="message"/>.
@@ -124,7 +124,7 @@ public readonly partial struct Result<T>
 	/// <paramref name="message"/> followed by the <see cref="Failure"/>, and the inner exception is the
 	/// <see cref="Failure"/>'s exception, if it has one.</exception>
 	public T Expect(string message) =>
-		this is Ok<T> x ? x.Value : ThrowUnwrapException(message);
+		this is Ok<T>(var x) ? x : ThrowUnwrapException(message);
 
 	/// <summary>
 	/// Throw an <see cref="UnsafeUnwrapException"/> with <paramref name="message"/> followed by the <see cref="Failure"/>.

@@ -195,9 +195,9 @@ public readonly partial struct Result<T> : IEither<Failure, T>, IEquatable<Resul
 	public IEnumerator<T> GetEnumerator()
 	{
 		// keep this a yield iterator: the JIT can then stack-allocate it in an inlined foreach (0 B), which a collection prevents
-		if (this is Ok<T> ok)
+		if (this is Ok<T>(var ok))
 		{
-			yield return ok.Value;
+			yield return ok;
 		}
 	}
 }

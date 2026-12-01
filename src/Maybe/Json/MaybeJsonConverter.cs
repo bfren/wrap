@@ -87,8 +87,8 @@ public sealed class MaybeJsonConverter<T> : JsonConverter<Maybe<T>>
 	{
 		switch (value)
 		{
-			case Some<T> x:
-				JsonSerializer.Serialize(writer, x.Value, options.GetTypeInfo<T>());
+			case Some<T>(var x):
+				JsonSerializer.Serialize(writer, x, options.GetTypeInfo<T>());
 				break;
 
 			case None:

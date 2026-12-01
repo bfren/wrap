@@ -68,8 +68,8 @@ public readonly partial struct Maybe<T>
 	public T UnwrapOr(T valueIfNone) =>
 		this switch
 		{
-			Some<T> x =>
-				x.Value,
+			Some<T>(var x) =>
+				x,
 
 			None =>
 				valueIfNone
@@ -83,8 +83,8 @@ public readonly partial struct Maybe<T>
 	public T UnwrapOrElse(Func<T> fNone) =>
 		this switch
 		{
-			Some<T> x =>
-				x.Value,
+			Some<T>(var x) =>
+				x,
 
 			None =>
 				fNone()
@@ -100,7 +100,7 @@ public readonly partial struct Maybe<T>
 	/// <returns>The <see cref="Some{T}"/> value.</returns>
 	/// <exception cref="UnsafeUnwrapException">Thrown when this is <see cref="None"/>.</exception>
 	public T Unwrap() =>
-		this is Some<T> x ? x.Value : ThrowUnwrapException("Called Unwrap() on None.");
+		this is Some<T>(var x) ? x : ThrowUnwrapException("Called Unwrap() on None.");
 
 	/// <summary>
 	/// Return the value if this is a <see cref="Some{T}"/>, otherwise throw with <paramref name="message"/>.
@@ -113,7 +113,7 @@ public readonly partial struct Maybe<T>
 	/// <returns>The <see cref="Some{T}"/> value.</returns>
 	/// <exception cref="UnsafeUnwrapException">Thrown with <paramref name="message"/> when this is <see cref="None"/>.</exception>
 	public T Expect(string message) =>
-		this is Some<T> x ? x.Value : ThrowUnwrapException(message);
+		this is Some<T>(var x) ? x : ThrowUnwrapException(message);
 
 	/// <summary>
 	/// Throw an <see cref="UnsafeUnwrapException"/> with <paramref name="message"/>.

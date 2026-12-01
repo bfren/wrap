@@ -67,11 +67,11 @@ public readonly partial struct Either<TLeft, TRight>
 	public TRight Unwrap(Func<TLeft, TRight> fLeft) =>
 		this switch
 		{
-			Left<TLeft> l =>
-				fLeft(l.Value),
+			Left<TLeft>(var l) =>
+				fLeft(l),
 
-			Right<TRight> r =>
-				r.Value
+			Right<TRight>(var r) =>
+				r
 		};
 
 	#endregion

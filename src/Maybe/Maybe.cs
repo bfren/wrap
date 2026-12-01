@@ -114,9 +114,9 @@ public readonly partial struct Maybe<T> : IEither<None, T>, IEquatable<Maybe<T>>
 	public IEnumerator<T> GetEnumerator()
 	{
 		// keep this a yield iterator: the JIT can then stack-allocate it in an inlined foreach (0 B), which a collection prevents
-		if (this is Some<T> some)
+		if (this is Some<T>(var some))
 		{
-			yield return some.Value;
+			yield return some;
 		}
 	}
 }

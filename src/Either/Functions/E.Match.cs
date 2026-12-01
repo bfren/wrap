@@ -28,12 +28,12 @@ public static partial class E
 	{
 		switch (either)
 		{
-			case Left<TLeft> l:
-				fLeft(l.Value);
+			case Left<TLeft>(var l):
+				fLeft(l);
 				return;
 
-			case Right<TRight> r:
-				fRight(r.Value);
+			case Right<TRight>(var r):
+				fRight(r);
 				return;
 
 			// IDE0010 does not treat the union cases as complete, so it needs this arm
@@ -47,12 +47,12 @@ public static partial class E
 	{
 		switch (either)
 		{
-			case Left<TLeft> l:
-				fLeft(l.Value);
+			case Left<TLeft>(var l):
+				fLeft(l);
 				return;
 
-			case Right<TRight> r:
-				await fRight(r.Value);
+			case Right<TRight>(var r):
+				await fRight(r);
 				return;
 
 			// IDE0010 does not treat the union cases as complete, so it needs this arm
@@ -66,12 +66,12 @@ public static partial class E
 	{
 		switch (either)
 		{
-			case Left<TLeft> l:
-				await fLeft(l.Value);
+			case Left<TLeft>(var l):
+				await fLeft(l);
 				return;
 
-			case Right<TRight> r:
-				fRight(r.Value);
+			case Right<TRight>(var r):
+				fRight(r);
 				return;
 
 			// IDE0010 does not treat the union cases as complete, so it needs this arm
@@ -85,12 +85,12 @@ public static partial class E
 	{
 		switch (either)
 		{
-			case Left<TLeft> l:
-				await fLeft(l.Value);
+			case Left<TLeft>(var l):
+				await fLeft(l);
 				return;
 
-			case Right<TRight> r:
-				await fRight(r.Value);
+			case Right<TRight>(var r):
+				await fRight(r);
 				return;
 
 			// IDE0010 does not treat the union cases as complete, so it needs this arm
@@ -138,44 +138,44 @@ public static partial class E
 	internal static TReturn Match<TLeft, TRight, TReturn>(Either<TLeft, TRight> either, Func<TLeft, TReturn> fLeft, Func<TRight, TReturn> fRight) =>
 		either switch
 		{
-			Left<TLeft> l =>
-				fLeft(l.Value),
+			Left<TLeft>(var l) =>
+				fLeft(l),
 
-			Right<TRight> r =>
-				fRight(r.Value)
+			Right<TRight>(var r) =>
+				fRight(r)
 		};
 
 	/// <inheritdoc cref="Match{TLeft, TRight, TReturn}(Either{TLeft, TRight}, Func{TLeft, TReturn}, Func{TRight, TReturn})"/>
 	internal static async Task<TReturn> MatchAsync<TLeft, TRight, TReturn>(Either<TLeft, TRight> either, Func<TLeft, TReturn> fLeft, Func<TRight, Task<TReturn>> fRight) =>
 		either switch
 		{
-			Left<TLeft> l =>
-				fLeft(l.Value),
+			Left<TLeft>(var l) =>
+				fLeft(l),
 
-			Right<TRight> r =>
-				await fRight(r.Value)
+			Right<TRight>(var r) =>
+				await fRight(r)
 		};
 
 	/// <inheritdoc cref="Match{TLeft, TRight, TReturn}(Either{TLeft, TRight}, Func{TLeft, TReturn}, Func{TRight, TReturn})"/>
 	internal static async Task<TReturn> MatchAsync<TLeft, TRight, TReturn>(Either<TLeft, TRight> either, Func<TLeft, Task<TReturn>> fLeft, Func<TRight, TReturn> fRight) =>
 		either switch
 		{
-			Left<TLeft> l =>
-				await fLeft(l.Value),
+			Left<TLeft>(var l) =>
+				await fLeft(l),
 
-			Right<TRight> r =>
-				fRight(r.Value)
+			Right<TRight>(var r) =>
+				fRight(r)
 		};
 
 	/// <inheritdoc cref="Match{TLeft, TRight, TReturn}(Either{TLeft, TRight}, Func{TLeft, TReturn}, Func{TRight, TReturn})"/>
 	internal static async Task<TReturn> MatchAsync<TLeft, TRight, TReturn>(Either<TLeft, TRight> either, Func<TLeft, Task<TReturn>> fLeft, Func<TRight, Task<TReturn>> fRight) =>
 		either switch
 		{
-			Left<TLeft> l =>
-				await fLeft(l.Value),
+			Left<TLeft>(var l) =>
+				await fLeft(l),
 
-			Right<TRight> r =>
-				await fRight(r.Value)
+			Right<TRight>(var r) =>
+				await fRight(r)
 		};
 
 	/// <inheritdoc cref="Match{TLeft, TRight, TReturn}(Either{TLeft, TRight}, Func{TLeft, TReturn}, Func{TRight, TReturn})"/>

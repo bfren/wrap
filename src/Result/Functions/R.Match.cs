@@ -28,8 +28,8 @@ public static partial class R
 	{
 		switch (result)
 		{
-			case Ok<T> x:
-				fOk(x.Value);
+			case Ok<T>(var x):
+				fOk(x);
 				return;
 
 			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
@@ -45,8 +45,8 @@ public static partial class R
 	{
 		switch (result)
 		{
-			case Ok<T> x:
-				await fOk(x.Value);
+			case Ok<T>(var x):
+				await fOk(x);
 				return;
 
 			case Failure f:
@@ -64,8 +64,8 @@ public static partial class R
 	{
 		switch (result)
 		{
-			case Ok<T> x:
-				fOk(x.Value);
+			case Ok<T>(var x):
+				fOk(x);
 				return;
 
 			case Failure f:
@@ -83,8 +83,8 @@ public static partial class R
 	{
 		switch (result)
 		{
-			case Ok<T> x:
-				await fOk(x.Value);
+			case Ok<T>(var x):
+				await fOk(x);
 				return;
 
 			case Failure f:
@@ -136,8 +136,8 @@ public static partial class R
 	internal static TReturn Match<T, TReturn>(Result<T> result, Func<Failure, TReturn> fFail, Func<T, TReturn> fOk) =>
 		result switch
 		{
-			Ok<T> x =>
-				fOk(x.Value),
+			Ok<T>(var x) =>
+				fOk(x),
 
 			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
 			// even on the Ok path (MatchOk measured 2.2 ns with it, 1.7 ns without, and Result Chain 19 ns vs 8.5 ns)
@@ -149,8 +149,8 @@ public static partial class R
 	internal static async Task<TReturn> MatchAsync<T, TReturn>(Result<T> result, Func<Failure, TReturn> fFail, Func<T, Task<TReturn>> fOk) =>
 		result switch
 		{
-			Ok<T> x =>
-				await fOk(x.Value),
+			Ok<T>(var x) =>
+				await fOk(x),
 
 			Failure f =>
 				fFail(f)
@@ -160,8 +160,8 @@ public static partial class R
 	internal static async Task<TReturn> MatchAsync<T, TReturn>(Result<T> result, Func<Failure, Task<TReturn>> fFail, Func<T, TReturn> fOk) =>
 		result switch
 		{
-			Ok<T> x =>
-				fOk(x.Value),
+			Ok<T>(var x) =>
+				fOk(x),
 
 			Failure f =>
 				await fFail(f)
@@ -171,8 +171,8 @@ public static partial class R
 	internal static async Task<TReturn> MatchAsync<T, TReturn>(Result<T> result, Func<Failure, Task<TReturn>> fFail, Func<T, Task<TReturn>> fOk) =>
 		result switch
 		{
-			Ok<T> x =>
-				await fOk(x.Value),
+			Ok<T>(var x) =>
+				await fOk(x),
 
 			Failure f =>
 				await fFail(f)

@@ -27,11 +27,11 @@ public readonly partial struct Either<TLeft, TRight>
 	public bool Equals(Either<TLeft, TRight> other) =>
 		other switch
 		{
-			Left<TLeft> x when this is Left<TLeft> y =>
-				EqualityComparer<TLeft>.Default.Equals(x.Value, y.Value),
+			Left<TLeft>(var x) when this is Left<TLeft>(var y) =>
+				EqualityComparer<TLeft>.Default.Equals(x, y),
 
-			Right<TRight> x when this is Right<TRight> y =>
-				EqualityComparer<TRight>.Default.Equals(x.Value, y.Value),
+			Right<TRight>(var x) when this is Right<TRight>(var y) =>
+				EqualityComparer<TRight>.Default.Equals(x, y),
 
 			_ =>
 				false
@@ -44,11 +44,11 @@ public readonly partial struct Either<TLeft, TRight>
 	public override int GetHashCode() =>
 		this switch
 		{
-			Left<TLeft> l =>
-				HashCode.Combine(false, l.Value),
+			Left<TLeft>(var l) =>
+				HashCode.Combine(false, l),
 
-			Right<TRight> r =>
-				HashCode.Combine(true, r.Value)
+			Right<TRight>(var r) =>
+				HashCode.Combine(true, r)
 		};
 
 	/// <summary>
