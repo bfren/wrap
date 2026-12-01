@@ -66,9 +66,9 @@ public class ReadUpToTwo_Tests
 	{
 		// Arrange
 		var read = new List<int>();
-		IEnumerable<int> endless()
+		IEnumerable<int> sequence()
 		{
-			for (var i = 0; ; i++)
+			foreach (var i in Enumerable.Range(0, 10))
 			{
 				read.Add(i);
 				yield return i;
@@ -76,7 +76,7 @@ public class ReadUpToTwo_Tests
 		}
 
 		// Act
-		_ = EnumerableExtensions.ReadUpToTwo(endless());
+		_ = EnumerableExtensions.ReadUpToTwo(sequence());
 
 		// Assert
 		Assert.Equal([0, 1], read);
