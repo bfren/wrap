@@ -11,7 +11,7 @@ var fromNullable = M.Wrap(Lookup("x"));   // a null value becomes None
 var age = M.ParseInt32("42");             // Some(42); "abc" gives None
 ```
 
-There is an `M.Parse…` function for each number type, `bool`, `char`, `Guid`, `DateTime` and `DateTimeOffset`. They all use `F.DefaultCulture`. `M.ParseEnum<DayOfWeek>("Monday")` reads a member name, which is case-sensitive, or its number, and gives `None` for anything that isn't a member.
+There is an `M.Parse…` function for each number type, `bool`, `char`, `Guid`, `DateTime` and `DateTimeOffset`. They all use `F.DefaultCulture`. `M.ParseEnum<DayOfWeek>("Monday")` reads a member name, which is case-sensitive, or its number, and gives `None` for anything that isn't a member. A list such as `"Read, Write"` is read only for a `[Flags]` enum.
 
 ## Result
 

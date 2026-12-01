@@ -56,7 +56,7 @@ Now a `Maybe<T>` or a typed ID can be an action parameter or a model property:
 
 - A missing or empty value binds as `None`.
 - A value that doesn't parse is a ModelState error, so `[ApiController]` returns a 400.
-- `Maybe<enum>` binds from a name (`Monday`, `monday`) or a number.
+- `Maybe<enum>` binds from a member name (`Monday`, `monday`) or a member's number. Any other number, or a list such as `Monday, Tuesday` on an enum without `[Flags]`, fails binding.
 - The binders don't support trimming or native AOT, as MVC itself doesn't.
 
 In views:
