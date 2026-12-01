@@ -1,6 +1,6 @@
 ---
 name: wrap
-description: Idioms for writing C# with Wrap, the functional monad library (NuGet package Wrap). Use this skill whenever code uses or should use Wrap types or functions — Result<T>, Maybe<T>, Either, Ok<T>, Failure, Some<T>, None, R.*, M.*, E.*, Monad<,>, [Failure("…")], Wrap.Extensions or Wrap.Linq — even if the user never mentions Wrap, and before writing or reviewing any such code. It lists which of several working forms the library's author prefers.
+description: Idioms for writing C# with Wrap, the functional monad library (NuGet package Wrap). Use this skill whenever code uses or should use Wrap types or functions — Result<T>, Maybe<T>, Ok<T>, Failure, Some<T>, None, R.*, M.*, Monad<,>, [Failure("…")], Wrap.Extensions or Wrap.Linq — even if the user never mentions Wrap, and before writing or reviewing any such code. It lists which of several working forms the library's author prefers.
 ---
 
 # Writing idiomatic Wrap
@@ -64,7 +64,7 @@ A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Som
 
 | Prefer | Not | Why |
 |---|---|---|
-| `R.True.AsTask()`, `maybe.AsTask()`, `dict.GetValueOrNone(k).AsTask()` | `Task.FromResult<Result<bool>>(true)` | `Maybe<T>`, `Result<T>` and `Either` all have `AsTask()` (and `failure.AsTask<T>()`). `Result.cs`, `Maybe.cs` |
+| `R.True.AsTask()`, `maybe.AsTask()`, `dict.GetValueOrNone(k).AsTask()` | `Task.FromResult<Result<bool>>(true)` | `Maybe<T>` and `Result<T>` both have `AsTask()` (and `failure.AsTask<T>()`). `Result.cs`, `Maybe.cs` |
 | `R.Fail<bool>(ex).AsTask()` | `Task.FromResult<Result<bool>>(R.Fail(ex))` | Same. `IsTrueAsync_Tests.cs`, `UnwrapAsync_Tests.cs` |
 | `M.NoneAsTask<T>()` | `Task.FromResult<Maybe<T>>(M.None)` | Returns a cached task: no allocation. `M.None.cs` |
 | In an `async` method, `return R.Fail(ex);` | `return await R.Fail<T>(ex).AsTask();` | `AsTask()` is only for non-`async` methods returning `Task<…>`. |
@@ -99,7 +99,7 @@ Prefer `public sealed record class Postcode : Monad<Postcode, string>;` over a h
 - `Bind`/`Map` on a list of `Maybe<T>` run on every item and keep the `None`s; use `Values()` to skip them.
 - `maybe.UnwrapOrElse(() => …)`, not `Unwrap(() => …)`, which was removed in 3.0: `Unwrap()` now throws on `None`. Callback names are `fNone`, `fSome`, `fFail`, `fOk`, `fValue`.
 - The names marked `[Obsolete]` in 2.x are removed in 3.0. `docs/migration-v3.md` lists each replacement.
-- `Either` is a plain union in 2.x: `switch` or `Match` it, there is no `Bind`/`Map`. Create it with `E.WrapLeft`/`E.WrapRight`, not an implicit conversion.
+- There is no `Either` in 3.0: for one of two values, declare a C# `union` of your own and `switch` over it, or use `Result<T>` when one side is a failure.
 
 The full list is in `docs/migration-v2.md`.
 

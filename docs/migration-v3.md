@@ -1,6 +1,6 @@
 # Moving from Wrap 2.x to 3.0
 
-Wrap 3 removes every name marked `[Obsolete]` in 2.x. Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
+Wrap 3 removes every name marked `[Obsolete]` in 2.x, and `Either`. Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
 
 A library built against Wrap 2.x that calls one of these names must be rebuilt, or it throws `MissingMethodException` when the call runs.
 
@@ -24,7 +24,24 @@ A library built against Wrap 2.x that calls one of these names must be rebuilt, 
 | `Unsafe().Unwrap()` | `Unwrap()`, `Expect(message)` or `foreach` |
 | `Unsafe().UnwrapSingle(…)` | `Bind(x => x.SingleOrNone())` on a Maybe, or `Bind(x => x.SingleOrNone().ToResult(…))` on a Result, then `Unwrap()` |
 
-`Unsafe()` on `Either` stays.
+## Either
+
+`Either<TLeft, TRight>`, `Left<T>`, `Right<T>`, `E`, `IEither`, `Unsafe()`, `ToEither()`, `UnsafeUnwrapSingleException`, the `AssertLeft` and `AssertRight` assertions, and the `Wrap.Either` and `Wrap.Either.Testing` packages are removed. C# union types cover what `Either` was for, so declare your own:
+
+```csharp
+public sealed record class NotFound(string Key);
+public union UserLookup(NotFound, User);
+
+var name = lookup switch
+{
+    NotFound n => n.Key,
+    User u => u.Name
+};
+```
+
+A `switch` over it is checked for exhaustiveness, as it was over `Either`. Where the left side is a failure, use `Result<T>` instead.
+
+The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)` constructors are removed too, because only `Unsafe()` used them.
 
 ## Lists of Maybe and Result
 

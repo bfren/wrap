@@ -60,8 +60,6 @@
     <Project Path="src/All/All.csproj" />
     <Project Path="src/Caching/Caching.csproj" />
     <Project Path="src/Common/Common.csproj" />
-    <Project Path="src/Either.Testing/Either.Testing.csproj" />
-    <Project Path="src/Either/Either.csproj" />
     <Project Path="src/Generators/Generators.csproj" Id="083eeedc-0aec-46db-8cf7-b841f6baa775" />
     <Project Path="src/Id.Dapper/Id.Dapper.csproj" />
     <Project Path="src/Id.Testing/Id.Testing.csproj" />
@@ -87,9 +85,6 @@
       <Build Solution="Release|Any CPU" Project="false" />
     </Project>
     <Project Path="tests/Tests.Common.Invariant/Tests.Common.Invariant.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-    </Project>
-    <Project Path="tests/Tests.Either/Tests.Either.csproj">
       <Build Solution="Release|Any CPU" Project="false" />
     </Project>
     <Project Path="tests/Tests.Generators/Tests.Generators.csproj">

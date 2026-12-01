@@ -32,7 +32,7 @@ namespace Wrap;
 /// <typeparam name="T">Some value type.</typeparam>
 [Union]
 [JsonConverter(typeof(MaybeJsonConverter<>))]
-public readonly partial struct Maybe<T> : IEither<None, T>, IEquatable<Maybe<T>>
+public readonly partial struct Maybe<T> : IEquatable<Maybe<T>>
 {
 	/// <summary>
 	/// Gets <see langword="true"/> always: the union always holds a case, because <see langword="default"/> is <see cref="None"/>.

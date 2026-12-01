@@ -8,10 +8,9 @@ Functional monads for C#, to handle null values and failures without exceptions.
 
 - `Maybe<T>`: either `Some<T>` or `None`. Use it instead of `null`.
 - `Result<T>`: either `Ok<T>` or `Failure`. Use it instead of throwing exceptions.
-- `Either<TLeft, TRight>`: either `Left<TLeft>` or `Right<TRight>`.
 - `Id<TId, TValue>`: strongly typed IDs backed by `int`, `uint`, `long`, `ulong` or `Guid`.
 
-`Maybe<T>`, `Result<T>` and `Either<TLeft, TRight>` are C# 15 union types. Each is a struct, so:
+`Maybe<T>` and `Result<T>` are C# 15 union types. Each is a struct, so:
 
 - `switch` and `is` patterns work on the cases, and the compiler checks that a `switch` covers them all.
 - Wrapping a value in `Some<T>` or `Ok<T>` does not allocate.
@@ -53,7 +52,7 @@ Read the [documentation](https://github.com/bfren/wrap/blob/main/docs/README.md)
 | `Wrap.Id.Dapper` | Dapper type handlers for strongly typed IDs. |
 | `Wrap.Testing` | Helpers for unit tests (`AssertSome`, `AssertOk`, `AssertFailure`, value generators). |
 
-The core types are also published on their own: `Wrap.Common`, `Wrap.Maybe`, `Wrap.Result`, `Wrap.Either` and `Wrap.Id`, each with a matching `.Testing` package.
+The core types are also published on their own: `Wrap.Common`, `Wrap.Maybe`, `Wrap.Result` and `Wrap.Id`, each with a matching `.Testing` package.
 
 The Testing packages are for [xunit v3](https://xunit.net) test projects only. Their assertions are built against `xunit.v3.assert` but don't install it, so your test project must reference xunit v3 itself. `Wrap.Id.Testing` only generates values, and works with any test framework.
 

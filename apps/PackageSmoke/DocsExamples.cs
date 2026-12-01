@@ -50,6 +50,10 @@ public sealed record class ProductId : IntId<ProductId>;
 
 public sealed record class Product(ProductId Id, Maybe<string> Name);
 
+// migration-v3.md
+public sealed record class NotFound(string Key);
+public union UserLookup(NotFound, User);
+
 [JsonSerializable(typeof(Product))]
 [JsonSerializable(typeof(int))]
 [JsonSerializable(typeof(string))]
@@ -142,10 +146,7 @@ public static class Snippets
 
 		var msLevel = failure.Level.ToMsLevel();
 
-		var either = E.WrapRight<string, int>(42);
-		var length = either.Match(fLeft: x => x.Length, fRight: x => x);
-
-		GC.KeepAlive(new object?[] { nobody, fromNullable, age, ok, failed, text, label, label2, value, someone, recovered, explained, checkedAge, msLevel, length });
+		GC.KeepAlive(new object?[] { nobody, fromNullable, age, ok, failed, text, label, label2, value, someone, recovered, explained, checkedAge, msLevel });
 	}
 
 	public static async Task Chaining(string input, int price)
@@ -259,6 +260,18 @@ public static class Snippets
 		var orderId = IdGenerator.GuidId<OrderId>();
 		Assert.NotEqual(Guid.Empty, orderId.Value);
 		_ = userId;
+	}
+
+	public static void MigrationV3()
+	{
+		// migration-v3.md
+		UserLookup lookup = new User("Ann");
+		var name = lookup switch
+		{
+			NotFound n => n.Key,
+			User u => u.Name
+		};
+		Assert.Equal("Ann", name);
 	}
 }
 
