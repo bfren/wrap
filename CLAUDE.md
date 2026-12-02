@@ -14,24 +14,11 @@ Published on [NuGet](https://www.nuget.org/packages/wrap/).
 
 Work still to do is in GitHub issues, grouped by milestone (`2.x`, `3.0`). The design decisions to keep, and what has never been checked, are in `docs/decisions.md`. Read it before reopening a decision. Keep each entry to a line or two, and when an issue settles a decision, add it there.
 
-## Development Workflow
+## Shared rules
 
-### Building & Testing
+The shared bfren .NET rules (build and test, EditorConfig, style checking, layout, culture, tests) come from the `dotnet` plugin in [bfren/dotnet](https://github.com/bfren/dotnet), turned on in `.claude/settings.json`. This file adds only what is specific to Wrap. The solution is `Wrap.slnx`.
 
-```bash
-# Restore dependencies
-dotnet restore Wrap.slnx
-
-# Build solution (-warnaserror fails on any warning, as CI does)
-dotnet build Wrap.slnx --no-restore --configuration Debug -warnaserror
-
-# Run all tests (Microsoft.Testing.Platform, set in global.json, needs --solution)
-dotnet test --solution Wrap.slnx --no-restore --no-build --configuration Debug
-```
-
-These match the shared CI workflow.
-
-### Supported .NET Versions
+## Supported .NET Versions
 
 Wrap 2.x targets **.NET 11 only** (`net11.0`), because it is built on C# 15 union types. `global.json` pins the .NET 11 SDK.
 
@@ -41,41 +28,15 @@ Targeting `net10.0` as well was tried and not merged: it works with PolySharp, b
 
 ## Code Style & Quality
 
-### EditorConfig Rules
-The project uses [EditorConfig](https://editorconfig.org) for consistent formatting:
-
-- **Indent**: tabs (size 4) in `.cs` files, 2 spaces in XML/JSON/YAML and project files (`*.csproj`, `*.props`, `*.slnx`), 4 spaces elsewhere
-- **Charset**: UTF-8
-- **Trailing whitespace**: Trimmed in every file type except Markdown, where two trailing spaces are a line break
-
-`.editorconfig` only holds settings that differ from the .NET defaults (`dotnet new editorconfig`).
-
-### Style Checking
-The build is the only style gate. `AnalysisLevel` is `11.0-recommended`, pinned so a newer SDK can't add rules that fail CI, and `TreatWarningsAsErrors` is on when `CI=true`, so any warning fails CI while a local build only shows it. The exception is NU1901 (a low-severity vulnerability), which stays a warning: moderate and above fail (`Directory.Packages.props`). Run `dotnet build -warnaserror` to see exactly what CI will reject.
-
-Only a few rules are warnings: IDE0005 (unnecessary `using`), IDE0055 (formatting), IDE0060 (unused parameter), IDE1006 (naming), IDE0073 (file header, an error in `src` and `apps`), the CA rules in `11.0-recommended`, and the compiler, nullability and XML doc warnings. Every other style preference is a suggestion: it shows in the editor and never fails anything. Use `dotnet format style` to apply fixes, not as a check. Add a pragma only for a single real exception.
+### File header
+Every C# file in `src` and `apps` starts with `// Wrap: Functional Monads for .NET` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019`.
 
 ### Culture
-Format and parse every value with `F.DefaultCulture`, never the current culture: pass it to `ToString`, `Convert.ToString`, `TryParse` and `string.Format`. For string interpolation use `string.Create(F.DefaultCulture, $"…")`, and with a `StringBuilder` append `Convert.ToString(value, F.DefaultCulture)`, because plain `$"…"` and `Append(value)` use the current culture. HTML input values must read back the way the model binders and `M.Parse*` read them, and `ToString()` and messages must look the same on every server. The `[Failure]` generator is the exception: it runs in the compiler, where `F` doesn't exist.
-
-### Layout
-Put a field, constant or property initialiser on its own line after the `=`, indented one level, just as `=>` bodies are:
-```csharp
-internal const LogLevel DefaultFailureLevel =
-	LogLevel.Warning;
-
-public static readonly FailureKind NotFound =
-	new(nameof(NotFound));
-```
-A field with no initialiser, such as `public static readonly FailureKind Unspecified;`, stays on one line.
+`F.DefaultCulture` is Wrap's own, so use it everywhere in Wrap. HTML input values must read back the way the model binders and `M.Parse*` read them. The `[Failure]` generator is the exception: it runs in the compiler, where `F` doesn't exist.
 
 ### XML Doc Comments
-Every project has `GenerateDocumentationFile` on, and the comments become the NuGet IntelliSense text, so they must be accurate. When writing or correcting them:
+Use the `xml-docs` skill. In Wrap also:
 
-**Scope and safety**
-
-- Change only `///` lines. Never change code, and never reorder or rename members while editing docs.
-- Describe what the code does now. Read the member body before writing. If the code looks wrong, report it rather than documenting it.
 - Some behaviour of the union types is intended, not a bug. Document it, don't report it:
   - `HasValue` is always `true`, so the compiler knows the union is never null (`default` is `None`).
   - `Value` boxes the current case and is used by reflection and serialisers.
@@ -83,35 +44,11 @@ Every project has `GenerateDocumentationFile` on, and the comments become the Nu
   - A `Some<T>` holding `null` becomes `None` when converted to `Maybe<T>`.
 
   The compiler calls `HasValue`, `Value` and `TryGetValue` for `is` patterns and `switch`, so say so in their docs.
-
-**Content**
-
-- `<summary>`: one sentence in the imperative for methods ("Wrap a value…", "Compare…") and "Gets…" for properties.
-- `<param>`, `<typeparam>` and `<returns>`: one each, matching the signature. Properties get no `<returns>`.
 - `<returns>` covers every outcome. For example, `!=` is also true when the Maybe is `None`, not only when the values differ.
-- `<remarks>`: only for non-obvious behaviour such as null handling, allocation, culture or exhaustiveness. Wrap a code sample in `<code>` and escape generics in it as `&lt;T&gt;`.
-- Recheck any remark that justifies a design choice against the language as it is now. For example, "a switch could miss a case, so use Match" is no longer true. A `switch` over a union is checked for exhaustiveness, so `Match` is now shorthand rather than a safety net.
-- Write keywords as `<see langword="null"/>`, `true` and `false` the same way, and literals or expressions as `<c>…</c>`.
+- A `switch` over a union is checked for exhaustiveness, so `Match` is shorthand rather than a safety net. Don't write remarks that say otherwise.
 - Write "Some value type." for a `T` that is a Maybe's value. Name the cases `Some{T}`, `None`, `Ok{T}` and `Failure`, never `NoneImpl`/`FailureImpl`, which no longer exist.
-
-**Reuse**
-
-- Use `<inheritdoc/>` for interface or override members only after you have opened the base member and read its docs. If they are stale or describe another type, write explicit docs instead and report the stale base.
-- Use `<inheritdoc cref="…"/>` for overload families such as `MatchAsync` or the `Parse*` methods. Point it at a member with the same parameter names, otherwise the `<param>` text is lost or wrong.
-
-**crefs**
-
-- Inside `static partial class M`, a bare `None` resolves to the `M.None` property. To mean the type, write `Wrap.None`. `dotnet format` simplifies `global::Wrap.None` to that, and `M.Wrap` doesn't interfere in a cref.
-- A cref can also point at a private member (`<see cref="isSome"/>`) from another private member's docs.
-
-**Verify** (both must be clean)
-
-1. `dotnet build <project> --no-restore -warnaserror`: no warnings, including CS1572–CS1574, CS1580, CS1587 and CS1591.
-2. In `bin/Debug/net11.0/Wrap.<Project>.xml`, every `cref="…"` must resolve to the intended symbol prefix (`T:` type, `P:` property, `M:` method). For example, `grep -oE 'cref="[^"]*None[^"]*"'` should show `T:Wrap.None`, not `P:Wrap.M.None`, wherever you meant the type.
-
-Apply the IDE0001 (simplify name) suggestions in crefs, from the editor or with `dotnet format style Wrap.slnx --no-restore --severity info --diagnostics IDE0001 --include src/<Project>/`. IDE0001 is a suggestion, so plain `dotnet format style` doesn't apply it, and `--diagnostics` stops `--severity info` applying anything else. Do **not** apply IDE0004 (redundant cast) anywhere near `Maybe`/`Result`. A cast such as `(Maybe<T>)M.None` passed to an `object` parameter changes what gets boxed, so prefer `default(Maybe<T>)` there.
-
-Files use LF line endings (`.editorconfig` and `.gitattributes`), so files written by tools that save LF need no conversion. Don't convert files to CRLF.
+- Inside `static partial class M`, a bare `None` resolves to the `M.None` property. To mean the type, write `Wrap.None`. `dotnet format` simplifies `global::Wrap.None` to that, and `M.Wrap` doesn't interfere in a cref. In `bin/Debug/net11.0/Wrap.<Project>.xml`, `grep -oE 'cref="[^"]*None[^"]*"'` should show `T:Wrap.None`, not `P:Wrap.M.None`, wherever you meant the type.
+- Do **not** apply IDE0004 (redundant cast) anywhere near `Maybe`/`Result`. A cast such as `(Maybe<T>)M.None` passed to an `object` parameter changes what gets boxed, so prefer `default(Maybe<T>)` there.
 
 ## Project Structure
 
