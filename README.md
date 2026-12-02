@@ -58,10 +58,10 @@ The Testing packages are for [xunit v3](https://xunit.net) test projects only. T
 
 ## Coding agents
 
-The [`wrap` skill](https://github.com/bfren/wrap/tree/main/skills/wrap) teaches Claude Code and other agents the idiomatic way to write Wrap code. To install it, copy the `skills/wrap` folder into your project's `.claude/skills/` folder, or into `~/.claude/skills/` for every project:
+The [`wrap` skill](https://github.com/bfren/dotnet/tree/main/plugins/dotnet/skills/wrap) teaches Claude Code and other agents the idiomatic way to write Wrap code. To install it, copy the `wrap` folder into your project's `.claude/skills/` folder, or into `~/.claude/skills/` for every project:
 
 ```bash
-npx degit bfren/wrap/skills/wrap .claude/skills/wrap
+npx degit bfren/dotnet/plugins/dotnet/skills/wrap .claude/skills/wrap
 ```
 
 ## Requirements
