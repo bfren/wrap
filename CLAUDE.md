@@ -29,12 +29,15 @@ Targeting `net10.0` as well was tried and not merged: it works with PolySharp, b
 ## Code Style & Quality
 
 ### File header
+
 Every C# file in `src` and `apps` starts with `// Wrap: Functional Monads for .NET` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019`.
 
 ### Culture
+
 `F.DefaultCulture` is Wrap's own, so use it everywhere in Wrap. HTML input values must read back the way the model binders and `M.Parse*` read them. The `[Failure]` generator is the exception: it runs in the compiler, where `F` doesn't exist.
 
 ### XML Doc Comments
+
 Use the `xml-docs` skill. In Wrap also:
 
 - Some behaviour of the union types is intended, not a bug. Document it, don't report it:
