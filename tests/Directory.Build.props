@@ -19,10 +19,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Using Include="NSubstitute" />
-    <Using Include="RndF"/>
-    <Using Include="Wrap"/>
-    <Using Include="Wrap.Testing"/>
-    <Using Include="Xunit"/>
+    <Using Include="RndF" />
+    <Using Include="Wrap" />
+    <Using Include="Wrap.Testing" />
+    <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Wrap.Testing.IdGenerator" Alias="IdGen" />
