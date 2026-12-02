@@ -18,9 +18,6 @@ Work still to do is in GitHub issues, grouped by milestone (`2.x`, `3.0`). The d
 
 The shared bfren .NET rules come from the `dotnet` plugin in [bfren/dotnet](https://github.com/bfren/dotnet), turned on in `.claude/settings.json`. This file adds only what is specific to Wrap.
 
-- The solution is `Wrap.slnx`.
-- File header: `// Wrap: Functional Monads for .NET` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019`.
-
 ## Supported .NET Versions
 
 Wrap 2.x and later target **.NET 11 only** (`net11.0`), because it is built on C# 15 union types. `global.json` pins the .NET 11 SDK.
@@ -103,35 +100,14 @@ Exceptions:
 
 - `Audit`/`AuditAsync` have no mixed forms, because their callbacks are nullable and a mix would make `null` arguments ambiguous.
 
-### Testing
-
-- Each sub-project has corresponding test project
-- Use of Testing utilities (Maybe.Testing, Result.Testing, Id.Testing) for creating test values
-- Tests run on .NET 11 via GitHub Actions
-
 ## Guidelines for Changes
 
 ### When Adding Features
 
 1. Add to appropriate sub-project (Maybe, Result, Id, Caching, Common)
-2. Add corresponding test project updates
-3. Build with `-warnaserror` and fix every warning
-4. Ensure all tests pass
-5. Update related Testing projects if public APIs change
-6. For a new public feature, add one check to `apps/PackageSmoke/SmokeTests.cs` and run `apps/PackageSmoke/run.sh`, which tests the packed packages from outside the repo
-7. Update the page in `docs/` that covers it, keeping it short: the XML docs hold the detail. Copy any new or changed example into `apps/PackageSmoke/DocsExamples.cs`, so the smoke test compiles it. Link between docs pages with relative links. Only `README.md` and the release notes use full links, because they are shown on NuGet and GitHub releases
-
-### When Fixing Bugs
-
-1. Add a test case that reproduces the bug first
-2. Fix the bug in the implementation
-3. Verify the test passes
-4. Run full test suite to check for regressions
-
-### When Updating Dependencies
-
-- Changes to Directory.Packages.props affect all projects
-- Verify all tests pass after dependency updates
+2. Update related Testing projects if public APIs change
+3. For a new public feature, add one check to `apps/PackageSmoke/SmokeTests.cs` and run `apps/PackageSmoke/run.sh`, which tests the packed packages from outside the repo
+4. Update the page in `docs/` that covers it, keeping it short: the XML docs hold the detail. Copy any new or changed example into `apps/PackageSmoke/DocsExamples.cs`, so the smoke test compiles it. Link between docs pages with relative links. Only `README.md` and the release notes use full links, because they are shown on NuGet and GitHub releases
 
 ## License
 
