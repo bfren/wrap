@@ -3,6 +3,7 @@
 ## Project Overview
 
 **Wrap** is a functional monad library for .NET that brings together several mature projects:
+
 - **Result<T>** - for handling success/failure outcomes
 - **Maybe<T>** - for handling null/empty values (Some/None)
 - **Id<T>** - strong type IDs (int, uint, long, ulong, Guid)
@@ -42,6 +43,7 @@ Targeting `net10.0` as well was tried and not merged: it works with PolySharp, b
 
 ### EditorConfig Rules
 The project uses [EditorConfig](https://editorconfig.org) for consistent formatting:
+
 - **Indent**: tabs (size 4) in `.cs` files, 2 spaces in XML/JSON/YAML and project files (`*.csproj`, `*.props`, `*.slnx`), 4 spaces elsewhere
 - **Charset**: UTF-8
 - **Trailing whitespace**: Trimmed in every file type except Markdown, where two trailing spaces are a line break
@@ -71,6 +73,7 @@ A field with no initialiser, such as `public static readonly FailureKind Unspeci
 Every project has `GenerateDocumentationFile` on, and the comments become the NuGet IntelliSense text, so they must be accurate. When writing or correcting them:
 
 **Scope and safety**
+
 - Change only `///` lines. Never change code, and never reorder or rename members while editing docs.
 - Describe what the code does now. Read the member body before writing. If the code looks wrong, report it rather than documenting it.
 - Some behaviour of the union types is intended, not a bug. Document it, don't report it:
@@ -82,6 +85,7 @@ Every project has `GenerateDocumentationFile` on, and the comments become the Nu
   The compiler calls `HasValue`, `Value` and `TryGetValue` for `is` patterns and `switch`, so say so in their docs.
 
 **Content**
+
 - `<summary>`: one sentence in the imperative for methods ("Wrap a value…", "Compare…") and "Gets…" for properties.
 - `<param>`, `<typeparam>` and `<returns>`: one each, matching the signature. Properties get no `<returns>`.
 - `<returns>` covers every outcome. For example, `!=` is also true when the Maybe is `None`, not only when the values differ.
@@ -91,14 +95,17 @@ Every project has `GenerateDocumentationFile` on, and the comments become the Nu
 - Write "Some value type." for a `T` that is a Maybe's value. Name the cases `Some{T}`, `None`, `Ok{T}` and `Failure`, never `NoneImpl`/`FailureImpl`, which no longer exist.
 
 **Reuse**
+
 - Use `<inheritdoc/>` for interface or override members only after you have opened the base member and read its docs. If they are stale or describe another type, write explicit docs instead and report the stale base.
 - Use `<inheritdoc cref="…"/>` for overload families such as `MatchAsync` or the `Parse*` methods. Point it at a member with the same parameter names, otherwise the `<param>` text is lost or wrong.
 
 **crefs**
+
 - Inside `static partial class M`, a bare `None` resolves to the `M.None` property. To mean the type, write `Wrap.None`. `dotnet format` simplifies `global::Wrap.None` to that, and `M.Wrap` doesn't interfere in a cref.
 - A cref can also point at a private member (`<see cref="isSome"/>`) from another private member's docs.
 
 **Verify** (both must be clean)
+
 1. `dotnet build <project> --no-restore -warnaserror`: no warnings, including CS1572–CS1574, CS1580, CS1587 and CS1591.
 2. In `bin/Debug/net11.0/Wrap.<Project>.xml`, every `cref="…"` must resolve to the intended symbol prefix (`T:` type, `P:` property, `M:` method). For example, `grep -oE 'cref="[^"]*None[^"]*"'` should show `T:Wrap.None`, not `P:Wrap.M.None`, wherever you meant the type.
 
@@ -138,6 +145,7 @@ Files use LF line endings (`.editorconfig` and `.gitattributes`), so files writt
 ## Key Implementation Notes
 
 ### Functional Programming Patterns
+
 - **Railway-Oriented Programming**: LINQ extensions and method chaining for error handling
 - **Async Support**: Full async/await support throughout
 - **Monad Composition**: All types support monadic composition patterns
@@ -153,9 +161,11 @@ Fewer allocations beat neater syntax. An `…Async` form on a `Task<…>` receiv
 A callback is sync as `Action<…>`/`Func<…, TReturn>` and async as `Func<…, Task>`/`Func<…, Task<TReturn>>`, and a predicate is `Func<T, bool>` or `Func<T, Task<bool>>`. Order overloads by receiver (value, then `Task<…>`), then count through the callbacks from all-sync to all-async with the last callback changing fastest. The `Match` extensions are the public API: the static `M.Match` and `R.Match` functions behind them are internal.
 
 Exceptions:
+
 - `Audit`/`AuditAsync` have no mixed forms, because their callbacks are nullable and a mix would make `null` arguments ambiguous.
 
 ### Testing
+
 - Each sub-project has corresponding test project
 - Use of Testing utilities (Maybe.Testing, Result.Testing, Id.Testing) for creating test values
 - Tests run on .NET 11 via GitHub Actions
@@ -173,12 +183,14 @@ Exceptions:
 7. Update the page in `docs/` that covers it, keeping it short: the XML docs hold the detail. Copy any new or changed example into `apps/PackageSmoke/DocsExamples.cs`, so the smoke test compiles it. Link between docs pages with relative links. Only `README.md` and the release notes use full links, because they are shown on NuGet and GitHub releases
 
 ### When Fixing Bugs
+
 1. Add a test case that reproduces the bug first
 2. Fix the bug in the implementation
 3. Verify the test passes
 4. Run full test suite to check for regressions
 
 ### When Updating Dependencies
+
 - Changes to Directory.Packages.props affect all projects
 - Verify all tests pass after dependency updates
 
