@@ -16,7 +16,10 @@ Work still to do is in GitHub issues, grouped by milestone (`2.x`, `3.0`). The d
 
 ## Shared rules
 
-The shared bfren .NET rules (build and test, EditorConfig, style checking, layout, culture, tests) come from the `dotnet` plugin in [bfren/dotnet](https://github.com/bfren/dotnet), turned on in `.claude/settings.json`. This file adds only what is specific to Wrap. The solution is `Wrap.slnx`.
+The shared bfren .NET rules come from the `dotnet` plugin in [bfren/dotnet](https://github.com/bfren/dotnet), turned on in `.claude/settings.json`. This file adds only what is specific to Wrap.
+
+- The solution is `Wrap.slnx`.
+- File header: `// Wrap: Functional Monads for .NET` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019`.
 
 ## Supported .NET Versions
 
@@ -27,10 +30,6 @@ Wrap 1.x (.NET 8, 9, 10 and 11) lives on a maintenance branch and gets fixes onl
 Targeting `net10.0` as well was tried and not merged: it works with PolySharp, but consumers need the .NET 11 SDK and C# 15 on .NET 10, which Microsoft doesn't support, and .NET 10 and 11 both reach end of support in November 2028. Point .NET 10 users to Wrap 1.x.
 
 ## Code Style & Quality
-
-### File header
-
-Every C# file in `src` and `apps` starts with `// Wrap: Functional Monads for .NET` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019`.
 
 ### Culture
 
