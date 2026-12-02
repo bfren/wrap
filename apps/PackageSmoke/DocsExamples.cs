@@ -234,7 +234,7 @@ public static class Snippets
 		builder.Services.AddWrapCache<string>();
 
 		var user = cache.GetOrCreate("user:1", () => LoadUser(1));
-		var cacheOptions = new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1) };
+		var cacheOptions = new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5) };
 		var fresh = cache.GetOrCreate("user:1", () => LoadUser(1), cacheOptions);
 
 		GC.KeepAlive(new object?[] { user, fresh });

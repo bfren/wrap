@@ -85,9 +85,9 @@ var user = cache.GetOrCreate("user:1", () => LoadUser(1));
 ```
 
 - The factory can return a `T` or a `Result<T>`. A failure is returned to you and not cached.
-- Entries never expire unless the options you pass say so. With no options, an entry stays until you remove it:
+- With no options, an entry expires one hour after it is stored, however often it is read. Options you pass are used as they are, so options with no expiry keep the entry until you remove it:
   ```csharp
-  var options = new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1) };
+  var options = new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5) };
   var fresh = cache.GetOrCreate("user:1", () => LoadUser(1), options);
   ```
 - Options you pass must set `Size`.

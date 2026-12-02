@@ -66,7 +66,7 @@ Decided in #176, which has the full tables.
 
 - **`WrapCache` has no locking.** Calls for a missing key that arrive together each run their value factory, and the last value stored wins. A `shortcut:` comment in `WrapCache.cs` says when to add per-key de-duplication.
 - **Options you pass must set `Size`.** Calls without options use `Size = 1`, which `MemoryCache` ignores when there is no size limit (#129).
-- **Entries have no default expiry**, the same as `IMemoryCache` used directly, so with no size limit every key stays until it is removed. The `IWrapCache` docs say so. A default expiry was not added, because it would change behaviour (#157).
+- **Entries stored without options expire one hour after they are stored**, however often they are read. Absolute rather than sliding, so cached data is never more than an hour old and keys nobody reads are dropped; a sliding expiry would keep a key read every few minutes forever. With no locking, a popular key's factory can run several times at once when it expires, once an hour. Options you pass are used as they are, so options with no expiry keep the entry until it is removed (#157, #198).
 - **The sync and async `GetOrCreate` bodies stay as near-copies.** Merging them would mean blocking on async code.
 
 ## Dapper
