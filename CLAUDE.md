@@ -144,6 +144,7 @@ Files use LF line endings (`.editorconfig` and `.gitattributes`), so files writt
 
 ### Async Overloads
 Every `…Async` extension has one overload for each sync/async mix of its callbacks, on both receivers:
+
 - On `Maybe<T>` or `Result<T>`, every mix except all-sync, which is the non-async method. With n callbacks that is 2ⁿ − 1 overloads.
 - On `Task<…>`, every mix including all-sync, which is 2ⁿ overloads.
 
@@ -162,6 +163,7 @@ Exceptions:
 ## Guidelines for Changes
 
 ### When Adding Features
+
 1. Add to appropriate sub-project (Maybe, Result, Id, Caching, Common)
 2. Add corresponding test project updates
 3. Build with `-warnaserror` and fix every warning
