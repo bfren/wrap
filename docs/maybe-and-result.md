@@ -1,6 +1,6 @@
 # Maybe and Result
 
-`Maybe<T>`, `Result<T>` and `Either<TLeft, TRight>` are structs, so they are never `null`. `default(Maybe<T>)` is `None`, and `default(Result<T>)` is a failure.
+`Maybe<T>` and `Result<T>` are structs, so they are never `null`. `default(Maybe<T>)` is `None`, and `default(Result<T>)` is a failure.
 
 ## Maybe
 
@@ -116,14 +116,5 @@ public static partial class Fail
 - The message ends with one full stop: `"User {UserId} was not found."`. A message ending with `?` or `!` is kept as it is.
 - An `Exception` parameter is stored in the failure rather than used in the message, and makes the level `Error`.
 - Mistakes are build errors, `WRAP001` to `WRAP007`, such as a placeholder with no matching parameter.
-
-## Either
-
-`Either<TLeft, TRight>` holds one of two values, with no meaning attached to either side:
-
-```csharp
-var either = E.WrapRight<string, int>(42);
-var length = either.Match(fLeft: x => x.Length, fRight: x => x);
-```
 
 Next: [Chaining](chaining.md).

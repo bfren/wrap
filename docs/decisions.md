@@ -9,9 +9,9 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **`x.Wrap()` returns a `Monad<T>`**, not a `Maybe<T>` or `Result<T>` like `M.Wrap` and `R.Wrap`. It converts implicitly to both, and projects that use Wrap rely on that (#146).
 - **Every sync/async mix of the callbacks stays** in the `…Async` families. The rule and its exceptions are in CLAUDE.md (#147).
 - **`Failure` stays a `readonly record struct`.** A record class would save one 40-byte copy but allocate a new object on every `WithMessage` or `WithContext` call, and make `default(Failure)` `null`.
-- **`default(Result<T>)` is a `Failure`** with the message `Uninitialised Failure`. **`default(Either<TLeft, TRight>)` is `Left(default)`**, matching `default(Maybe<T>)` being `None`.
-- **`Maybe<T>` and `Result<T>` have `GetEnumerator`**, so you can `foreach` over them, as Rust iterates `Option` and `Result`. `Either` doesn't, except through `Unsafe()`.
-- **`IEither` stays**, with `TryGetLeft` and `TryGetRight` in place of the old `IEither.Match`. **`Unsafe` stays for `Either` only**: on `Maybe` and `Result` it is obsolete, because Rust puts `unwrap()`, `expect()` and iteration on the type itself. `UnwrapSingle` has no replacement method, as Rust has none: `Bind(x => x.SingleOrNone())` gets the only item, as `and_then(|v| v.into_iter().exactly_one().ok())` does, and `Unwrap()`, `Expect()` or `UnwrapOrElse()` decide what a miss means.
+- **`default(Result<T>)` is a `Failure`** with the message `Uninitialised Failure`.
+- **`Maybe<T>` and `Result<T>` have `GetEnumerator`**, so you can `foreach` over them, as Rust iterates `Option` and `Result`.
+- **`IEither` and `Unsafe` were removed in 3.0, with `Either`.** On `Maybe` and `Result`, `Unwrap()`, `Expect()` and iteration are on the type itself, as in Rust. `UnwrapSingle` has no replacement method, as Rust has none: `Bind(x => x.SingleOrNone())` gets the only item, as `and_then(|v| v.into_iter().exactly_one().ok())` does, and `Unwrap()`, `Expect()` or `UnwrapOrElse()` decide what a miss means.
 - **Wrap throws only where you ask it to**: `Unwrap`, `Expect` and `Unsafe`. Exceptions from your callbacks follow one rule:
   - **Caught where your code returns a plain value**, because that is ordinary .NET code that throws: `Map` on a `Result` (and on a list of `Result`), and the projection in `Select` and `SelectMany` on `Result`. Each runs it through `R.Try`, so the exception becomes a `Failure` that keeps it, and `Map` takes an `R.ExceptionHandler` to change how. This makes `Map(f)` differ from `Bind(x => R.Wrap(f(x)))`. Stopping would be a silent runtime break, so it stays in 3.0 too unless there is a strong new reason.
   - **Ignored by `Audit` and `Inspect`**, so watching a value never changes the result. Their docs say so.
@@ -20,9 +20,9 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **`AssertMessage` doesn't check args when none are given**, so a test can check the message alone. Use `Assert.Empty(failure.Args)` to check there are none.
 - **`GetSingle` has only the fluent form**, `result.GetSingle(x => x.Value<int>())`. It infers the list type, and checks at compile time that the list holds the item type. The explicit form, `GetSingle<List<int>, int>()`, is internal: it does the work behind the fluent one.
 - **`R.Ok()` returns `Result<bool>`** holding `true`, so `Result<bool>` means either a yes/no answer or "it worked". A `Unit` type would add a type and break every caller.
-- **`IMonad<T>.Value`, `IWithException.Exception` and `IWithId<TId, TValue>.Id` keep their `init` accessors.** Generic code sets them through the interface: `F.Wrap` creates monads with `new TMonad { Value = … }`, and a data layer can create entities with `new T { Id = … }`.
+- **`IMonad<T>.Value` and `IWithId<TId, TValue>.Id` keep their `init` accessors.** Generic code sets them through the interface: `F.Wrap` creates monads with `new TMonad { Value = … }`, and a data layer can create entities with `new T { Id = … }`.
 - **Callback parameters are named for the case they handle**: `fNone`, `fSome`, `fFail`, `fOk`, `fLeft` and `fRight`, with `fValue` for a fallback value. Sync and async forms of a method use the same names.
-- **`Either` stays a plain two-case union in 2.x**, to `switch` over. It has `Match`/`MatchAsync`, `Unwrap`, `Unsafe`, `TryGetValue` and `AsTask`, and no `Bind`, `Map`, `IfLeft`/`IfRight`, `Filter`, `Audit`, LINQ or `OrElse`. A chaining API that treats `Right` as success, as `Unwrap` does, is a possible 3.0 feature (#183). If it is added, it uses Result's method names.
+- **`Either` was removed in 3.0** (#183). C# union types now cover what it was for: declare a union of your own two cases and `switch` over it. A chaining API that treated `Right` as success would only have copied `Result`. `IWithException` went too: only `Unsafe()` read it, and `Failure.Exception` is still there.
 - **`ToMaybe` can only replace the failure on a `Task<Result<T>>`**: there is no `ToMaybe(Func<Failure, Maybe<T>>)` or `ToMaybeAsync(Func<Failure, Task<Maybe<T>>>)` on a plain `Result<T>`. A `T` converts to `Maybe<T>`, so on a `Result<string>` a logging lambda that returns a string, such as `f => Log(f)` or `async f => await LogAsync(f)`, would pick a replacing overload and return `Some` instead of `None`. `ToMaybe_Tests` and `ToMaybeAsync_Tests` hold this.
 
 ## API names
@@ -31,8 +31,8 @@ Decided in #176, which has the full tables.
 
 - **A name means what it means in Rust, F#, Haskell, Scala and LanguageExt**, so people coming from those don't guess wrong. Where those differ, Rust's name wins if it fits C# and Wrap's own words (`Failure`, `Some`, `None`, `Ok`).
 - **A method that only joins two others is dropped** in favour of the chain (`Filter(fTest).Map(f)`, not `MapIf`), unless its name says more than its steps (`UnwrapOr`, `Inspect`, `OrElse`, `Audit`).
-- **Old names are marked `[Obsolete]` and live in the `Wrap.Obsolete` package in 2.x, so `Wrap` shows only the current API, and are removed in 3.0.** Code built against an earlier 2.x release that calls them must be rebuilt. Each one calls its replacement, except `If`, `IfNot` and `MatchIf`, where calling `Bind` or `Match` would allocate a closure on every call (the Allocations workflow holds them at 0), and Result's `Unwrap(fFail, fValue)`, where `InspectFailure` would start ignoring exceptions thrown by `fFail`. The classes are named `ObsoleteMaybeExtensions`, `ObsoleteResultExtensions` and `ObsoleteEnumerableExtensions`, in `Wrap.Extensions`, because a second `Wrap.Extensions.MaybeExtensions` in another assembly would make an explicit `MaybeExtensions.X(…)` call ambiguous. `Wrap.Obsolete` has package validation off, as it has no 2.0.0 release to compare with.
-- **`UnwrapOr` and the sync `UnwrapOrElse` are members of `Maybe<T>` and `Result<T>`**, next to the obsolete `Unwrap`. Only the `…Async` forms are extensions.
+- **Old names were marked `[Obsolete]` in 2.x and are removed in 3.0**, with a [migration page](migration-v3.md) listing each replacement. They were never moved to a separate package in a release: a `Wrap.Obsolete` package was built after 2.0.0 and dropped before it was published (#176, #182).
+- **`UnwrapOr` and the sync `UnwrapOrElse` are members of `Maybe<T>` and `Result<T>`**. Only the `…Async` forms are extensions.
 - **`Failure`, never `Err`**: `MapFailure` and `InspectFailure`, not `MapErr` and `InspectErr`.
 - **`Unwrap` with a fallback becomes `UnwrapOrElse`**, because a Rust user expects `Unwrap()` to throw, as it now does, next to `Expect(message)`. Both are members, like `UnwrapOr`, so `UnsafeUnwrapException` lives in Common. The messages follow Rust's: `Expect` on `None` gives only your message, and on a `Failure` your message then the `Failure`.
 - **Dropping a `Failure` is the caller's choice, as in Rust**: `results.Values()` drops the `Failure` items with no callback, as `flatten()` does, because `Failures()` and `Partition()` keep them. `result.ToMaybe()` drops it as `ok()` does, next to `ToMaybe(fFail)`.
@@ -66,7 +66,7 @@ Decided in #176, which has the full tables.
 
 - **`WrapCache` has no locking.** Calls for a missing key that arrive together each run their value factory, and the last value stored wins. A `shortcut:` comment in `WrapCache.cs` says when to add per-key de-duplication.
 - **Options you pass must set `Size`.** Calls without options use `Size = 1`, which `MemoryCache` ignores when there is no size limit (#129).
-- **Entries have no default expiry**, the same as `IMemoryCache` used directly, so with no size limit every key stays until it is removed. The `IWrapCache` docs say so. A default expiry was not added, because it would change behaviour (#157).
+- **Entries stored without options expire one hour after they are stored**, however often they are read. Absolute rather than sliding, so cached data is never more than an hour old and keys nobody reads are dropped; a sliding expiry would keep a key read every few minutes forever. With no locking, a popular key's factory can run several times at once when it expires, once an hour. Options you pass are used as they are, so options with no expiry keep the entry until it is removed (#157, #198).
 - **The sync and async `GetOrCreate` bodies stay as near-copies.** Merging them would mean blocking on async code.
 
 ## Dapper
@@ -92,6 +92,6 @@ No test or real use covers these yet.
 - The cache under load.
 - MVC binding with `[ApiController]`. It was checked in a scratch app (a bad value gives a 400), but there is no test for it in the repo.
 - `Html.TextBoxForMaybe` and `Html.CheckBoxForMaybe` rendered in a real view. Their tests check the arguments passed to MVC's helpers.
-- The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`). In particular, that `publish.yml` packs and publishes `Wrap.Obsolete`, a project added after the workflow was written.
+- The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`).
 - The vendored JavaScript under `apps/AppMvc/wwwroot`.
 - Binary compatibility with the 2.0.0 betas, which only matters if anyone ships against them.

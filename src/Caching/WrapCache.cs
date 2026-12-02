@@ -18,7 +18,11 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 		cache;
 
 	private MemoryCacheEntryOptions DefaultOptions =>
-		new() { Size = 1 };
+		new()
+		{
+			Size = 1,
+			AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1)
+		};
 
 	/// <inheritdoc/>
 	public Result<TValue> GetValue<TValue>(TKey key) =>

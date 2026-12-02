@@ -8,24 +8,6 @@ namespace Wrap;
 
 public readonly partial struct Maybe<T>
 {
-	#region IEither
-
-	/// <inheritdoc/>
-	bool IEither<None, T>.TryGetLeft(out None left)
-	{
-		left = default;
-		return !isSome;
-	}
-
-	/// <inheritdoc/>
-	bool IEither<None, T>.TryGetRight(out T right)
-	{
-		right = value!;
-		return isSome;
-	}
-
-	#endregion
-
 	#region TryGetValue
 
 	/// <summary>

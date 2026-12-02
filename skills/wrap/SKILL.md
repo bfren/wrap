@@ -1,6 +1,6 @@
 ---
 name: wrap
-description: Idioms for writing C# with Wrap, the functional monad library (NuGet package Wrap). Use this skill whenever code uses or should use Wrap types or functions — Result<T>, Maybe<T>, Either, Ok<T>, Failure, Some<T>, None, R.*, M.*, E.*, Monad<,>, [Failure("…")], Wrap.Extensions or Wrap.Linq — even if the user never mentions Wrap, and before writing or reviewing any such code. It lists which of several working forms the library's author prefers.
+description: Idioms for writing C# with Wrap, the functional monad library (NuGet package Wrap). Use this skill whenever code uses or should use Wrap types or functions — Result<T>, Maybe<T>, Ok<T>, Failure, Some<T>, None, R.*, M.*, Monad<,>, [Failure("…")], Wrap.Extensions or Wrap.Linq — even if the user never mentions Wrap, and before writing or reviewing any such code. It lists which of several working forms the library's author prefers.
 ---
 
 # Writing idiomatic Wrap
@@ -20,7 +20,7 @@ Wrap 2.x types are C# 15 union structs: never `null`, `default(Maybe<T>)` is `No
 | `r switch { Ok<int>(var x) => …, Failure f => … }` | `if (r is Ok<int>) … else …` with a cast | The compiler checks a `switch` covers every case. `docs/maybe-and-result.md` |
 | `flag.IsTrue()` on `Result<bool>`/`Maybe<bool>` | `flag is Ok<bool>(true)` | One call; false for `None`/`Failure`. `ResultExtensions.IsTrue.cs` |
 | `maybe.UnwrapOr(0)` / `maybe.UnwrapOrElse(() => Load())` / `result.UnwrapOrElse(f => f.Message)` | a `switch` that only supplies a fallback, or the obsolete `Unwrap(fallback)` | Rust's `unwrap_or` and `unwrap_or_else`. `Unwrap()` with no argument now throws. `docs/maybe-and-result.md` |
-| `x.Unwrap()` / `x.Expect("the port is set")`, only where a missing value is a bug | `x.Unsafe().Unwrap()` | `Unsafe()` on Maybe and Result is obsolete. Both throw `UnsafeUnwrapException`. `docs/chaining.md` |
+| `x.Unwrap()` / `x.Expect("the port is set")`, only where a missing value is a bug | `x.Unsafe().Unwrap()` | `Unsafe()` on Maybe and Result was removed in 3.0. Both throw `UnsafeUnwrapException`. `docs/chaining.md` |
 | `maybe.IsSomeAnd(x => x > 0)` / `result.IsOkAnd(x => x > 0)` | `maybe.Map(x => x > 0).IsTrue()` | One call, false for `None`/`Failure`. `MaybeExtensions.IsSomeAnd.cs` |
 
 `Match` and `switch` are equally safe now: a `switch` over a union is checked for exhaustiveness. Use `switch` for statements or several lines, `Match`/`Map`/`Bind` inside a chain.
@@ -44,7 +44,7 @@ A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Som
 
 | Prefer | Not | Why |
 |---|---|---|
-| `Inspect(x => …)`, `InspectNone(() => …)`, `InspectFailure(f => …)` | `IfSome`, `IfOk`, `IfNone`, `IfFailed` | Obsolete names, in the `Wrap.Obsolete` package. An exception thrown by the callback is ignored. `docs/chaining.md` |
+| `Inspect(x => …)`, `InspectNone(() => …)`, `InspectFailure(f => …)` | `IfSome`, `IfOk`, `IfNone`, `IfFailed` | Removed in 3.0. An exception thrown by the callback is ignored. `docs/chaining.md` |
 | `Filter(test).Map(f)` / `.Bind(f)` | `MapIf(test, f)`, `BindIf(test, f)` | Obsolete. A method that only joins two others is dropped (`docs/decisions.md`). |
 | `Bind(x => test(x) ? fTrue(x) : fFalse(x))` | `If(test, fTrue, fFalse)` | Obsolete. |
 | `Match(fNone, x => test(x) ? fTrue(x) : fFalse(x))` | `MatchIf(fNone, test, fTrue, fFalse)` | Obsolete (`fFail` for a `Result`). |
@@ -64,7 +64,7 @@ A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Som
 
 | Prefer | Not | Why |
 |---|---|---|
-| `R.True.AsTask()`, `maybe.AsTask()`, `dict.GetValueOrNone(k).AsTask()` | `Task.FromResult<Result<bool>>(true)` | `Maybe<T>`, `Result<T>` and `Either` all have `AsTask()` (and `failure.AsTask<T>()`). `Result.cs`, `Maybe.cs` |
+| `R.True.AsTask()`, `maybe.AsTask()`, `dict.GetValueOrNone(k).AsTask()` | `Task.FromResult<Result<bool>>(true)` | `Maybe<T>` and `Result<T>` both have `AsTask()` (and `failure.AsTask<T>()`). `Result.cs`, `Maybe.cs` |
 | `R.Fail<bool>(ex).AsTask()` | `Task.FromResult<Result<bool>>(R.Fail(ex))` | Same. `IsTrueAsync_Tests.cs`, `UnwrapAsync_Tests.cs` |
 | `M.NoneAsTask<T>()` | `Task.FromResult<Maybe<T>>(M.None)` | Returns a cached task: no allocation. `M.None.cs` |
 | In an `async` method, `return R.Fail(ex);` | `return await R.Fail<T>(ex).AsTask();` | `AsTask()` is only for non-`async` methods returning `Task<…>`. |
@@ -97,9 +97,9 @@ Prefer `public sealed record class Postcode : Monad<Postcode, string>;` over a h
 
 - `MatchIf` takes `fTrue` before `fFalse` now, like `If` (`maybe.MatchIf(fNone, fTest, fTrue, fFalse)`). Positional calls written for 1.x swap the branches silently.
 - `Bind`/`Map` on a list of `Maybe<T>` run on every item and keep the `None`s; use `Values()` to skip them.
-- `maybe.UnwrapOrElse(() => …)`, not `Unwrap(() => …)`, which is obsolete: `Unwrap()` now throws on `None`. Callback names are `fNone`, `fSome`, `fFail`, `fOk`, `fValue`.
-- Every name marked `[Obsolete]` lives in the `Wrap.Obsolete` package and is removed in 3.0; its warning names the replacement.
-- `Either` is a plain union in 2.x: `switch` or `Match` it, there is no `Bind`/`Map`. Create it with `E.WrapLeft`/`E.WrapRight`, not an implicit conversion.
+- `maybe.UnwrapOrElse(() => …)`, not `Unwrap(() => …)`, which was removed in 3.0: `Unwrap()` now throws on `None`. Callback names are `fNone`, `fSome`, `fFail`, `fOk`, `fValue`.
+- The names marked `[Obsolete]` in 2.x are removed in 3.0. `docs/migration-v3.md` lists each replacement.
+- There is no `Either` in 3.0: for one of two values, declare a C# `union` of your own and `switch` over it, or use `Result<T>` when one side is a failure.
 
 The full list is in `docs/migration-v2.md`.
 

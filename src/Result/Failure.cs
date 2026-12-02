@@ -17,7 +17,7 @@ namespace Wrap;
 /// <c>return R.Fail("…");</c> without specifying the value type. Use <see cref="R.Fail(string, object[])"/> to create one,
 /// and <see cref="WithMessage"/>, <see cref="WithArgs"/>, <see cref="WithContext(string, string)"/>, <see cref="WithLevel"/> and <see cref="WithKind"/> to change it.
 /// </remarks>
-public readonly partial record struct Failure : IWithException
+public readonly partial record struct Failure
 {
 	/// <summary>
 	/// Gets the failure held by <c>default(Result&lt;T&gt;)</c>.

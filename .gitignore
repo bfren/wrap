@@ -398,4 +398,5 @@ FodyWeavers.xsd
 
 # Local props
 Local.pack.props
-.claude/
+.claude/*
+!.claude/settings.json

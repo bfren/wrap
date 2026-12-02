@@ -8,25 +8,6 @@ namespace Wrap;
 
 public readonly partial struct Result<T>
 {
-	#region IEither
-
-	/// <inheritdoc/>
-	/// <remarks>
-	/// For an <see cref="Ok{T}"/>, and for <c>default(Result&lt;T&gt;)</c>, <paramref name="left"/> is a <see cref="Failure"/>
-	/// with the message <c>Uninitialised Failure</c>, as with <see cref="TryGetValue(out Failure)"/>.
-	/// </remarks>
-	bool IEither<Failure, T>.TryGetLeft(out Failure left) =>
-		TryGetValue(out left);
-
-	/// <inheritdoc/>
-	bool IEither<Failure, T>.TryGetRight(out T right)
-	{
-		right = value!;
-		return isOk;
-	}
-
-	#endregion
-
 	#region TryGetValue
 
 	/// <summary>
