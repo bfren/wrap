@@ -5,7 +5,7 @@
         }
     ],
     "settings": {
-        "dotnet.defaultSolution": "Wrap.slnx",
+        "dotnet.defaultSolution": "Wrap (v1).slnx",
         "editor.formatOnSave": true,
         "[csharp]": {
             "editor.defaultFormatter": "ms-dotnettools.csharp"

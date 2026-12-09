@@ -21,7 +21,7 @@ Published on [NuGet](https://www.nuget.org/packages/wrap/).
 dotnet restore Test.csproj
 
 # Check code style (using EditorConfig rules)
-dotnet format style -v d Wrap.slnx --no-restore
+dotnet format style -v d "Wrap (v1).slnx" --no-restore
 
 # Build solution
 dotnet build Test.csproj --no-restore --configuration Debug
@@ -49,7 +49,7 @@ The project uses [EditorConfig](https://editorconfig.org) for consistent formatt
 ### Style Checking
 Code style is enforced via `dotnet format style` in the test workflow. Always run this before committing:
 ```bash
-dotnet format style -v d Wrap.slnx --no-restore
+dotnet format style -v d "Wrap (v1).slnx" --no-restore
 ```
 
 ## Project Structure

@@ -12,6 +12,6 @@ jobs:
   test:
     uses: bfren/dotnet/.github/workflows/test.yml@main
     with:
-      solution: "Wrap.slnx"
+      solution: "Wrap (v1).slnx"
       name: Wrap
     secrets: inherit
