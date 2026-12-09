@@ -22,7 +22,14 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// The enum type when <typeparamref name="TValue"/> is an enum or a nullable enum, otherwise <see langword="null"/>.
 	/// </summary>
 	private static readonly Type? EnumType =
-		(Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue)) is { IsEnum: true } t ? t : null;
+		(Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue)) switch
+		{
+			{ } t when t.IsEnum =>
+				t,
+
+			_ =>
+				null
+		};
 
 	private static object? FNone() =>
 		null;
