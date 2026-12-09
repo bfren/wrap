@@ -40,7 +40,7 @@ public class Parse_Tests : Abstracts.IntegerParse_Tests<Parse_Tests.TestIntId, i
 	}
 
 	[Fact]
-	public void Overflow_Message_Uses_DefaultCulture_Not_CurrentCulture()
+	public void Overflow_Message_Uses_DisplayCulture_Not_CurrentCulture()
 	{
 		// Arrange
 		var handler = new IntIdTypeHandler<TestIntId>();

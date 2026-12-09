@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Wrap</RootNamespace>
-    <!-- no ICU culture data, as in apps published from the .NET AOT templates, so F.DefaultCulture must not need it -->
+    <!-- no ICU culture data, as in apps published from the .NET AOT templates, so F.DisplayCulture must not need it -->
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>

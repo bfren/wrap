@@ -12,13 +12,19 @@ namespace Wrap;
 public static partial class F
 {
 	/// <summary>
-	/// Gets or sets the culture used to format and parse strings (Wrap's fixed en-GB culture by default).
+	/// Gets or sets the culture used for text people read or type (Wrap's fixed en-GB culture by default).
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// This is one setting for the whole process, not per request or per thread. Set it once at startup to the culture
-	/// your app expects: for example, the MVC model binders use it to parse dates and numbers for every client, so
-	/// with the default <c>03/04/2026</c> is read as 3 April.
+	/// your app expects: for example, the MVC model binders use it to parse dates and numbers in forms for every
+	/// client, so with the default <c>03/04/2026</c> is read as 3 April.
+	/// </para>
+	/// <para>
+	/// It is used by <c>F.Format</c>, by <c>ToString()</c> on monads, <c>Some</c> and <c>Ok</c>, by the
+	/// <c>M.Parse*</c> functions, and in MVC by <c>TextBoxForMaybe</c>, <c>HiddenForMonad</c> and the model binders
+	/// for form values. Values a machine reads back always use <see cref="CultureInfo.InvariantCulture"/>, whatever
+	/// this is set to: typed IDs, database text read by <c>Wrap.Id.Dapper</c>, and route and query values (#232).
 	/// </para>
 	/// <para>
 	/// The default is not the operating system's en-GB (<c>CultureInfo.GetCultureInfo("en-GB")</c>): it is the
@@ -26,8 +32,8 @@ public static partial class F
 	/// works when the app runs with <c>InvariantGlobalization</c>. Its <see cref="CultureInfo.Name"/> is empty.
 	/// </para>
 	/// </remarks>
-	public static CultureInfo DefaultCulture { get; set; } =
-		CreateDefaultCulture();
+	public static CultureInfo DisplayCulture { get; set; } =
+		CreateDisplayCulture();
 
 	/// <summary>
 	/// Create Wrap's fixed en-GB culture: the invariant culture with British date, currency and percent formats.
@@ -41,7 +47,7 @@ public static partial class F
 	/// <c>am</c>/<c>pm</c> in ICU 74, and weeks start on Monday. Nothing is read from the operating system.
 	/// </remarks>
 	/// <returns>A read-only culture.</returns>
-	internal static CultureInfo CreateDefaultCulture()
+	internal static CultureInfo CreateDisplayCulture()
 	{
 		var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
 

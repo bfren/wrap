@@ -33,15 +33,15 @@ public class ParseInt16_Tests : Abstracts.Parse_Tests<short>
 
 	public static TheoryData<string> Extreme_Short_Input() =>
 		[
-			short.MinValue.ToString(F.DefaultCulture),
-			short.MaxValue.ToString(F.DefaultCulture)
+			short.MinValue.ToString(F.DisplayCulture),
+			short.MaxValue.ToString(F.DisplayCulture)
 		];
 
 	[Theory]
 	[MemberData(nameof(Valid_Integer_Input))]
 	[MemberData(nameof(Extreme_Short_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => short.Parse(s, F.DefaultCulture), M.ParseInt16, M.ParseInt16);
+		Test00(input, s => short.Parse(s, F.DisplayCulture), M.ParseInt16, M.ParseInt16);
 
 	[Theory]
 	[MemberData(nameof(Invalid_Integer_Input))]

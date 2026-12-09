@@ -7,15 +7,15 @@ public class ParseUIntPtr_Tests : Abstracts.Parse_Tests<nuint>
 {
 	public static TheoryData<string> Extreme_NUInt_Input() =>
 		[
-			nuint.MinValue.ToString(F.DefaultCulture),
-			nuint.MaxValue.ToString(F.DefaultCulture)
+			nuint.MinValue.ToString(F.DisplayCulture),
+			nuint.MaxValue.ToString(F.DisplayCulture)
 		];
 
 	[Theory]
 	[MemberData(nameof(ParseUInt16_Tests.Valid_Unsigned_Integer_Input), MemberType = typeof(ParseUInt16_Tests))]
 	[MemberData(nameof(Extreme_NUInt_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => nuint.Parse(s, F.DefaultCulture), M.ParseUIntPtr, M.ParseUIntPtr);
+		Test00(input, s => nuint.Parse(s, F.DisplayCulture), M.ParseUIntPtr, M.ParseUIntPtr);
 
 	[Theory]
 	[MemberData(nameof(ParseUInt16_Tests.Invalid_Unsigned_Integer_Input), MemberType = typeof(ParseUInt16_Tests))]

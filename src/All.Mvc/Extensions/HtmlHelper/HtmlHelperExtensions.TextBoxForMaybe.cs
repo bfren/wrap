@@ -14,10 +14,12 @@ public static partial class HtmlHelperExtensions
 	/// Output a text input holding the value of a <see cref="Maybe{T}"/> property, or nothing when it is <see cref="None"/>.
 	/// </summary>
 	/// <remarks>
-	/// The value (or for a monad such as an ID, its <see cref="IMonad.Value"/>) is written using <see cref="F.DefaultCulture"/>, the culture <see cref="MaybeModelBinder{T}"/> parses with,
-	/// so it binds back to the same value. The input is empty for <see cref="None"/> or when the view has no model, and
-	/// an empty input binds back as <see cref="None"/>. As with any MVC text box, a value in ModelState (after a failed
-	/// POST) is shown instead.
+	/// The value (or for a monad such as an ID, its <see cref="IMonad.Value"/>) is written using
+	/// <see cref="F.DisplayCulture"/>, the culture <see cref="MaybeModelBinder{T}"/> reads form values with, so a form
+	/// sent with POST binds it back to the same value. A form sent with GET puts it in the query string, which the binder
+	/// reads with the invariant culture, as ASP.NET Core does (#232). The input is empty for <see cref="None"/> or when
+	/// the view has no model, and an empty input binds back as <see cref="None"/>. As with any MVC text box, a value in
+	/// ModelState (after a failed POST) is shown instead.
 	/// </remarks>
 	/// <typeparam name="TModel">Model type.</typeparam>
 	/// <typeparam name="T">Some value type.</typeparam>
@@ -39,7 +41,7 @@ public static partial class HtmlHelperExtensions
 		{
 			// a monad prints as its record (Postcode { Value = … }), so write its inner value, which the binder reads back
 			TModel model when GetMonad(expression, model) is Some<T>(var x) =>
-				Convert.ToString(x is IMonad m ? m.Value : x, F.DefaultCulture) ?? string.Empty,
+				Convert.ToString(x is IMonad m ? m.Value : x, F.DisplayCulture) ?? string.Empty,
 
 			_ =>
 				string.Empty

@@ -1,8 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Wrap</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Common\Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- sets F.DisplayCulture for a test and restores it, in a collection that does not run in parallel -->
+    <Compile Include="..\DisplayCulture.cs" Link="DisplayCulture.cs" />
   </ItemGroup>
 </Project>

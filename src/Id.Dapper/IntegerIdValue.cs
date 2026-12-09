@@ -23,11 +23,12 @@ internal static class IntegerIdValue
 	/// </para>
 	/// <para>
 	/// Text is given to <paramref name="parse"/> first. If that fails, text that holds a whole number is read like a
-	/// <see langword="decimal"/>, using <see cref="F.DefaultCulture"/>, so <c>"42.0"</c>, <c>"1,000"</c> and
-	/// <c>"4.2E1"</c> are accepted, but <c>"42.5"</c> is rejected.
+	/// <see langword="decimal"/>, using the invariant culture whatever the app sets in <see cref="F.DisplayCulture"/>,
+	/// so <c>"42.0"</c>, <c>"1,000"</c> and <c>"4.2E1"</c> are accepted, but <c>"42.5"</c> is rejected.
 	/// </para>
 	/// <para>
-	/// Anything else (floating-point numbers and so on) is converted to a string and given to <paramref name="parse"/>.
+	/// Anything else (floating-point numbers and so on) is converted to a string using the invariant culture and
+	/// given to <paramref name="parse"/>.
 	/// </para>
 	/// </remarks>
 	/// <typeparam name="T">ID value type.</typeparam>
@@ -87,7 +88,7 @@ internal static class IntegerIdValue
 				parse(null),
 
 			_ =>
-				parse(System.Convert.ToString(value, F.DefaultCulture))
+				parse(System.Convert.ToString(value, CultureInfo.InvariantCulture))
 		};
 
 	/// <summary>
@@ -122,7 +123,7 @@ internal static class IntegerIdValue
 	/// <returns><see cref="Some{T}"/> holding the value, or <see cref="None"/> if it is not a whole number that fits.</returns>
 	private static Maybe<T> ConvertWholeText<T>(string value)
 		where T : struct, IBinaryInteger<T>, IMinMaxValue<T> =>
-		decimal.TryParse(value, NumberStyles.Float | NumberStyles.AllowThousands, F.DefaultCulture, out var x) switch
+		decimal.TryParse(value, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var x) switch
 		{
 			true when x == decimal.Truncate(x) =>
 				ConvertIfInRange<T>((Int128)x),

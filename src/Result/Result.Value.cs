@@ -119,7 +119,7 @@ public readonly partial struct Result<T>
 	private T ThrowUnwrapException(string message)
 	{
 		var failure = GetFailure();
-		throw new UnsafeUnwrapException(string.Create(F.DefaultCulture, $"{message}: {failure}"), failure.Exception);
+		throw new UnsafeUnwrapException(string.Create(F.DisplayCulture, $"{message}: {failure}"), failure.Exception);
 	}
 
 	#endregion
@@ -130,14 +130,14 @@ public readonly partial struct Result<T>
 	/// Convert the current object to a string.
 	/// </summary>
 	/// <returns>
-	/// If this is an <see cref="Ok{T}"/>, the value's string written using <see cref="F.DefaultCulture"/> (or <c>OK: {type name}</c> when that is <see langword="null"/>).
+	/// If this is an <see cref="Ok{T}"/>, the value's string written using <see cref="F.DisplayCulture"/> (or <c>OK: {type name}</c> when that is <see langword="null"/>).
 	/// If this is a <see cref="Failure"/>, its <see cref="Failure.Message"/> with the placeholders filled from <see cref="Failure.Args"/>.
 	/// </returns>
 	public override string ToString() =>
 		this switch
 		{
 			Ok<T>(var x) =>
-				Convert.ToString(x, F.DefaultCulture) switch
+				Convert.ToString(x, F.DisplayCulture) switch
 				{
 					string value =>
 						value,

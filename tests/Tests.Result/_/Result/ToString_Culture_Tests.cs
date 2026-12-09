@@ -8,7 +8,7 @@ namespace Wrap.Result_Tests;
 public class ToString_Culture_Tests
 {
 	[Fact]
-	public void Uses_DefaultCulture_Not_CurrentCulture()
+	public void Uses_DisplayCulture_Not_CurrentCulture()
 	{
 		// Arrange
 		var current = CultureInfo.CurrentCulture;

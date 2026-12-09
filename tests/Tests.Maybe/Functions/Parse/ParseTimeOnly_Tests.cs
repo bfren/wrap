@@ -27,7 +27,7 @@ public class ParseTimeOnly_Tests : Abstracts.Parse_Tests<TimeOnly>
 	[Theory]
 	[MemberData(nameof(Valid_TimeOnly_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => TimeOnly.Parse(s, F.DefaultCulture), M.ParseTimeOnly, M.ParseTimeOnly);
+		Test00(input, s => TimeOnly.Parse(s, F.DisplayCulture), M.ParseTimeOnly, M.ParseTimeOnly);
 
 	[Theory]
 	[MemberData(nameof(Invalid_TimeOnly_Input))]

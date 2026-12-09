@@ -19,9 +19,9 @@ public abstract record class LongId<TId>() : Id<TId, long>(0L), ILongId<TId>, IS
 	/// Parse <paramref name="s"/> as a <typeparamref name="TId"/>.
 	/// </summary>
 	/// <remarks>
-	/// <paramref name="provider"/> is ignored: the value is always read with <see cref="F.DefaultCulture"/>, as Wrap's
-	/// other parsers do. ASP.NET Core calls <see cref="TryParse(string, IFormatProvider, out TId)"/> to bind an ID from a
-	/// route or query string.
+	/// <paramref name="provider"/> is ignored: the value is always read with the invariant culture, so an ID reads
+	/// the same whatever culture the app sets in <see cref="F.DisplayCulture"/> (#232). ASP.NET Core calls
+	/// <see cref="TryParse(string, IFormatProvider, out TId)"/> to bind an ID from a route or query string.
 	/// </remarks>
 	/// <param name="s">String to parse.</param>
 	/// <param name="provider">Ignored.</param>

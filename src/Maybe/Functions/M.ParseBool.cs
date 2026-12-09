@@ -11,7 +11,7 @@ public static partial class M
 	/// Attempt to parse <paramref name="input"/>.
 	/// </summary>
 	/// <remarks>
-	/// Culture-sensitive values (numbers, dates and times) are parsed using <see cref="F.DefaultCulture"/>.
+	/// Culture-sensitive values (numbers, dates and times) are parsed using <see cref="F.DisplayCulture"/>.
 	/// </remarks>
 	/// <param name="input">Input value.</param>
 	/// <returns>The parsed value on success, otherwise <see cref="Wrap.None"/>.</returns>

@@ -7,15 +7,15 @@ public class ParseDecimal_Tests : Abstracts.Parse_Tests<decimal>
 {
 	public static TheoryData<string> Extreme_Decimal_Input() =>
 		[
-			decimal.MinValue.ToString(F.DefaultCulture),
-			decimal.MaxValue.ToString(F.DefaultCulture)
+			decimal.MinValue.ToString(F.DisplayCulture),
+			decimal.MaxValue.ToString(F.DisplayCulture)
 		];
 
 	[Theory]
 	[MemberData(nameof(ParseSingle_Tests.Valid_Float_Input), MemberType = typeof(ParseSingle_Tests))]
 	[MemberData(nameof(Extreme_Decimal_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => decimal.Parse(s, F.DefaultCulture), M.ParseDecimal, M.ParseDecimal);
+		Test00(input, s => decimal.Parse(s, F.DisplayCulture), M.ParseDecimal, M.ParseDecimal);
 
 	[Theory]
 	[MemberData(nameof(ParseSingle_Tests.Invalid_Float_Input), MemberType = typeof(ParseSingle_Tests))]

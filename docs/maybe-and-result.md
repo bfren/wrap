@@ -11,14 +11,14 @@ var fromNullable = M.Wrap(Lookup("x"));   // a null value becomes None
 var age = M.ParseInt32("42");             // Some(42); "abc" gives None
 ```
 
-There is an `M.Parse…` function for each number type, `bool`, `char`, `Guid`, `DateTime` and `DateTimeOffset`. They all use `F.DefaultCulture`. `M.ParseEnum<DayOfWeek>("Monday")` reads a member name, which is case-sensitive, or its number, and gives `None` for anything that isn't a member. A list such as `"Read, Write"` is read only for a `[Flags]` enum.
+There is an `M.Parse…` function for each number type, `bool`, `char`, `Guid`, `DateTime` and `DateTimeOffset`. They all use `F.DisplayCulture`, as they read what people type: for text a machine wrote, call the type's own `TryParse` with `CultureInfo.InvariantCulture`. `M.ParseEnum<DayOfWeek>("Monday")` reads a member name, which is case-sensitive, or its number, and gives `None` for anything that isn't a member. A list such as `"Read, Write"` is read only for a `[Flags]` enum.
 
 ## Result
 
 ```csharp
 Result<int> ok = 42;                                         // Ok(42)
 Result<int> failed = R.Fail("Age {Age} is too high", 200);   // a Failure
-var parsed = R.Try(() => int.Parse("42", F.DefaultCulture)); // an exception becomes a Failure
+var parsed = R.Try(() => int.Parse("42", F.DisplayCulture)); // an exception becomes a Failure
 ```
 
 `R.Ok()` is a `Result<bool>` holding `true`, for "it worked" when there is no value to return.

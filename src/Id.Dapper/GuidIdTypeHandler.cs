@@ -3,6 +3,7 @@
 
 using System;
 using System.Data;
+using System.Globalization;
 using Wrap.Ids;
 
 namespace Wrap.Dapper;
@@ -35,7 +36,7 @@ public sealed class GuidIdTypeHandler<T>() : IdTypeHandler<T, Guid>(DbType.Guid)
 					new Guid(bytes),
 
 				_ =>
-					M.ParseGuid(Convert.ToString(value, F.DefaultCulture)) switch
+					M.ParseGuid(Convert.ToString(value, CultureInfo.InvariantCulture)) switch
 					{
 						Some<Guid>(var x) =>
 							x,

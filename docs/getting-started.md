@@ -39,10 +39,12 @@ var greeting = GetUser(1)
 
 ## Set the culture once
 
-Wrap formats and parses numbers and dates with `F.DefaultCulture`, never the server's culture, so output is the same on every machine. Unless you change it, it is Wrap's own fixed en-GB culture, which needs no culture data from the operating system and so also works with `InvariantGlobalization`. Set it once at startup:
+Wrap formats and parses text that people read or type with `F.DisplayCulture`, never the server's culture, so output is the same on every machine. Unless you change it, it is Wrap's own fixed en-GB culture, which needs no culture data from the operating system and so also works with `InvariantGlobalization`. Set it once at startup:
 
 ```csharp
-F.DefaultCulture = CultureInfo.GetCultureInfo("en-US");
+F.DisplayCulture = CultureInfo.GetCultureInfo("en-US");
 ```
+
+Values a machine reads back, such as typed IDs, database text and route or query values, always use the invariant culture, whatever you set here.
 
 Next: [Maybe and Result](maybe-and-result.md).
