@@ -97,7 +97,7 @@ public class TryParse_Tests
 	}
 
 	[Fact]
-	public void Ignores_Provider__Uses_DefaultCulture()
+	public void Ignores_Provider__Uses_InvariantCulture()
 	{
 		// a culture whose negative sign is not '-' would reject this if the provider were used
 		var provider = new System.Globalization.CultureInfo("en-GB") { NumberFormat = { NegativeSign = "~" } };

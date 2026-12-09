@@ -1,6 +1,8 @@
 // Wrap: Unit Tests
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
+using System.Globalization;
+
 namespace Wrap.Dapper.IntegerIdValue_Tests;
 
 public class Convert_Tests
@@ -125,7 +127,7 @@ public class Convert_Tests
 		_ = IntegerIdValue.Convert(input, parse);
 
 		// Assert
-		parse.Received(1).Invoke(Convert.ToString(input, F.DefaultCulture));
+		parse.Received(1).Invoke(Convert.ToString(input, CultureInfo.InvariantCulture));
 	}
 
 	[Fact]
@@ -139,7 +141,7 @@ public class Convert_Tests
 		_ = IntegerIdValue.Convert(input, parse);
 
 		// Assert
-		parse.Received(1).Invoke(Convert.ToString(input, F.DefaultCulture));
+		parse.Received(1).Invoke(Convert.ToString(input, CultureInfo.InvariantCulture));
 	}
 
 	[Fact]
