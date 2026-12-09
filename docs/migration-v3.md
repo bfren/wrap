@@ -1,6 +1,6 @@
 # Moving from Wrap 2.x to 3.0
 
-Wrap 3 removes every name marked `[Obsolete]` in 2.x, and `Either`. Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
+Wrap 3 removes every name marked `[Obsolete]` in 2.x, and `Either`, and renames `F.DefaultCulture` (see [Culture](#culture)). Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
 
 A library built against Wrap 2.x that calls one of these names must be rebuilt, or it throws `MissingMethodException` when the call runs.
 
@@ -53,3 +53,9 @@ The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)
 | `FilterBind(fTest, f)` | `Values().Where(fTest).Select(f).Values()` |
 
 `FilterMap(f)` with one callback is not removed: it runs `f`, which returns a `Maybe`, on any list.
+
+## Culture
+
+`F.DefaultCulture` is now `F.DisplayCulture`, and it is only for text people read or type: `F.Format`, `ToString()`, `M.Parse…`, `TextBoxForMaybe`, `HiddenForMonad` and form values in the MVC binders. Rename it where you set it. There is no `[Obsolete]` alias in 2.x, so the compiler gives CS0117 rather than CS0618.
+
+Values a machine reads back now always use the invariant culture, whatever you set: typed IDs (`Parse`, `TryParse` and ASP.NET Core binding), `Wrap.Id.Dapper` reading database text, and route and query values in the MVC binders. With the default culture nothing changes. If you set your own culture, such as `de-DE`, an ID in a URL or the database is no longer read with it, so `"42.5"` is rejected rather than read as 425 (#232).

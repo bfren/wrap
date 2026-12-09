@@ -27,7 +27,7 @@ app.MapGet("/users/{id}", (UserId id) => id.Value);
 
 - A value that doesn't parse gives a 400.
 - Declare the parameter as `UserId?` to make it optional: a missing value binds as `null`.
-- Values are read with `F.DefaultCulture`, whatever culture ASP.NET Core passes in.
+- Values are read with the invariant culture, whatever culture ASP.NET Core passes in or the app sets in `F.DisplayCulture`.
 - `UserId.Parse("42", null)` and `UserId.TryParse(input, null, out var id)` work anywhere else, and take a `string` or a `ReadOnlySpan<char>`.
 
 ## Dapper
