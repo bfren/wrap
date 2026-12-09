@@ -31,7 +31,7 @@ public class TextBoxForMaybe_Tests
 	}
 
 	[Fact]
-	public void Some__Calls_TextBox__With_Value_In_DefaultCulture()
+	public void Some__Calls_TextBox__With_Value_In_DisplayCulture()
 	{
 		// Arrange
 		var (htmlHelper, _, name) = Setup(new() { Amount = 1.5m });
@@ -40,7 +40,7 @@ public class TextBoxForMaybe_Tests
 		_ = htmlHelper.TextBoxForMaybe(x => x.Amount);
 
 		// Assert
-		htmlHelper.Received().TextBox(name, 1.5m.ToString(F.DefaultCulture), null, null);
+		htmlHelper.Received().TextBox(name, 1.5m.ToString(F.DisplayCulture), null, null);
 	}
 
 	[Fact]
@@ -80,7 +80,7 @@ public class TextBoxForMaybe_Tests
 		_ = htmlHelper.TextBoxForMaybe(x => x.Amount, attributes);
 
 		// Assert
-		htmlHelper.Received().TextBox(name, 42m.ToString(F.DefaultCulture), null, attributes);
+		htmlHelper.Received().TextBox(name, 42m.ToString(F.DisplayCulture), null, attributes);
 	}
 
 	[Fact]

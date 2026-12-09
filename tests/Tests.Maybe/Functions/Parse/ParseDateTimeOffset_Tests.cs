@@ -10,7 +10,7 @@ public class ParseDateTimeOffset_Tests : Abstracts.Parse_Tests<DateTimeOffset>
 	[Theory]
 	[MemberData(nameof(ParseDateTime_Tests.Valid_DateTime_Input), MemberType = typeof(ParseDateTime_Tests))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => DateTimeOffset.Parse(s, F.DefaultCulture, DateTimeStyles.AssumeUniversal), M.ParseDateTimeOffset, M.ParseDateTimeOffset);
+		Test00(input, s => DateTimeOffset.Parse(s, F.DisplayCulture, DateTimeStyles.AssumeUniversal), M.ParseDateTimeOffset, M.ParseDateTimeOffset);
 
 	[Theory]
 	[MemberData(nameof(ParseDateTime_Tests.Invalid_DateTime_Input), MemberType = typeof(ParseDateTime_Tests))]

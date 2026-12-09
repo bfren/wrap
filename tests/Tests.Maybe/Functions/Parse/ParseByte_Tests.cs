@@ -31,7 +31,7 @@ public class ParseByte_Tests : Abstracts.Parse_Tests<byte>
 	[Theory]
 	[MemberData(nameof(Valid_Byte_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => byte.Parse(s, F.DefaultCulture), M.ParseByte, M.ParseByte);
+		Test00(input, s => byte.Parse(s, F.DisplayCulture), M.ParseByte, M.ParseByte);
 
 	[Theory]
 	[MemberData(nameof(Invalid_Byte_Input))]

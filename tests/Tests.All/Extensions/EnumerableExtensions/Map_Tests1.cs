@@ -57,13 +57,13 @@ public partial class Map_Tests
 				var list = new[] { R.Wrap(v0), R.Wrap(v1), R.Wrap(v2) };
 
 				// Act
-				var result = list.Map(x => x.ToLower(F.DefaultCulture));
+				var result = list.Map(x => x.ToLower(F.DisplayCulture));
 
 				// Assert
 				Assert.Collection(result,
-					x => Assert.Equal(v0.ToLower(F.DefaultCulture), x),
-					x => Assert.Equal(v1.ToLower(F.DefaultCulture), x),
-					x => Assert.Equal(v2.ToLower(F.DefaultCulture), x)
+					x => Assert.Equal(v0.ToLower(F.DisplayCulture), x),
+					x => Assert.Equal(v1.ToLower(F.DisplayCulture), x),
+					x => Assert.Equal(v2.ToLower(F.DisplayCulture), x)
 				);
 			}
 		}

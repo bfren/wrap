@@ -102,7 +102,7 @@ public class HiddenForMonad_Tests
 	}
 
 	[Fact]
-	public void Uses_DefaultCulture_Not_CurrentCulture()
+	public void Uses_DisplayCulture_Not_CurrentCulture()
 	{
 		// Arrange
 		var model = new PriceModel { Price = new Price() };

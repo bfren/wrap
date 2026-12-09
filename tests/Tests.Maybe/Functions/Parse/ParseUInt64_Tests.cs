@@ -7,15 +7,15 @@ public class ParseUInt64_Tests : Abstracts.Parse_Tests<ulong>
 {
 	public static TheoryData<string> Extreme_ULong_Input() =>
 		[
-			ulong.MinValue.ToString(F.DefaultCulture),
-			ulong.MaxValue.ToString(F.DefaultCulture)
+			ulong.MinValue.ToString(F.DisplayCulture),
+			ulong.MaxValue.ToString(F.DisplayCulture)
 		];
 
 	[Theory]
 	[MemberData(nameof(ParseUInt16_Tests.Valid_Unsigned_Integer_Input), MemberType = typeof(ParseUInt16_Tests))]
 	[MemberData(nameof(Extreme_ULong_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => ulong.Parse(s, F.DefaultCulture), M.ParseUInt64, M.ParseUInt64);
+		Test00(input, s => ulong.Parse(s, F.DisplayCulture), M.ParseUInt64, M.ParseUInt64);
 
 	[Theory]
 	[MemberData(nameof(ParseUInt16_Tests.Invalid_Unsigned_Integer_Input), MemberType = typeof(ParseUInt16_Tests))]

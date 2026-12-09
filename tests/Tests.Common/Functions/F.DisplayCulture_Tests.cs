@@ -5,7 +5,7 @@ using System.Globalization;
 
 namespace Wrap.F_Tests;
 
-public class DefaultCulture_Tests
+public class DisplayCulture_Tests
 {
 	private static readonly DateTime Date =
 		new(2026, 4, 3, 14, 5, 6);
@@ -14,7 +14,7 @@ public class DefaultCulture_Tests
 	public void Is_Read_Only()
 	{
 		// Arrange
-		var culture = F.CreateDefaultCulture();
+		var culture = F.CreateDisplayCulture();
 
 		// Act
 		var result = culture.IsReadOnly;
@@ -27,7 +27,7 @@ public class DefaultCulture_Tests
 	public void Short_Date__Parses_Day_First()
 	{
 		// Arrange
-		var culture = F.CreateDefaultCulture();
+		var culture = F.CreateDisplayCulture();
 
 		// Act
 		var result = DateTime.Parse("03/04/2026", culture);
@@ -51,7 +51,7 @@ public class DefaultCulture_Tests
 	public void Dates__Use_British_Patterns(string format, string expected)
 	{
 		// Arrange
-		var culture = F.CreateDefaultCulture();
+		var culture = F.CreateDisplayCulture();
 
 		// Act
 		var result = Date.ToString(format, culture);
@@ -64,7 +64,7 @@ public class DefaultCulture_Tests
 	public void September__Is_Sep_Not_Sept()
 	{
 		// Arrange
-		var culture = F.CreateDefaultCulture();
+		var culture = F.CreateDisplayCulture();
 
 		// Act
 		var result = new DateTime(2026, 9, 1).ToString("d MMM yyyy", culture);
@@ -77,7 +77,7 @@ public class DefaultCulture_Tests
 	public void Week__Starts_On_Sunday_With_First_Four_Day_Week()
 	{
 		// Arrange
-		var culture = F.CreateDefaultCulture();
+		var culture = F.CreateDisplayCulture();
 
 		// Act
 		var first = culture.DateTimeFormat.FirstDayOfWeek;
@@ -99,7 +99,7 @@ public class DefaultCulture_Tests
 	public void Numbers__Use_British_Patterns(string format, double value, string expected)
 	{
 		// Arrange
-		var culture = F.CreateDefaultCulture();
+		var culture = F.CreateDisplayCulture();
 
 		// Act
 		var result = value.ToString(format, culture);
@@ -115,7 +115,7 @@ public class DefaultCulture_Tests
 	public void Infinity_And_NaN__Use_Invariant_Symbols(double value, string expected)
 	{
 		// Arrange
-		var culture = F.CreateDefaultCulture();
+		var culture = F.CreateDisplayCulture();
 
 		// Act
 		var result = value.ToString(culture);

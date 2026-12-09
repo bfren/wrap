@@ -10,7 +10,7 @@ public class Format_Culture_Tests
 	[Theory]
 	[InlineData("{0}", "1.5")]
 	[InlineData("{0:0.00}", "1.50")]
-	public void Single_Value__Uses_DefaultCulture_Not_CurrentCulture(string format, string expected)
+	public void Single_Value__Uses_DisplayCulture_Not_CurrentCulture(string format, string expected)
 	{
 		// Arrange
 		var current = CultureInfo.CurrentCulture;

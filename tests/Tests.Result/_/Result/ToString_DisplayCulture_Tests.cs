@@ -8,7 +8,7 @@ namespace Wrap.Result_Tests;
 public class ToString_DisplayCulture_Tests
 {
 	[Fact]
-	public void Uses_DefaultCulture()
+	public void Uses_DisplayCulture()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();

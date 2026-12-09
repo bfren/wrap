@@ -9,7 +9,7 @@ namespace Wrap.Maybe_Tests;
 public class ToString_DisplayCulture_Tests
 {
 	[Fact]
-	public void Uses_DefaultCulture()
+	public void Uses_DisplayCulture()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
@@ -26,7 +26,7 @@ public class ToString_DisplayCulture_Tests
 	[Theory]
 	[InlineData("1,5", 1.5)]
 	[InlineData("1.500", 1500)]
-	public void ParseDecimal__Uses_DefaultCulture(string input, double expected)
+	public void ParseDecimal__Uses_DisplayCulture(string input, double expected)
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
@@ -39,7 +39,7 @@ public class ToString_DisplayCulture_Tests
 	}
 
 	[Fact]
-	public void ParseInt32__Uses_DefaultCulture()
+	public void ParseInt32__Uses_DisplayCulture()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();

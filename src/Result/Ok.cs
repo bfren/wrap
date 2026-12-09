@@ -18,10 +18,10 @@ namespace Wrap;
 /// <param name="Value">Ok value.</param>
 public readonly record struct Ok<T>(T Value) : IMonad<T>
 {
-	// print the value using F.DefaultCulture, as everywhere else, not the current culture
+	// print the value using F.DisplayCulture, not the current culture, as it is text for people
 	private bool PrintMembers(StringBuilder builder)
 	{
-		_ = builder.Append("Value = ").Append(Convert.ToString(Value, F.DefaultCulture));
+		_ = builder.Append("Value = ").Append(Convert.ToString(Value, F.DisplayCulture));
 		return true;
 	}
 }

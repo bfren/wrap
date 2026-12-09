@@ -7,8 +7,8 @@ public class ParseDouble_Tests : Abstracts.Parse_Tests<double>
 {
 	public static TheoryData<string> Extreme_Double_Input() =>
 		[
-			double.MinValue.ToString(F.DefaultCulture),
-			double.MaxValue.ToString(F.DefaultCulture)
+			double.MinValue.ToString(F.DisplayCulture),
+			double.MaxValue.ToString(F.DisplayCulture)
 		];
 
 	[Theory]
@@ -16,7 +16,7 @@ public class ParseDouble_Tests : Abstracts.Parse_Tests<double>
 	[MemberData(nameof(ParseSingle_Tests.Valid_Float_Exponential_Input), MemberType = typeof(ParseSingle_Tests))]
 	[MemberData(nameof(Extreme_Double_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => double.Parse(s, F.DefaultCulture), M.ParseDouble, M.ParseDouble);
+		Test00(input, s => double.Parse(s, F.DisplayCulture), M.ParseDouble, M.ParseDouble);
 
 	[Theory]
 	[MemberData(nameof(ParseSingle_Tests.Invalid_Float_Input), MemberType = typeof(ParseSingle_Tests))]

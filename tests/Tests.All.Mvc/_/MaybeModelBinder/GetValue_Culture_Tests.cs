@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 namespace Wrap.Mvc.MaybeModelBinder_Tests;
 
 // ASP.NET Core gives route and query values the invariant culture, and form values the current culture: the binder
-// reads the first with the invariant culture and the second with F.DefaultCulture (#232)
+// reads the first with the invariant culture and the second with F.DisplayCulture (#232)
 public class GetValue_Culture_Tests
 {
 	[Collection(nameof(DisplayCultureCollection))]
@@ -33,7 +33,7 @@ public class GetValue_Culture_Tests
 	public class From_Form : MaybeModelBinder_Tests<decimal>
 	{
 		[Fact]
-		public void Reads_With_DefaultCulture()
+		public void Reads_With_DisplayCulture()
 		{
 			// Arrange
 			using var culture = new DisplayCultureScope();

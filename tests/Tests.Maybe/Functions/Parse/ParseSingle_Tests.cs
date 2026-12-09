@@ -41,8 +41,8 @@ public class ParseSingle_Tests : Abstracts.Parse_Tests<float>
 
 	public static TheoryData<string> Extreme_Single_Input() =>
 		[
-			float.MinValue.ToString(F.DefaultCulture),
-			float.MaxValue.ToString(F.DefaultCulture)
+			float.MinValue.ToString(F.DisplayCulture),
+			float.MaxValue.ToString(F.DisplayCulture)
 		];
 
 	[Theory]
@@ -50,7 +50,7 @@ public class ParseSingle_Tests : Abstracts.Parse_Tests<float>
 	[MemberData(nameof(Valid_Float_Exponential_Input))]
 	[MemberData(nameof(Extreme_Single_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => float.Parse(s, F.DefaultCulture), M.ParseSingle, M.ParseSingle);
+		Test00(input, s => float.Parse(s, F.DisplayCulture), M.ParseSingle, M.ParseSingle);
 
 	[Theory]
 	[MemberData(nameof(Invalid_Float_Input))]

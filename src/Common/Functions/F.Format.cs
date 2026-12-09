@@ -26,7 +26,7 @@ public static partial class F
 	/// with that name (an exact match first, otherwise ignoring case), looked up on <typeparamref name="T"/> rather than the runtime type. A placeholder with no matching value is left in place.
 	/// </para>
 	/// <para>
-	/// Format specifiers (<c>{A:0.00}</c>) use <see cref="DefaultCulture"/>. Braces outside placeholders are kept as written,
+	/// Format specifiers (<c>{A:0.00}</c>) use <see cref="DisplayCulture"/>. Braces outside placeholders are kept as written,
 	/// and <c>{{name}}</c> is literal text. Alignment (<c>{A,3}</c>) and mixed numbered and named placeholders are not supported.
 	/// This method never throws: unsupported or invalid input, or a property getter that throws, returns <paramref name="formatString"/> unchanged.
 	/// </para>
@@ -85,7 +85,7 @@ public static partial class F
 				// This is the value inside the braces, e.g. "0" in "{0}" or "A" in "{A}"
 				// Remove any @ symbols from the start - used by Serilog to denote an object format but breaks the following
 				var template = m.Groups["template"].Value.TrimStart('@');
-				_ = int.TryParse(template, NumberStyles.Integer, DefaultCulture, out var templateNumber);
+				_ = int.TryParse(template, NumberStyles.Integer, DisplayCulture, out var templateNumber);
 
 				var value = GetValue(source, template, templateNumber, numberedTemplates, ref replaceIndex);
 
@@ -94,7 +94,7 @@ public static partial class F
 				return before + value switch
 				{
 					IFormattable x =>
-						x.ToString(format, DefaultCulture),
+						x.ToString(format, DisplayCulture),
 
 					{ } x =>
 						x.ToString(),
@@ -149,7 +149,7 @@ public static partial class F
 			{
 				try
 				{
-					return string.Format(DefaultCulture, formatString, [.. arr]);
+					return string.Format(DisplayCulture, formatString, [.. arr]);
 				}
 				catch (Exception)
 				{
@@ -208,7 +208,7 @@ public static partial class F
 		foreach (Match m in TemplateMatcherRegex().Matches(formatString))
 		{
 			// skip escaped braces, e.g. '{{name}}', which are text and not placeholders
-			if (m.Groups["template"].Success && m.Groups["start"].Captures.Count % 2 == 1 && !int.TryParse(m.Groups["template"].Value.TrimStart('@'), NumberStyles.Integer, DefaultCulture, out _))
+			if (m.Groups["template"].Success && m.Groups["start"].Captures.Count % 2 == 1 && !int.TryParse(m.Groups["template"].Value.TrimStart('@'), NumberStyles.Integer, DisplayCulture, out _))
 			{
 				return false;
 			}

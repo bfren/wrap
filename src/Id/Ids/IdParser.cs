@@ -3,6 +3,7 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 
 namespace Wrap.Ids;
 
@@ -12,7 +13,7 @@ namespace Wrap.Ids;
 internal static class IdParser
 {
 	/// <summary>
-	/// Parse <paramref name="s"/> as a <typeparamref name="TId"/>, using <see cref="F.DefaultCulture"/>.
+	/// Parse <paramref name="s"/> as a <typeparamref name="TId"/>, using <see cref="CultureInfo.InvariantCulture"/>.
 	/// </summary>
 	/// <typeparam name="TId">ID type.</typeparam>
 	/// <typeparam name="TValue">ID value type.</typeparam>
@@ -28,11 +29,11 @@ internal static class IdParser
 				id,
 
 			false =>
-				throw new FormatException(string.Create(F.DefaultCulture, $"'{s}' is not a valid {typeof(TId).Name}."))
+				throw new FormatException(string.Create(CultureInfo.InvariantCulture, $"'{s}' is not a valid {typeof(TId).Name}."))
 		};
 
 	/// <summary>
-	/// Try to parse <paramref name="s"/> as a <typeparamref name="TId"/>, using <see cref="F.DefaultCulture"/>.
+	/// Try to parse <paramref name="s"/> as a <typeparamref name="TId"/>, using <see cref="CultureInfo.InvariantCulture"/>.
 	/// </summary>
 	/// <typeparam name="TId">ID type.</typeparam>
 	/// <typeparam name="TValue">ID value type.</typeparam>
@@ -59,7 +60,7 @@ internal static class IdParser
 		where TId : Id<TId, TValue>, new()
 		where TValue : struct, ISpanParsable<TValue>
 	{
-		if (TValue.TryParse(s, F.DefaultCulture, out var value))
+		if (TValue.TryParse(s, CultureInfo.InvariantCulture, out var value))
 		{
 			result = Monad<TId, TValue>.Wrap(value);
 			return true;

@@ -7,15 +7,15 @@ public class ParseInt64_Tests : Abstracts.Parse_Tests<long>
 {
 	public static TheoryData<string> Extreme_Long_Input() =>
 		[
-			long.MinValue.ToString(F.DefaultCulture),
-			long.MaxValue.ToString(F.DefaultCulture)
+			long.MinValue.ToString(F.DisplayCulture),
+			long.MaxValue.ToString(F.DisplayCulture)
 		];
 
 	[Theory]
 	[MemberData(nameof(ParseInt16_Tests.Valid_Integer_Input), MemberType = typeof(ParseInt16_Tests))]
 	[MemberData(nameof(Extreme_Long_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => long.Parse(s, F.DefaultCulture), M.ParseInt64, M.ParseInt64);
+		Test00(input, s => long.Parse(s, F.DisplayCulture), M.ParseInt64, M.ParseInt64);
 
 	[Theory]
 	[MemberData(nameof(ParseInt16_Tests.Invalid_Integer_Input), MemberType = typeof(ParseInt16_Tests))]

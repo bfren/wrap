@@ -100,7 +100,7 @@ public static class Snippets
 			.Map(user => $"Hello, {user.Name}!")
 			.UnwrapOrElse(failure => failure.Message);
 
-		F.DefaultCulture = CultureInfo.GetCultureInfo("en-US");
+		F.DisplayCulture = CultureInfo.GetCultureInfo("en-US");
 
 		GC.KeepAlive(greeting);
 	}
@@ -116,7 +116,7 @@ public static class Snippets
 
 		Result<int> ok = 42;                                         // Ok(42)
 		Result<int> failed = R.Fail("Age {Age} is too high", 200);   // a Failure
-		var parsed = R.Try(() => int.Parse("42", F.DefaultCulture)); // an exception becomes a Failure
+		var parsed = R.Try(() => int.Parse("42", F.DisplayCulture)); // an exception becomes a Failure
 
 		var text = parsed switch
 		{

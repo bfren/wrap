@@ -32,7 +32,7 @@ public class DisplayCulture_Tests
 	}
 
 	[Fact]
-	public void HiddenForMonad__Uses_DefaultCulture()
+	public void HiddenForMonad__Uses_DisplayCulture()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
@@ -47,7 +47,7 @@ public class DisplayCulture_Tests
 	}
 
 	[Fact]
-	public void TextBoxForMaybe__Uses_DefaultCulture()
+	public void TextBoxForMaybe__Uses_DisplayCulture()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();

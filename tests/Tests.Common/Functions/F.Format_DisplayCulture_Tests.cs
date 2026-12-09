@@ -11,7 +11,7 @@ public class Format_DisplayCulture_Tests
 	[InlineData("{0}", 1.5, "1,5")]
 	[InlineData("{0:0.00}", 1.5, "1,50")]
 	[InlineData("{0:N0}", 1500, "1.500")]
-	public void Uses_DefaultCulture(string format, double value, string expected)
+	public void Uses_DisplayCulture(string format, double value, string expected)
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
@@ -24,7 +24,7 @@ public class Format_DisplayCulture_Tests
 	}
 
 	[Fact]
-	public void Named_Placeholder__Uses_DefaultCulture()
+	public void Named_Placeholder__Uses_DisplayCulture()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
@@ -42,7 +42,7 @@ public class Format_DisplayCulture_Tests
 public class Monad_ToString_DisplayCulture_Tests
 {
 	[Fact]
-	public void Uses_DefaultCulture()
+	public void Uses_DisplayCulture()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();

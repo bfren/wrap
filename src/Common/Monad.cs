@@ -47,7 +47,7 @@ public abstract record class Monad<TMonad, TValue> : IMonad<TMonad, TValue>
 	/// <returns><see langword="true"/>, because a member is always written.</returns>
 	protected virtual bool PrintMembers(StringBuilder builder)
 	{
-		_ = builder.Append(nameof(Value)).Append(" = ").Append(Convert.ToString(wrapped, F.DefaultCulture));
+		_ = builder.Append(nameof(Value)).Append(" = ").Append(Convert.ToString(wrapped, F.DisplayCulture));
 		return true;
 	}
 

@@ -9,7 +9,7 @@ namespace Wrap.Ids.Parse_Tests;
 public class Parse_Culture_Tests
 {
 	[Fact]
-	public void TryParse__Ignores_DefaultCulture()
+	public void TryParse__Ignores_DisplayCulture()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
@@ -23,7 +23,7 @@ public class Parse_Culture_Tests
 	}
 
 	[Fact]
-	public void TryParse_Span__Ignores_DefaultCulture()
+	public void TryParse_Span__Ignores_DisplayCulture()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
@@ -37,7 +37,7 @@ public class Parse_Culture_Tests
 	}
 
 	[Fact]
-	public void Parse__Ignores_DefaultCulture()
+	public void Parse__Ignores_DisplayCulture()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
@@ -52,7 +52,7 @@ public class Parse_Culture_Tests
 	[Theory]
 	[InlineData("1000")]
 	[InlineData("+1000")]
-	public void Whole_Number__Reads_The_Same_In_Any_DefaultCulture(string input)
+	public void Whole_Number__Reads_The_Same_In_Any_DisplayCulture(string input)
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
@@ -69,7 +69,7 @@ public class Parse_Culture_Tests
 	[InlineData("1,000")]
 	[InlineData("1.000")]
 	[InlineData("~7")]
-	public void Text_In_DefaultCulture_Format__Returns_False(string input)
+	public void Text_In_DisplayCulture_Format__Returns_False(string input)
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();

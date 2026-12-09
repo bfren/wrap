@@ -15,7 +15,10 @@ public static partial class HtmlHelperExtensions
 	/// Output a hidden HTML input holding the value of a monad property.
 	/// </summary>
 	/// <remarks>
-	/// The input value is the string of <see cref="IMonad.Value"/>, written using <see cref="F.DefaultCulture"/>, or empty when the view has no model or the monad is <see langword="null"/>.
+	/// The input value is the string of <see cref="IMonad.Value"/>, written using <see cref="F.DisplayCulture"/>, or empty
+	/// when the view has no model or the monad is <see langword="null"/>. A form sent with POST binds it back to the same
+	/// value, as the model binders read form values with <see cref="F.DisplayCulture"/>. A form sent with GET puts it in
+	/// the query string, which they read with the invariant culture, as ASP.NET Core does (#232).
 	/// A plain property expression (<c>x => x.Id</c>) is read by reflection; anything else is compiled on each call.
 	/// </remarks>
 	/// <typeparam name="TModel">Model type.</typeparam>
@@ -33,7 +36,7 @@ public static partial class HtmlHelperExtensions
 		var value = @this.ViewData.Model switch
 		{
 			TModel model =>
-				Convert.ToString(GetMonad(expression, model)?.Value, F.DefaultCulture),
+				Convert.ToString(GetMonad(expression, model)?.Value, F.DisplayCulture),
 
 			_ =>
 				null

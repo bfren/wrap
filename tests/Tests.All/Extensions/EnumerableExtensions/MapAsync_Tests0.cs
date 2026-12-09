@@ -66,7 +66,7 @@ public partial class MapAsync_Tests
 				var v1 = Rnd.Str;
 				var v2 = Rnd.Str;
 				IEnumerable<Maybe<string>> list = [v0, v1, v2];
-				static string map(string x) => x.ToLower(F.DefaultCulture);
+				static string map(string x) => x.ToLower(F.DisplayCulture);
 
 				// Act
 				var r0 = await list.MapAsync(async x => map(x));
@@ -75,19 +75,19 @@ public partial class MapAsync_Tests
 
 				// Assert
 				Assert.Collection(r0,
-					x => x.AssertSome(v0.ToLower(F.DefaultCulture)),
-					x => x.AssertSome(v1.ToLower(F.DefaultCulture)),
-					x => x.AssertSome(v2.ToLower(F.DefaultCulture))
+					x => x.AssertSome(v0.ToLower(F.DisplayCulture)),
+					x => x.AssertSome(v1.ToLower(F.DisplayCulture)),
+					x => x.AssertSome(v2.ToLower(F.DisplayCulture))
 				);
 				Assert.Collection(r1,
-					x => x.AssertSome(v0.ToLower(F.DefaultCulture)),
-					x => x.AssertSome(v1.ToLower(F.DefaultCulture)),
-					x => x.AssertSome(v2.ToLower(F.DefaultCulture))
+					x => x.AssertSome(v0.ToLower(F.DisplayCulture)),
+					x => x.AssertSome(v1.ToLower(F.DisplayCulture)),
+					x => x.AssertSome(v2.ToLower(F.DisplayCulture))
 				);
 				Assert.Collection(r2,
-					x => x.AssertSome(v0.ToLower(F.DefaultCulture)),
-					x => x.AssertSome(v1.ToLower(F.DefaultCulture)),
-					x => x.AssertSome(v2.ToLower(F.DefaultCulture))
+					x => x.AssertSome(v0.ToLower(F.DisplayCulture)),
+					x => x.AssertSome(v1.ToLower(F.DisplayCulture)),
+					x => x.AssertSome(v2.ToLower(F.DisplayCulture))
 				);
 			}
 		}

@@ -5,7 +5,7 @@ using System.Globalization;
 
 namespace Wrap.F_Tests;
 
-public class DefaultCulture_Tests
+public class DisplayCulture_Tests
 {
 	[Fact]
 	public void Runs_In_Invariant_Globalization_Mode()
@@ -25,14 +25,14 @@ public class DefaultCulture_Tests
 		// Arrange
 
 		// Act
-		var result = DateTime.Parse("03/04/2026", F.DefaultCulture);
+		var result = DateTime.Parse("03/04/2026", F.DisplayCulture);
 
 		// Assert
 		Assert.Equal(new DateTime(2026, 4, 3), result);
 	}
 
 	[Fact]
-	public void Parses_Dates_With_DefaultCulture()
+	public void Parses_Dates_With_DisplayCulture()
 	{
 		// Arrange
 

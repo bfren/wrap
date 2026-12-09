@@ -31,7 +31,7 @@ public class ParseDateOnly_Tests : Abstracts.Parse_Tests<DateOnly>
 	[Theory]
 	[MemberData(nameof(Valid_DateOnly_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => DateOnly.Parse(s, F.DefaultCulture), M.ParseDateOnly, M.ParseDateOnly);
+		Test00(input, s => DateOnly.Parse(s, F.DisplayCulture), M.ParseDateOnly, M.ParseDateOnly);
 
 	[Theory]
 	[MemberData(nameof(Invalid_DateOnly_Input))]

@@ -9,7 +9,7 @@ public class ParseSByte_Tests : Abstracts.Parse_Tests<sbyte>
 	[MemberData(nameof(ParseByte_Tests.Valid_Byte_Input), MemberType = typeof(ParseByte_Tests))]
 	[MemberData(nameof(ParseByte_Tests.Negative_Byte_Input), MemberType = typeof(ParseByte_Tests))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => sbyte.Parse(s, F.DefaultCulture), M.ParseSByte, M.ParseSByte);
+		Test00(input, s => sbyte.Parse(s, F.DisplayCulture), M.ParseSByte, M.ParseSByte);
 
 	[Theory]
 	[MemberData(nameof(ParseByte_Tests.Invalid_Byte_Input), MemberType = typeof(ParseByte_Tests))]

@@ -6,14 +6,14 @@ using System.Globalization;
 namespace Wrap;
 
 /// <summary>
-/// Tests that change <see cref="F.DefaultCulture"/>, which is one setting for the whole process, so they run on their
+/// Tests that change <see cref="F.DisplayCulture"/>, which is one setting for the whole process, so they run on their
 /// own after every parallel test has finished.
 /// </summary>
 [CollectionDefinition(nameof(DisplayCultureCollection), DisableParallelization = true)]
 public sealed class DisplayCultureCollection;
 
 /// <summary>
-/// Sets <see cref="F.DefaultCulture"/> to <see cref="Unusual"/> and puts the previous culture back when disposed.
+/// Sets <see cref="F.DisplayCulture"/> to <see cref="Unusual"/> and puts the previous culture back when disposed.
 /// Use only in a class marked <c>[Collection(nameof(DisplayCultureCollection))]</c>.
 /// </summary>
 public sealed class DisplayCultureScope : IDisposable
@@ -27,13 +27,13 @@ public sealed class DisplayCultureScope : IDisposable
 		CreateUnusual();
 
 	private readonly CultureInfo previous =
-		F.DefaultCulture;
+		F.DisplayCulture;
 
 	public DisplayCultureScope() =>
-		F.DefaultCulture = Unusual;
+		F.DisplayCulture = Unusual;
 
 	public void Dispose() =>
-		F.DefaultCulture = previous;
+		F.DisplayCulture = previous;
 
 	private static CultureInfo CreateUnusual()
 	{
