@@ -34,6 +34,8 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 - `MapAsync` and `BindAsync` on a `Task<IEnumerable<Maybe<T>>>` or `Task<IEnumerable<Result<T>>>` with a sync callback return a finished list: the callback runs once on every item before the task completes, where it used to run each time the list was read (#176).
 - Result `Map` takes about 4.6 ns, down from 12.3 ns, because the code that catches exceptions from its callback can now be inlined. LINQ `select` on a Result is faster for the same reason, and `ToResult` on `None` takes about 22 ns, down from 62 ns. `GetSingle`, `UnwrapSingle` and `SingleOrNone` read a list without allocating, and a failed `Filter` or `GetSingle` no longer builds its context string each time (#194).
 - **Behaviour:** `WrapCache` entries stored without options expire one hour after they are stored (`AbsoluteExpirationRelativeToNow`), however often they are read. Before, they never expired, so a cache with no `SizeLimit` kept every key until the app restarted. Options you pass are used as they are, so to keep an entry with no expiry, pass options that set only `Size` (#198).
+- The `Wrap.Maybe.Testing` and `Wrap.Result.Testing` assertions, and so `Wrap.Testing`, are built against `xunit.v3.assert` 4.0.4, which they don't install, so a test project that uses them needs `xunit.v3` 4.0.4 or later. With an older version, every assertion throws `FileNotFoundException` for `xunit.v3.assert` (#223).
+- Updated packages: [`Rnd` 11.0.2](https://github.com/bfren/rnd/releases/tag/v11.0.2) in `Wrap.Id.Testing` (#223).
 
 ### Removed
 
