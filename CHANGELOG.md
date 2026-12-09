@@ -6,6 +6,12 @@ This is the changelog for the `v1` maintenance branch, which targets .NET 8, 9, 
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-09
+
+### Changed
+
+- Updated packages: `Microsoft.Extensions.*` 10.0.16 for .NET 8 and 9 and 11.0.1 for .NET 10 and later, and `Rnd` 11.0.2 in `Wrap.Id.Testing`.
+
 ## [1.4.1] - 2026-11-29
 
 ### Changed
@@ -150,7 +156,8 @@ These fixes are back-ported from 2.0.0.
 
 First release. Wrap C# values in monads: `Maybe<T>` (`Some<T>` or `None`), `Result<T>` (`Ok<T>` or `Failure`) and `Id<T>` strong IDs, composed with `Map`, `Bind` and LINQ query syntax. It followed 28 beta releases, from `1.0.0-beta.23092207` (22 September 2023) to `1.0.0-beta.26012610` (27 January 2026), which had no release notes.
 
-[Unreleased]: https://github.com/bfren/wrap/compare/v1.4.1...v1
+[Unreleased]: https://github.com/bfren/wrap/compare/v1.4.2...v1
+[1.4.2]: https://github.com/bfren/wrap/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/bfren/wrap/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/bfren/wrap/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bfren/wrap/compare/v1.2.10...v1.3.0
