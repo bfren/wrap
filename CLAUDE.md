@@ -30,7 +30,7 @@ Targeting `net10.0` as well was tried and not merged: it works with PolySharp, b
 
 ### Culture
 
-`F.DefaultCulture` is Wrap's own, so use it everywhere in Wrap. HTML input values must read back the way the model binders and `M.Parse*` read them. The `[Failure]` generator is the exception: it runs in the compiler, where `F` doesn't exist.
+`F.DisplayCulture` is for text people read or type: `F.Format`, monad `ToString()`, `M.Parse*`, the MVC HTML helpers and form values in the model binders. Values a machine reads back use `CultureInfo.InvariantCulture`: typed IDs, Id.Dapper reading database text, and route and query values, which the binders read with the culture ASP.NET Core gives each value (#232). HTML input values must read back the way the model binders read them. The `[Failure]` generator is the exception: it runs in the compiler, where `F` doesn't exist.
 
 ### XML Doc Comments
 
