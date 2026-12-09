@@ -133,7 +133,7 @@ public class GetValue_Tests
 				var input = Rnd.Str;
 
 				// Act
-				var result = binder.Parse(input);
+				var result = binder.Parse(input, System.Globalization.CultureInfo.InvariantCulture);
 
 				// Assert
 				Assert.Same(input, result);
