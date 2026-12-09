@@ -1,6 +1,6 @@
 # Testing
 
-Add `Wrap.Testing` to an **xunit v3** test project. It doesn't install xunit, so the project must reference xunit v3 itself.
+Add `Wrap.Testing` to an **xunit v3** test project. It doesn't install xunit, so the project must reference xunit v3 itself, version 4.0.4 or later.
 
 ```csharp
 using Wrap.Testing;
