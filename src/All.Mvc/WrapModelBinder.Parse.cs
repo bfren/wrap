@@ -25,13 +25,43 @@ public abstract partial class WrapModelBinder<TValue>
 			bool =>
 				M.ParseBool(value).Match(FNone, FSome),
 
-			byte =>
-				byte.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
-
 			char =>
 				M.ParseChar(value).Match(FNone, FSome),
 
-			// the date and time styles match M.ParseDateOnly, M.ParseDateTime, M.ParseDateTimeOffset and M.ParseTimeOnly
+			Guid =>
+				M.ParseGuid(value).Match(FNone, FSome),
+
+			DateOnly or DateTime or DateTimeOffset or TimeOnly =>
+				ParseDate(value, culture),
+
+			decimal or double or float =>
+				ParseFloat(value, culture),
+
+			byte or short or int or long or Int128 or nint or ushort or uint or ulong or UInt128 or nuint =>
+				ParseInteger(value, culture),
+
+			_ when EnumType is not null =>
+				ParseEnum(EnumType, value),
+
+			// returned as it is, so it skips the JSON round trip in GetValue, which would give back the same text.
+			// It is checked by type because default(string) is null, which a 'string' pattern never matches.
+			_ when typeof(TValue) == typeof(string) =>
+				value,
+
+			_ =>
+				null
+		};
+
+	/// <summary>
+	/// Parse <paramref name="value"/> as a <typeparamref name="TValue"/> that is a date or time type, with the styles
+	/// <c>M.ParseDateOnly</c>, <c>M.ParseDateTime</c>, <c>M.ParseDateTimeOffset</c> and <c>M.ParseTimeOnly</c> use.
+	/// </summary>
+	/// <param name="value">String value.</param>
+	/// <param name="culture">Culture to parse with.</param>
+	/// <returns>The parsed value, boxed, or <see langword="null"/> if parsing fails or <typeparamref name="TValue"/> is not a date or time type.</returns>
+	private static object? ParseDate(string? value, CultureInfo culture) =>
+		default(TValue) switch
+		{
 			DateOnly =>
 				DateOnly.TryParse(value, culture, DateTimeStyles.None, out var x) ? x : FNone(),
 
@@ -41,14 +71,48 @@ public abstract partial class WrapModelBinder<TValue>
 			DateTimeOffset =>
 				DateTimeOffset.TryParse(value, culture, DateTimeStyles.AssumeUniversal, out var x) ? x : FNone(),
 
+			TimeOnly =>
+				TimeOnly.TryParse(value, culture, DateTimeStyles.None, out var x) ? x : FNone(),
+
+			_ =>
+				null
+		};
+
+	/// <summary>
+	/// Parse <paramref name="value"/> as a <typeparamref name="TValue"/> that is a floating-point type, with the styles
+	/// the <c>M.Parse*</c> functions use.
+	/// </summary>
+	/// <param name="value">String value.</param>
+	/// <param name="culture">Culture to parse with.</param>
+	/// <returns>The parsed value, boxed, or <see langword="null"/> if parsing fails or <typeparamref name="TValue"/> is not a floating-point type.</returns>
+	private static object? ParseFloat(string? value, CultureInfo culture) =>
+		default(TValue) switch
+		{
 			decimal =>
 				decimal.TryParse(value, M.FloatNumberStyles, culture, out var x) ? x : FNone(),
 
 			double =>
 				double.TryParse(value, M.FloatNumberStyles, culture, out var x) ? x : FNone(),
 
-			Guid =>
-				M.ParseGuid(value).Match(FNone, FSome),
+			float =>
+				float.TryParse(value, M.FloatNumberStyles, culture, out var x) ? x : FNone(),
+
+			_ =>
+				null
+		};
+
+	/// <summary>
+	/// Parse <paramref name="value"/> as a <typeparamref name="TValue"/> that is an integer type, with the styles the
+	/// <c>M.Parse*</c> functions use.
+	/// </summary>
+	/// <param name="value">String value.</param>
+	/// <param name="culture">Culture to parse with.</param>
+	/// <returns>The parsed value, boxed, or <see langword="null"/> if parsing fails or <typeparamref name="TValue"/> is not an integer type.</returns>
+	private static object? ParseInteger(string? value, CultureInfo culture) =>
+		default(TValue) switch
+		{
+			byte =>
+				byte.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
 
 			short =>
 				short.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
@@ -65,12 +129,6 @@ public abstract partial class WrapModelBinder<TValue>
 			nint =>
 				nint.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
 
-			float =>
-				float.TryParse(value, M.FloatNumberStyles, culture, out var x) ? x : FNone(),
-
-			TimeOnly =>
-				TimeOnly.TryParse(value, culture, DateTimeStyles.None, out var x) ? x : FNone(),
-
 			ushort =>
 				ushort.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
 
@@ -85,14 +143,6 @@ public abstract partial class WrapModelBinder<TValue>
 
 			nuint =>
 				nuint.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
-
-			_ when EnumType is not null =>
-				ParseEnum(EnumType, value),
-
-			// returned as it is, so it skips the JSON round trip in GetValue, which would give back the same text;
-			// checked by type because default(string) is null, which a 'string' pattern never matches
-			_ when typeof(TValue) == typeof(string) =>
-				value,
 
 			_ =>
 				null
