@@ -105,7 +105,7 @@ public static class Snippets
 		GC.KeepAlive(greeting);
 	}
 
-	public static void MaybeAndResult()
+	public static void MaybeAndResult(Microsoft.Extensions.Logging.ILogger logger)
 	{
 		// maybe-and-result.md
 		Maybe<string> name = "Ann";               // Some("Ann")
@@ -143,6 +143,9 @@ public static class Snippets
 			.WithContext("Orders", "Get")
 			.WithKind(FailureKind.NotFound)
 			.WithLevel(LogLevel.Information);
+
+		logger.Log(failure);
+		logger.TryLog(failure); // the same, but ignores anything the logger throws
 
 		var msLevel = failure.Level.ToMsLevel();
 

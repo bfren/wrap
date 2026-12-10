@@ -53,7 +53,7 @@ The assertion classes in `Wrap.Testing` are renamed too (`MaybeAssertionExtensio
 | `maybe.Unwrap(none => …)` | `maybe.UnwrapOrElse(() => …)` |
 | `result.GetSingle<List<int>, int>()` | `result.GetSingle(x => x.Value<int>())` |
 | `list.UnwrapSingle(…)` | `list.Bind(x => x.SingleOrNone())`, then `Unwrap()`, `Expect(…)` or `UnwrapOrElse(…)` |
-| `F.Log`, `R.Pass`, logging in `Audit` | Log it yourself: a `Failure` has a `Level`, and `level.ToMsLevel()` converts it for `Microsoft.Extensions.Logging` |
+| `F.Log`, `R.Pass`, logging in `Audit` | Log it with your own `ILogger`: a `Failure` has a `Level`, and `level.ToMsLevel()` converts it for `Microsoft.Extensions.Logging`. From 3.0, `logger.Log(failure)` does this for you |
 | `FailureGenerator`, `NoneGenerator` (Testing) | `R.Fail(…)` and `M.None` |
 
 ### Names marked obsolete

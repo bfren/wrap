@@ -95,7 +95,14 @@ public static readonly FailureKind PayloadTooLarge =
     new("MyApp.PayloadTooLarge");
 ```
 
-Wrap doesn't log failures: use `Level` to log them yourself. `failure.Level.ToMsLevel()` converts it for `Microsoft.Extensions.Logging`.
+To log a failure, pass it to your `ILogger`. It is logged at its `Level`, with its exception and arguments, inside a scope named by its `Context`:
+
+```csharp
+logger.Log(failure);
+logger.TryLog(failure); // the same, but ignores anything the logger throws
+```
+
+To log it another way, `failure.Level.ToMsLevel()` converts its level for `Microsoft.Extensions.Logging`.
 
 ## Writing failures with [Failure]
 
