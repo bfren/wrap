@@ -95,7 +95,7 @@ public static readonly FailureKind PayloadTooLarge =
     new("MyApp.PayloadTooLarge");
 ```
 
-To log a failure, pass it to your `ILogger`. It is logged at its `Level`, with its exception and arguments, inside a scope named by its `Context`:
+Wrap doesn't log failures: to log one, pass it to your `ILogger`. It is logged at its `Level`, with its exception and arguments, inside a scope named by its `Context`:
 
 ```csharp
 logger.Log(failure);
