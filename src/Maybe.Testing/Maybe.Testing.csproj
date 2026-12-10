@@ -9,6 +9,7 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="xunit.v3.assert" PrivateAssets="All" />
+    <!-- declared, so a consumer on an older xunit fails at restore with a clear message, not at runtime with FileNotFoundException (#237) -->
+    <PackageReference Include="xunit.v3.assert" />
   </ItemGroup>
 </Project>
