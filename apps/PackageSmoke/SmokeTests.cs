@@ -5,6 +5,7 @@ using System.Text.Json;
 using Dapper;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using Wrap;
 using Wrap.Caching;
 using Wrap.Dapper;
@@ -240,9 +241,53 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void Logger_Logs_Failure_At_Its_Level_In_Its_Context()
+	{
+		var logger = new ListLogger();
+		logger.Log(R.Fail("Order {Id} was not found", 7).WithContext("Orders", "Get"));
+
+		var (level, message, scope) = Assert.Single(logger.Entries);
+		Assert.Equal(LogLevel.Warning, level);
+		Assert.Equal("Order 7 was not found", message);
+		Assert.Equal("Orders.Get()", scope);
+
+		logger.TryLog(R.Fail("x"));
+		Assert.Equal(2, logger.Entries.Count);
+	}
+
+	[Fact]
 	public void Testing_Assertions_Fail_When_They_Should()
 	{
 		_ = Assert.ThrowsAny<Exception>(() => M.Wrap(1).AssertNone());
 		_ = Assert.ThrowsAny<Exception>(() => R.Fail<int>("x").AssertOk());
+	}
+}
+
+/// <summary>
+/// Records each entry with the scope open when it was written.
+/// </summary>
+internal sealed class ListLogger : ILogger
+{
+	private object? scope;
+
+	public List<(LogLevel Level, string Message, object? Scope)> Entries { get; } =
+		[];
+
+	public IDisposable? BeginScope<TState>(TState state) where TState : notnull
+	{
+		scope = state;
+		return new Scope(this);
+	}
+
+	public bool IsEnabled(LogLevel logLevel) =>
+		true;
+
+	public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+		Entries.Add((logLevel, formatter(state, exception), scope));
+
+	private sealed class Scope(ListLogger logger) : IDisposable
+	{
+		public void Dispose() =>
+			logger.scope = null;
 	}
 }
