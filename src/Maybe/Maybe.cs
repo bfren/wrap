@@ -79,8 +79,15 @@ public readonly partial struct Maybe<T> : IEquatable<Maybe<T>>
 	/// so a <see cref="Some{T}"/> case never holds <see langword="null"/>.
 	/// </remarks>
 	/// <param name="some">Some value.</param>
-	public Maybe(Some<T> some) =>
-		(value, isSome) = (some.Value, some.Value is not null);
+	public Maybe(Some<T> some)
+	{
+		// keep this null check as an if: in a branch the JIT drops the box for a struct T even in Tier-0 code,
+		// but as a bool value ('isSome = x is not null') Tier-0 code boxes T and allocates on every call
+		if (some.Value is not null)
+		{
+			(value, isSome) = (some.Value, true);
+		}
+	}
 
 	/// <summary>
 	/// Create a <see cref="Maybe{T}"/> from a <see cref="None"/> value.
