@@ -44,6 +44,7 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 
 ### Fixed
 
+- Making a `Maybe<T>` from a struct value, such as `M.Wrap(42)`, no longer allocates 24 B in the code the JIT first compiles, before it recompiles the `Maybe` constructor at Tier-1 (#235).
 - Wrap no longer throws `TypeInitializationException` on first use in an app that runs with `InvariantGlobalization`, as apps from the .NET AOT templates do. Creating the default culture used to load en-GB from the operating system, which invariant mode doesn't allow.
 - `Maybe<enum>` in MVC binds only a member name, ignoring case, or a member's number, as `M.ParseEnum` reads them. It used to bind any number, such as `99`, and turn a list of names into another member: `Monday, Tuesday` bound as `Wednesday`. These now fail binding (#192).
 - `F.Format` no longer throws for a named placeholder that matches two properties differing only by case (it uses the exact match), an indexer such as `{Item}` on a list (it stays in the text), or a property getter that throws (the format string is returned unchanged) (#164).
