@@ -56,6 +56,17 @@ var sent = await GetUserAsync(1)
 | `strings.FilterMap(s => M.ParseInt32(s))` | Runs a function that returns a `Maybe` on each item and keeps the values, as Rust's `filter_map` does |
 | `maybes.Iterate(f)` | Runs an action on each value |
 
+To validate, collect every failure rather than stopping at the first: give each rule the same `Result<T>` type, run them all, and read `Failures()`. Wrap has no separate `Validation` type.
+
+```csharp
+Func<string, Result<string>>[] rules =
+[
+    x => x.Length > 0 ? x : R.Fail("Name is required"),
+    x => x.Length <= 50 ? x : R.Fail("Name is too long")
+];
+var errors = rules.Select(rule => rule(input)).Failures().ToList();
+```
+
 ## When you must have the value
 
 `Unwrap()` gives the value or throws an `UnsafeUnwrapException`, and `Expect("why")` adds your message to it, as in Rust. Use them only where a missing value is a bug, such as in tests:

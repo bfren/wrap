@@ -26,6 +26,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **`Either` was removed in 3.0** (#183). C# union types now cover what it was for: declare a union of your own two cases and `switch` over it. A chaining API that treated `Right` as success would only have copied `Result`. `IWithException` went too: only `Unsafe()` read it, and `Failure.Exception` is still there.
 - **Wrap doesn't log.** 2.0 removed `F.Log` and the logging hooks in `F`. `logger.Log(failure)` and `logger.TryLog(failure)` (3.0) are extensions an app calls on its own `ILogger`, in Result next to `Failure`, so there is nothing to set up globally (#239, #241).
 - **`ToMaybe` can only replace the failure on a `Task<Result<T>>`**: there is no `ToMaybe(Func<Failure, Maybe<T>>)` or `ToMaybeAsync(Func<Failure, Task<Maybe<T>>>)` on a plain `Result<T>`. A `T` converts to `Maybe<T>`, so on a `Result<string>` a logging lambda that returns a string, such as `f => Log(f)` or `async f => await LogAsync(f)`, would pick a replacing overload and return `Some` instead of `None`. `ToMaybe_Tests` and `ToMaybeAsync_Tests` hold this.
+- **No `Validation` type** (FsToolkit, LanguageExt). To collect every failure, run rules that each return the same `Result<T>` and call `Failures()` or `Partition()` on the list. A second type that collects failures would double the API for the rarer case of building a value from fields of different types (#181).
 
 ## API names
 

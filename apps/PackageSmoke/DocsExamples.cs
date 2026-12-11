@@ -194,10 +194,17 @@ public static class Snippets
 		_ = strings.FilterMap(s => M.ParseInt32(s));
 		maybes.Iterate(x => Console.WriteLine(x));
 
+		Func<string, Result<string>>[] rules =
+		[
+			x => x.Length > 0 ? x : R.Fail("Name is required"),
+			x => x.Length <= 50 ? x : R.Fail("Name is too long")
+		];
+		var errors = rules.Select(rule => rule(input)).Failures().ToList();
+
 		var id = M.ParseInt32("7").Unwrap();
 		var port = M.ParseInt32("8080").Expect("the port is a number");
 
-		GC.KeepAlive(new object?[] { total, order, sent, values, failures, id, port });
+		GC.KeepAlive(new object?[] { total, order, sent, values, failures, errors, id, port });
 	}
 
 	public static void Ids(SqliteConnection db, WebApplication app)
