@@ -54,7 +54,7 @@ Read the [documentation](https://github.com/bfren/wrap/blob/main/docs/README.md)
 
 The core types are also published on their own: `Wrap.Common`, `Wrap.Maybe`, `Wrap.Result` and `Wrap.Id`, each with a matching `.Testing` package.
 
-The Testing packages are for [xunit v3](https://xunit.net) test projects only. Their assertions are built against `xunit.v3.assert` but don't install it, so your test project must reference xunit v3 itself, version 4.0.4 or later. `Wrap.Id.Testing` only generates values, and works with any test framework.
+The Testing packages are for [xunit v3](https://xunit.net) test projects only. They depend on `xunit.v3.assert` 4.0.4, so your test project needs xunit v3 4.0.4 or later: an older version fails at restore. `Wrap.Id.Testing` only generates values, and works with any test framework.
 
 ## Coding agents
 
