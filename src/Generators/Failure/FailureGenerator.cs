@@ -1,7 +1,6 @@
 // Wrap: Functional Monads for .NET
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
@@ -15,7 +14,7 @@ namespace Wrap;
 /// Source generator for Failure objects.
 /// </summary>
 [Generator]
-public sealed class FailureGenerator : IIncrementalGenerator
+public sealed partial class FailureGenerator : IIncrementalGenerator
 {
 	/// <inheritdoc/>
 	public void Initialize(IncrementalGeneratorInitializationContext context)
@@ -30,123 +29,6 @@ public sealed class FailureGenerator : IIncrementalGenerator
 
 		// Register output
 		context.RegisterSourceOutput(methods, Execute);
-	}
-
-	private static MethodModel? GetMethod(GeneratorAttributeSyntaxContext ctx)
-	{
-		if (ctx.TargetSymbol is not IMethodSymbol method)
-		{
-			return null;
-		}
-
-		// Get key values from attribute
-		var attr = ctx.Attributes[0];
-		var message = attr.ConstructorArguments[0].Value switch
-		{
-			string x =>
-				x,
-
-			_ =>
-				string.Empty
-		};
-		// Null when not set, so R.Fail's default level applies
-		var logLevel = (attr.ConstructorArguments.Length > 1) switch
-		{
-			true when attr.ConstructorArguments[1].Value is int x =>
-				x,
-
-			_ =>
-				(int?)null
-		};
-		// Null when not set, so the kind stays Unspecified
-		var failureKind = attr.NamedArguments.FirstOrDefault(a => a.Key == "Kind").Value.Value as string;
-
-		// Check the method and message, and stop if the method cannot be implemented
-		var location = attr.ApplicationSyntaxReference?.GetSyntax().GetLocation() ?? method.Locations.FirstOrDefault();
-		var diagnostics = FailureDiagnostics.Check(method, message, failureKind, location, out var canGenerate);
-		if (!canGenerate)
-		{
-			return new MethodModel
-			{
-				Diagnostics = diagnostics
-			};
-		}
-
-		// Walk up ContainingType chain, collecting outermost → innermost
-		var containingTypes = new Stack<ContainingType>();
-		var current = method.ContainingType;
-		while (current is not null)
-		{
-			// Record and union types are not exposed as TypeKind
-			var declarations = current.DeclaringSyntaxReferences
-				.Select(r => r.GetSyntax())
-				.OfType<TypeDeclarationSyntax>()
-				.ToArray();
-			var isRecord = declarations.Any(s => s.IsKind(SyntaxKind.RecordDeclaration) || s.IsKind(SyntaxKind.RecordStructDeclaration));
-			var isUnion = declarations.Any(s => s.IsKind(SyntaxKind.UnionDeclaration));
-
-			// Get the current type
-			var kind = (current.TypeKind, isRecord) switch
-			{
-				_ when isUnion =>
-					"union",
-
-				(TypeKind.Struct, true) =>
-					"record struct",
-
-				(TypeKind.Struct, false) =>
-					"struct",
-
-				(_, true) =>
-					"record",
-
-				(TypeKind.Interface, _) =>
-					"interface",
-
-				_ =>
-					"class"
-			};
-
-			// Keep the type parameters, otherwise 'partial class Box' declares a new type instead of extending Box<T>
-			var name = current.TypeParameters.Length switch
-			{
-				0 =>
-					current.Name,
-
-				_ =>
-					$"{current.Name}<{string.Join(", ", current.TypeParameters.Select(t => t.Name))}>"
-			};
-
-			containingTypes.Push(new(name, kind));
-			current = current.ContainingType; // null when we reach the namespace
-		}
-
-		// Create model
-		return new MethodModel
-		{
-			// Empty for the global namespace, which ToDisplayString() calls "<global namespace>"
-			Namespace = method.ContainingType.ContainingNamespace switch
-			{
-				{ IsGlobalNamespace: true } =>
-					string.Empty,
-
-				var ns =>
-					ns.ToDisplayString()
-			},
-			ClassName = method.ContainingType.Name,
-			ContainingTypes = containingTypes.ToArray(),
-			Accessibility = SyntaxFacts.GetText(method.DeclaredAccessibility),
-			// The documentation ID includes the parameter types, so overloads get different files
-			HintName = new string([.. (method.GetDocumentationCommentId() ?? $"M:{method.Name}").Skip(2).Select(c => char.IsLetterOrDigit(c) || c == '.' ? c : '_')]) + ".g.cs",
-			MethodName = method.Name,
-			Message = message,
-			LogLevel = logLevel,
-			Kind = failureKind,
-			Parameters = method.Parameters.Select(ParameterModel.Create).ToArray(),
-			ReturnType = method.ReturnType.ToDisplayString(MethodModel.TypeFormat),
-			Diagnostics = diagnostics,
-			CanGenerate = true
-		};
 	}
 
 	private static void Execute(SourceProductionContext ctx, MethodModel? model)
