@@ -49,7 +49,7 @@ Decided in #176, which has the full tables.
 - **`F.Format` looks up named placeholders on the static type `T`**, not the runtime type, so `F.Format("{Name}", (object)user)` leaves `{Name}` in the text. Nothing in Wrap calls it that way. Keep it: it is what makes the lookup trim-safe without consumers registering types.
 - **`F.Format` prints an array argument as its type name**, as `string.Format` does. Pass `string.Join(", ", names)` to show the values.
 - **`F.Format` never throws.** Invalid input, including an invalid format such as `{0:Q}`, or a property getter that throws, returns the format string unchanged.
-- **`M.Parse<T>` and `R.Parse<T>` replace a parse function for each type**, and use each type's own default styles rather than Wrap's, so `decimal` allows a trailing sign but no exponent. The MVC binders read the same way and don't fall back to JSON for those types, and the ID handlers read database text with the invariant culture (#247).
+- **`M.Parse<T>` and `R.Parse<T>` replace a parse function for each type**, and use each type's own default styles rather than Wrap's, so `decimal` allows a trailing sign but no exponent. The MVC binders read the same way and don't fall back to JSON for those types, and the ID handlers read database text with the invariant culture. There is no separate form for IDs: they ignore the culture passed in, so `M.Parse<UserId>(s)` reads with the invariant culture whatever `F.DisplayCulture` is (#247).
 
 ## JSON
 
