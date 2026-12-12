@@ -21,4 +21,19 @@ public class ToString_DisplayCulture_Tests
 		Assert.Equal("1,5", result);
 		Assert.Equal("Ok { Value = 1,5 }", ok);
 	}
+
+	[Fact]
+	public void Parse__Uses_DisplayCulture()
+	{
+		// Arrange
+		using var culture = new DisplayCultureScope();
+
+		// Act
+		var r0 = R.Parse<int>("~7".AsSpan());
+		var r1 = R.Parse<int>("~7");
+
+		// Assert
+		r0.AssertOk(-7);
+		r1.AssertOk(-7);
+	}
 }
