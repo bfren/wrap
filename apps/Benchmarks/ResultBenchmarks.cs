@@ -117,6 +117,22 @@ public class ResultBenchmarks
 	[Benchmark]
 	public Task<Result<int>> AsyncGetSingle() =>
 		R.Wrap<int[]>([42]).AsTask().GetSingleAsync(x => x.Value<int>());
+
+	[Benchmark]
+	public Task<bool> AsyncIsOkAnd() =>
+		ok.AsTask().IsOkAndAsync(x => x > 0);
+
+	[Benchmark]
+	public Task<bool> AsyncIsFailureAnd() =>
+		failure.AsTask().IsFailureAndAsync(f => f.Level > 0);
+
+	[Benchmark]
+	public Task<bool> AsyncIsTrue() =>
+		R.True.AsTask().IsTrueAsync();
+
+	[Benchmark]
+	public Task<bool> AsyncIsFalse() =>
+		R.False.AsTask().IsFalseAsync();
 #endif
 
 	[Benchmark]
