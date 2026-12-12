@@ -32,6 +32,7 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 - `result.FailureOrNone()` turns a `Failure` into `Some` holding it and `Ok` into `None`, as Rust's `err()` does: the counterpart of `ToMaybe()`. `FailureOrNoneAsync()` works on a `Task<Result<T>>` (#250).
 - `GetValueOrNone` works on an `IReadOnlyDictionary<TKey, TValue>` as well as an `IDictionary<TKey, TValue>`, so it can be called on a variable typed as either. A type that implements both, such as `Dictionary` or `FrozenDictionary`, uses the read-only one (#266).
 - `FirstOrNone(fTest)`, `LastOrNone(fTest)` and `SingleOrNone(fTest)` return the first, last or only item that passes the test, as LINQ's `First`, `Last` and `Single` with a predicate do, so `list.Where(…).LastOrNone()` can be `list.LastOrNone(…)`. `SingleOrNone` gives `None` if more than one item passes. `FirstOrNone` stops reading at the first item that passes, and `SingleOrNone` at the second (#265).
+- `result.Filter(fTest, fFail)` returns the `Failure` made by `fFail` when the test fails, instead of one with the message `Test returned false.`, so the failure can say what was wrong: `age.Filter(x => x > 0, x => R.Fail("Age {Age} must be positive", x))`. `fFail` is given the value and runs only when the test fails. An exception it throws is not caught, as in `MapFailure` and `OrElse`. `FilterAsync` takes an async test or `fFail`, or a `Task<Result<T>>` (#264).
 
 ### Changed
 
