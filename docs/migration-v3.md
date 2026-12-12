@@ -24,7 +24,7 @@ A library built against Wrap 2.x that calls one of these names must be rebuilt, 
 | `Unsafe().Unwrap()` | `Unwrap()`, `Expect(message)` or `foreach` |
 | `Unsafe().UnwrapSingle(…)` | `Bind(x => x.SingleOrNone())` on a Maybe, or `Bind(x => x.SingleOrNone().ToResult(…))` on a Result, then `Unwrap()` |
 
-`M.ParseBool`, `M.ParseInt32` and the other parse functions for a single type are replaced by `M.Parse<T>`, so `M.ParseInt32(s)` becomes `M.Parse<int>(s)`. Each type now reads with its own default number styles, so `M.Parse<decimal>` accepts a trailing sign such as `"1-"` and rejects an exponent such as `"1e10"`. The date and time functions are unchanged.
+`M.ParseBool`, `M.ParseInt32` and the other parse functions for a single type are replaced by `M.Parse<T>`, so `M.ParseInt32(s)` becomes `M.Parse<int>(s)`. Each type now reads with its own default number styles, so `M.Parse<decimal>` and the MVC model binders accept a trailing sign such as `"1-"` and reject an exponent such as `"1e10"`. The date and time functions are unchanged.
 
 ## Either
 
