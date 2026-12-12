@@ -35,6 +35,7 @@ Decided in #176, which has the full tables.
 
 - **A name means what it means in Rust, F#, Haskell, Scala and LanguageExt**, so people coming from those don't guess wrong. Where those differ, Rust's name wins if it fits C# and Wrap's own words (`Failure`, `Some`, `None`, `Ok`).
 - **A method that only joins two others is dropped** in favour of the chain (`Filter(fTest).Map(f)`, not `MapIf`), unless its name says more than its steps (`UnwrapOr`, `Inspect`, `OrElse`, `Audit`).
+- **`Maybe` has no `Filter(fTest, fFail)`**: it would have to return a `Result`, so it would only join `ToResult(…)` and `Filter(fTest, fFail)`. Write that chain instead (#264).
 - **Old names were marked `[Obsolete]` in 2.x and are removed in 3.0**, with a [migration page](migration-v3.md) listing each replacement. They were never moved to a separate package in a release: a `Wrap.Obsolete` package was built after 2.0.0 and dropped before it was published (#176, #182).
 - **`UnwrapOr` and the sync `UnwrapOrElse` are members of `Maybe<T>` and `Result<T>`**. Only the `…Async` forms are extensions.
 - **`Failure`, never `Err`**: `MapFailure` and `InspectFailure`, not `MapErr` and `InspectErr`.

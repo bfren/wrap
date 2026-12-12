@@ -65,6 +65,7 @@ Each method runs only on a value: a `None` or a `Failure` passes through unchang
 | `Map` | `name.Map(x => x.Length)` | `Some(3)` |
 | `Bind` | `name.Bind(x => M.Parse<int>(x))` | `None`, as `"Ann"` isn't a number |
 | `Filter` | `age.Filter(x => x > 50)` | A `Failure` with the message `Test returned false.` On a `Maybe`, `None` |
+| `Filter` with a failure | `age.Filter(x => x > 50, x => R.Fail("Age {Age} is too low", x))` | The `Failure` returned by the second function, which reads `"Age 42 is too low"`. It runs only when the test fails |
 | `Inspect` | `age.Inspect(x => Console.WriteLine(x))` | `Ok(42)`, after writing `42` |
 | `InspectNone`, `InspectFailure` | `failed.InspectFailure(f => Console.WriteLine(f))` | The same `Failure`, after writing it |
 | `Audit` | `age.Audit(fFail: f => Console.WriteLine(f), fOk: x => Console.WriteLine(x))` | `Ok(42)`, after running the action for its case |

@@ -3,7 +3,7 @@
 
 namespace Wrap.Extensions.ResultExtensions_Tests;
 
-public class Filter_Tests
+public partial class Filter_Tests
 {
 	private static Func<int, bool> Setup(bool predicateReturn)
 	{

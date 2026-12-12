@@ -6,7 +6,7 @@ Each method runs only on a value. A `None` or a `Failure` skips the rest of the 
 |---|---|
 | `Map(x => …)` | Changes it |
 | `Bind(x => …)` | Runs something that returns another `Maybe` or `Result` |
-| `Filter(x => …)` | Keeps it only if the test passes |
+| `Filter(x => …)` | Keeps it only if the test passes. On a `Result`, `Filter(x => …, x => R.Fail(…))` chooses the failure |
 | `Inspect` | Runs an action and keeps the value |
 | `InspectNone`, `InspectFailure` | Runs an action when there is no value |
 | `Match(…)` | Ends the chain: one function for each case |

@@ -188,6 +188,14 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public async Task Result_Filter_Uses_Chosen_Failure()
+	{
+		R.Wrap(5).Filter(x => x > 0, x => R.Fail("Age {Age} must be positive", x)).AssertOk(5);
+		Assert.Equal("Age -1 must be positive", R.Wrap(-1).Filter(x => x > 0, x => R.Fail("Age {Age} must be positive", x)).AssertFailure().ToString());
+		Assert.Equal("x", (await R.Wrap(-1).AsTask().FilterAsync(x => Task.FromResult(x > 0), x => R.Fail("x"))).AssertFailure().Message);
+	}
+
+	[Fact]
 	public void Unwrap_Expect_And_Foreach_Work_As_In_Rust()
 	{
 		Assert.Equal(1, R.Wrap(1).Unwrap());
