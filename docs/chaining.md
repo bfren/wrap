@@ -49,6 +49,8 @@ var sent = await GetUserAsync(1)
 | Method | What it does |
 |---|---|
 | `list.FirstOrNone()`, `LastOrNone()`, `SingleOrNone()`, `ElementAtOrNone(i)` | `None` instead of an exception |
+| `list.MaxOrNone()`, `MinOrNone()`, `MaxByOrNone(x => x.Age)`, `MinByOrNone(x => x.Age)` | The largest or smallest item, or `None` for an empty list, reading it once. `null` items are skipped |
+| `list.AggregateOrNone((a, b) => a + b)` | Combines the items from first to last as LINQ's `Aggregate` without a seed does, or `None` for an empty list, as Rust's `reduce` does |
 | `dictionary.GetValueOrNone(key)` | `None` for a missing key |
 | `maybes.Values()`, `results.Values()` | The values of the `Some` or `Ok` items, unwrapped |
 | `results.Failures()` | The `Failure` items |
