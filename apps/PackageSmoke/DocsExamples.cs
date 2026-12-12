@@ -274,6 +274,7 @@ public static class Snippets
 		_ = failed.MapFailure(f => f.WithKind(FailureKind.Invalid));
 		_ = nobody.ToResult(() => R.Fail("No name"));
 		_ = failed.ToMaybe();
+		_ = failed.FailureOrNone();
 		_ = nobody.Map(x => R.Wrap(x.Length)).Transpose();
 		_ = R.Wrap(numbers).GetSingle(x => x.Value<int>());
 		_ = from n in name from a in age.ToMaybe() select n.Length + a;
@@ -473,6 +474,8 @@ public class DocsTests
 		name.Bind(x => M.Parse<int>(x)).AssertNone();
 		Assert.Equal("Test returned false.", age.Filter(x => x > 50).AssertFailure().Message);
 		age.Filter(x => x > 50).ToMaybe().AssertNone();
+		failed.FailureOrNone().AssertSome(failure);
+		age.FailureOrNone().AssertNone();
 		Assert.Equal(FailureKind.Invalid, failed.MapFailure(f => f.WithKind(FailureKind.Invalid)).AssertFailure().Kind);
 		nobody.ToResult(() => R.Fail("No name")).AssertFailure();
 		nobody.Map(x => R.Wrap(x.Length)).Transpose().AssertOk().AssertNone();

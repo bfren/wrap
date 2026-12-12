@@ -169,6 +169,13 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void Result_FailureOrNone_Keeps_Failure()
+	{
+		R.Wrap(1).FailureOrNone().AssertNone();
+		Assert.Equal("x", R.Fail<int>("x").FailureOrNone().AssertSome().Message);
+	}
+
+	[Fact]
 	public void Unwrap_Expect_And_Foreach_Work_As_In_Rust()
 	{
 		Assert.Equal(1, R.Wrap(1).Unwrap());
