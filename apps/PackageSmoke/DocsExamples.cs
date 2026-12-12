@@ -185,6 +185,9 @@ public static class Snippets
 		_ = list.FirstOrNone();
 		_ = list.LastOrNone();
 		_ = list.SingleOrNone();
+		_ = list.FirstOrNone(x => x > 1);
+		_ = list.LastOrNone(x => x > 1);
+		_ = list.SingleOrNone(x => x > 1);
 		_ = list.ElementAtOrNone(1);
 		var people = new[] { (Name: "Ann", Age: 40), (Name: "Bob", Age: 30) };
 		_ = list.MaxOrNone();

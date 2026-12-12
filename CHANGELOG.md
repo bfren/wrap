@@ -31,6 +31,7 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 - `MaxOrNone()`, `MinOrNone()`, `MaxByOrNone(f)` and `MinByOrNone(f)` on any list return the largest or smallest item, or `None` for an empty list, where LINQ's `Max`, `Min`, `MaxBy` and `MinBy` throw on an empty list of a value type. `null` items are skipped, and `MinByOrNone` skips items whose key is `null`, as LINQ does. `AggregateOrNone(f)` combines the items from first to last as LINQ's `Aggregate` without a seed does, or returns `None` for an empty list, where `Aggregate` throws, as Rust's `reduce` does. Each reads the list once (#248).
 - `result.FailureOrNone()` turns a `Failure` into `Some` holding it and `Ok` into `None`, as Rust's `err()` does: the counterpart of `ToMaybe()`. `FailureOrNoneAsync()` works on a `Task<Result<T>>` (#250).
 - `GetValueOrNone` works on an `IReadOnlyDictionary<TKey, TValue>` as well as an `IDictionary<TKey, TValue>`, so it can be called on a variable typed as either. A type that implements both, such as `Dictionary` or `FrozenDictionary`, uses the read-only one (#266).
+- `FirstOrNone(fTest)`, `LastOrNone(fTest)` and `SingleOrNone(fTest)` return the first, last or only item that passes the test, as LINQ's `First`, `Last` and `Single` with a predicate do, so `list.Where(…).LastOrNone()` can be `list.LastOrNone(…)`. `SingleOrNone` gives `None` if more than one item passes. `FirstOrNone` stops reading at the first item that passes, and `SingleOrNone` at the second (#265).
 
 ### Changed
 

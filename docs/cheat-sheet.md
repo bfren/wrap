@@ -98,6 +98,7 @@ Each `With…` method returns a changed copy. [What a Failure holds](maybe-and-r
 |---|---|---|
 | `FirstOrNone`, `LastOrNone` | `numbers.FirstOrNone()` | `Some(3)`, or `None` for an empty list |
 | `SingleOrNone` | `numbers.SingleOrNone()` | `None`, as there is more than one item |
+| `FirstOrNone`, `LastOrNone`, `SingleOrNone` with a test | `numbers.FirstOrNone(x => x < 3)` | `Some(1)`, the first item that passes. `SingleOrNone(x => x > 2)` gives `Some(3)`, and `None` if no item or more than one passes |
 | `ElementAtOrNone` | `numbers.ElementAtOrNone(5)` | `None`, as there is no item 5 |
 | `MaxOrNone`, `MinOrNone` | `numbers.MaxOrNone()` | `Some(3)`, or `None` for an empty list |
 | `MaxByOrNone`, `MinByOrNone` | `words.MaxByOrNone(x => x.Length)` | `Some("Bobby")` |
