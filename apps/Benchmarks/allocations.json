@@ -1,10 +1,10 @@
 {
-  "Benchmarks.EnumerableBenchmarks.MaybeAsyncBind": 28952,
+  "Benchmarks.EnumerableBenchmarks.MaybeAsyncBind": 16952,
   "Benchmarks.EnumerableBenchmarks.MaybeAsyncIterate": 72,
-  "Benchmarks.EnumerableBenchmarks.MaybeAsyncMap": 28952,
+  "Benchmarks.EnumerableBenchmarks.MaybeAsyncMap": 16952,
   "Benchmarks.EnumerableBenchmarks.MaybeAsyncValues": 4640,
   "Benchmarks.EnumerableBenchmarks.MaybeIterate": 0,
-  "Benchmarks.EnumerableBenchmarks.MaybeMap": 12112,
+  "Benchmarks.EnumerableBenchmarks.MaybeMap": 112,
   "Benchmarks.EnumerableBenchmarks.ResultAsyncBind": 33320,
   "Benchmarks.EnumerableBenchmarks.ResultAsyncFailures": 49568,
   "Benchmarks.EnumerableBenchmarks.ResultAsyncIterate": 72,
