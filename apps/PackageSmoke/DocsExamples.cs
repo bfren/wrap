@@ -172,6 +172,8 @@ public static class Snippets
 
 		_ = M.Parse<int>(input).IsSomeAnd(x => x > 0);
 		_ = R.Wrap(price).IsOkAnd(x => x > 0);
+		_ = M.Parse<int>(input).IsNoneOr(x => x > 0);
+		_ = R.Wrap(price).IsFailureAnd(f => f.Kind == FailureKind.NotFound);
 
 		var list = new[] { 1, 2 };
 		var dictionary = new Dictionary<string, int> { ["a"] = 1 };
