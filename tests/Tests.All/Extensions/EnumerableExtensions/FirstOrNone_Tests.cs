@@ -60,4 +60,66 @@ public class FirstOrNone_Tests
 			result.AssertSome(0);
 		}
 	}
+
+	public class With_Predicate
+	{
+		[Fact]
+		public void No_Match__Returns_None()
+		{
+			// Arrange
+			var list = new[] { 1, 3, 5 };
+
+			// Act
+			var result = list.FirstOrNone(x => x % 2 == 0);
+
+			// Assert
+			result.AssertNone();
+		}
+
+		[Fact]
+		public void Matches__Returns_First_Match()
+		{
+			// Arrange
+			var list = new[] { 1, 2, 3, 4 };
+
+			// Act
+			var result = list.FirstOrNone(x => x % 2 == 0);
+
+			// Assert
+			result.AssertSome(2);
+		}
+
+		[Fact]
+		public void First_Match_Is_Null__Returns_None()
+		{
+			// Arrange
+			var list = new[] { "a", null, "b" };
+
+			// Act
+			var result = list.FirstOrNone(x => x != "a");
+
+			// Assert
+			result.AssertNone();
+		}
+
+		[Fact]
+		public void Endless_Sequence__Stops_At_First_Match()
+		{
+			// Arrange
+			static IEnumerable<int> endless()
+			{
+				var i = 0;
+				while (true)
+				{
+					yield return i++;
+				}
+			}
+
+			// Act
+			var result = endless().FirstOrNone(x => x > 5);
+
+			// Assert
+			result.AssertSome(6);
+		}
+	}
 }

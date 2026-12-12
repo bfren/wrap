@@ -56,4 +56,46 @@ public class LastOrNone_Tests
 			f.Received(1).Invoke(Arg.Any<int>());
 		}
 	}
+
+	public class With_Predicate
+	{
+		[Fact]
+		public void No_Match__Returns_None()
+		{
+			// Arrange
+			var list = new[] { 1, 3, 5 };
+
+			// Act
+			var result = list.LastOrNone(x => x % 2 == 0);
+
+			// Assert
+			result.AssertNone();
+		}
+
+		[Fact]
+		public void Matches__Returns_Last_Match()
+		{
+			// Arrange
+			var list = new[] { 1, 2, 3, 4, 5 };
+
+			// Act
+			var result = list.LastOrNone(x => x % 2 == 0);
+
+			// Assert
+			result.AssertSome(4);
+		}
+
+		[Fact]
+		public void Last_Match_Is_Null__Returns_None()
+		{
+			// Arrange
+			var list = new[] { "a", "b", null };
+
+			// Act
+			var result = list.LastOrNone(x => x != "a");
+
+			// Assert
+			result.AssertNone();
+		}
+	}
 }
