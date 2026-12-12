@@ -109,8 +109,8 @@ public class SmokeTests
 	public async Task List_FilterMap_Keeps_Some_Values()
 	{
 		string[] input = ["1", "x", "3"];
-		Assert.Equal([1, 3], input.FilterMap(s => M.ParseInt32(s)));
-		Assert.Equal([1, 3], await input.FilterMapAsync(s => M.ParseInt32(s).AsTask()));
+		Assert.Equal([1, 3], input.FilterMap(s => M.Parse<int>(s)));
+		Assert.Equal([1, 3], await input.FilterMapAsync(s => M.Parse<int>(s).AsTask()));
 	}
 
 	[Fact]

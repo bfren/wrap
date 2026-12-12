@@ -11,13 +11,13 @@ namespace Wrap;
 public static partial class M
 {
 	/// <summary>
-	/// Number styles used to parse floating-point numbers - see <see cref="ParseDouble(string?)"/> etc.
+	/// Number styles used to parse floating-point numbers in the MVC model binders.
 	/// </summary>
 	internal const NumberStyles FloatNumberStyles =
 		NumberStyles.Float | NumberStyles.AllowThousands;
 
 	/// <summary>
-	/// Number styles used to parse integers - see <see cref="ParseInt64(string?)"/> etc.
+	/// Number styles used to parse integers in the MVC model binders.
 	/// </summary>
 	internal const NumberStyles IntegerNumberStyles =
 		NumberStyles.Integer;

@@ -111,7 +111,7 @@ public static class Snippets
 		Maybe<string> name = "Ann";               // Some("Ann")
 		Maybe<string> nobody = M.None;            // None
 		var fromNullable = M.Wrap(Lookup("x"));   // a null value becomes None
-		var age = M.ParseInt32("42");             // Some(42); "abc" gives None
+		var age = M.Parse<int>("42");             // Some(42); "abc" gives None
 		_ = M.ParseEnum<DayOfWeek>("Monday");
 
 		Result<int> ok = 42;                                         // Ok(42)
@@ -155,7 +155,7 @@ public static class Snippets
 	public static async Task Chaining(string input, int price)
 	{
 		// chaining.md
-		var total = M.ParseInt32(input)
+		var total = M.Parse<int>(input)
 			.Filter(x => x > 0)
 			.Map(x => x * price)
 			.ToResult(() => R.Fail("Quantity {Input} is not valid", input))
@@ -170,7 +170,7 @@ public static class Snippets
 			.MapAsync(user => user.Email)
 			.BindAsync(email => SendAsync(email));
 
-		_ = M.ParseInt32(input).IsSomeAnd(x => x > 0);
+		_ = M.Parse<int>(input).IsSomeAnd(x => x > 0);
 		_ = R.Wrap(price).IsOkAnd(x => x > 0);
 
 		var list = new[] { 1, 2 };
@@ -191,7 +191,7 @@ public static class Snippets
 		_ = maybes.Collect();
 		_ = await results.Select(x => x.AsTask()).CollectAsync();
 		var strings = new[] { "1", "x" };
-		_ = strings.FilterMap(s => M.ParseInt32(s));
+		_ = strings.FilterMap(s => M.Parse<int>(s));
 		maybes.Iterate(x => Console.WriteLine(x));
 
 		Func<string, Result<string>>[] rules =
@@ -201,8 +201,8 @@ public static class Snippets
 		];
 		var errors = rules.Select(rule => rule(input)).Failures().ToList();
 
-		var id = M.ParseInt32("7").Unwrap();
-		var port = M.ParseInt32("8080").Expect("the port is a number");
+		var id = M.Parse<int>("7").Unwrap();
+		var port = M.Parse<int>("8080").Expect("the port is a number");
 
 		GC.KeepAlive(new object?[] { total, order, sent, values, failures, errors, id, port });
 	}
@@ -256,8 +256,8 @@ public static class Snippets
 		var user = GetUser(1).AssertOk();          // fails if it's a Failure
 		Assert.Equal("Ann", user.Name);
 
-		M.ParseInt32("42").AssertSome(42);         // fails if it's None or another value
-		M.ParseInt32("abc").AssertNone();
+		M.Parse<int>("42").AssertSome(42);         // fails if it's None or another value
+		M.Parse<int>("abc").AssertNone();
 
 		GetUser(99).AssertFailure()
 			.AssertMessage("User {Id} was not found", 99);

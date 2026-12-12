@@ -23,6 +23,6 @@ public sealed class IntIdTypeHandler<T>() : IdTypeHandler<T, int>(DbType.Int32)
 	public override T Parse(object value) =>
 		new()
 		{
-			Value = IntegerIdValue.ConvertOr(value, M.ParseInt32, DefaultOrThrow)
+			Value = IntegerIdValue.ConvertOr(value, M.Parse<int>, DefaultOrThrow)
 		};
 }

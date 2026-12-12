@@ -23,6 +23,6 @@ public sealed class LongIdTypeHandler<T>() : IdTypeHandler<T, long>(DbType.Int64
 	public override T Parse(object value) =>
 		new()
 		{
-			Value = IntegerIdValue.ConvertOr(value, M.ParseInt64, DefaultOrThrow)
+			Value = IntegerIdValue.ConvertOr(value, M.Parse<long>, DefaultOrThrow)
 		};
 }

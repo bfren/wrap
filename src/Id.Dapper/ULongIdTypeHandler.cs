@@ -23,6 +23,6 @@ public sealed class ULongIdTypeHandler<T>() : IdTypeHandler<T, ulong>(DbType.UIn
 	public override T Parse(object value) =>
 		new()
 		{
-			Value = IntegerIdValue.ConvertOr(value, M.ParseUInt64, DefaultOrThrow)
+			Value = IntegerIdValue.ConvertOr(value, M.Parse<ulong>, DefaultOrThrow)
 		};
 }

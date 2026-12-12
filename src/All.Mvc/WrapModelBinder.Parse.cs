@@ -23,13 +23,13 @@ public abstract partial class WrapModelBinder<TValue>
 		default(TValue) switch
 		{
 			bool =>
-				M.ParseBool(value).Match(FNone, FSome),
+				M.Parse<bool>(value).Match(FNone, FSome),
 
 			char =>
-				M.ParseChar(value).Match(FNone, FSome),
+				M.Parse<char>(value).Match(FNone, FSome),
 
 			Guid =>
-				M.ParseGuid(value).Match(FNone, FSome),
+				M.Parse<Guid>(value).Match(FNone, FSome),
 
 			DateOnly or DateTime or DateTimeOffset or TimeOnly =>
 				ParseDate(value, culture),
