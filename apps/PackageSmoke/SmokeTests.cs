@@ -205,6 +205,17 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void First_Last_And_Single_Take_A_Test()
+	{
+		int[] list = [3, 9, 2, 8];
+		list.FirstOrNone(x => x > 5).AssertSome(9);
+		list.LastOrNone(x => x > 5).AssertSome(8);
+		list.SingleOrNone(x => x < 3).AssertSome(2);
+		list.SingleOrNone(x => x > 5).AssertNone();
+		list.FirstOrNone(x => x > 10).AssertNone();
+	}
+
+	[Fact]
 	public void Max_Min_And_Aggregate_Return_None_For_Empty_List()
 	{
 		int[] list = [3, 9, 2];
