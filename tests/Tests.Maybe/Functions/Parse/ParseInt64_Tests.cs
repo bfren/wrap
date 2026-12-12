@@ -15,15 +15,15 @@ public class ParseInt64_Tests : Abstracts.Parse_Tests<long>
 	[MemberData(nameof(ParseInt16_Tests.Valid_Integer_Input), MemberType = typeof(ParseInt16_Tests))]
 	[MemberData(nameof(Extreme_Long_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => long.Parse(s, F.DisplayCulture), M.ParseInt64, M.ParseInt64);
+		Test00(input, s => long.Parse(s, F.DisplayCulture), M.Parse<long>, M.Parse<long>);
 
 	[Theory]
 	[MemberData(nameof(ParseInt16_Tests.Invalid_Integer_Input), MemberType = typeof(ParseInt16_Tests))]
 	public override void Test01_Invalid_Input_Returns_None(string? input) =>
-		Test01(input, M.ParseInt64, M.ParseInt64);
+		Test01(input, M.Parse<long>, M.Parse<long>);
 
 	[Theory]
 	[InlineData(null)]
 	public override void Test02_Null_Input_Returns_None(string? input) =>
-		Test02(input, M.ParseInt64, M.ParseInt64);
+		Test02(input, M.Parse<long>, M.Parse<long>);
 }

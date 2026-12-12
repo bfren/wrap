@@ -50,15 +50,15 @@ public class ParseSingle_Tests : Abstracts.Parse_Tests<float>
 	[MemberData(nameof(Valid_Float_Exponential_Input))]
 	[MemberData(nameof(Extreme_Single_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => float.Parse(s, F.DisplayCulture), M.ParseSingle, M.ParseSingle);
+		Test00(input, s => float.Parse(s, F.DisplayCulture), M.Parse<float>, M.Parse<float>);
 
 	[Theory]
 	[MemberData(nameof(Invalid_Float_Input))]
 	public override void Test01_Invalid_Input_Returns_None(string? input) =>
-		Test01(input, M.ParseSingle, M.ParseSingle);
+		Test01(input, M.Parse<float>, M.Parse<float>);
 
 	[Theory]
 	[InlineData(null)]
 	public override void Test02_Null_Input_Returns_None(string? input) =>
-		Test02(input, M.ParseSingle, M.ParseSingle);
+		Test02(input, M.Parse<float>, M.Parse<float>);
 }
