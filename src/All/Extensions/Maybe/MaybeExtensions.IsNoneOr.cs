@@ -31,14 +31,15 @@ public static partial class MaybeExtensions
 		};
 
 	/// <inheritdoc cref="IsNoneOr{T}(Maybe{T}, Func{T, bool})"/>
-	public static async Task<bool> IsNoneOrAsync<T>(this Maybe<T> @this, Func<T, Task<bool>> fTest) =>
+	public static Task<bool> IsNoneOrAsync<T>(this Maybe<T> @this, Func<T, Task<bool>> fTest) =>
+		// not async: returning fTest's own task avoids allocating a state machine when it doesn't complete at once
 		@this switch
 		{
 			Some<T>(var x) =>
-				await fTest(x),
+				fTest(x),
 
 			None =>
-				true
+				Task.FromResult(true)
 		};
 
 	/// <inheritdoc cref="IsNoneOr{T}(Maybe{T}, Func{T, bool})"/>

@@ -24,8 +24,9 @@ public static partial class MaybeExtensions
 		@this is Some<T>(var x) && fTest(x);
 
 	/// <inheritdoc cref="IsSomeAnd{T}(Maybe{T}, Func{T, bool})"/>
-	public static async Task<bool> IsSomeAndAsync<T>(this Maybe<T> @this, Func<T, Task<bool>> fTest) =>
-		@this is Some<T>(var x) && await fTest(x);
+	public static Task<bool> IsSomeAndAsync<T>(this Maybe<T> @this, Func<T, Task<bool>> fTest) =>
+		// not async: returning fTest's own task avoids allocating a state machine when it doesn't complete at once
+		@this is Some<T>(var x) ? fTest(x) : Task.FromResult(false);
 
 	/// <inheritdoc cref="IsSomeAnd{T}(Maybe{T}, Func{T, bool})"/>
 	public static async Task<bool> IsSomeAndAsync<T>(this Task<Maybe<T>> @this, Func<T, bool> fTest) =>
