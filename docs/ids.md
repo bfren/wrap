@@ -10,10 +10,11 @@ public sealed record class OrderId : GuidId<OrderId>;
 The base types are `IntId`, `UIntId`, `LongId`, `ULongId` and `GuidId`.
 
 ```csharp
-var userId = new UserId { Value = 42 };
-var same = 42.WrapId<UserId>();
+var userId = UserId.Wrap(42);
 var raw = userId.Value;              // 42
 ```
+
+`new UserId { Value = 42 }` and `42.WrapId<UserId>()` give the same ID. `WrapId` also works in generic code, where the ID type is a type parameter.
 
 IDs are records, so two IDs with the same value are equal.
 

@@ -330,8 +330,7 @@ public static class Snippets
 	public static void Ids(SqliteConnection db, WebApplication app)
 	{
 		// ids.md
-		var userId = new UserId { Value = 42 };
-		var same = 42.WrapId<UserId>();
+		var userId = UserId.Wrap(42);
 		var raw = userId.Value;              // 42
 
 		app.MapGet("/users/{id}", (UserId id) => id.Value);
@@ -341,7 +340,7 @@ public static class Snippets
 
 		var user = db.QuerySingle<Row>("SELECT id AS Id, name AS Name FROM users WHERE id = @Id", new { Id = userId });
 
-		GC.KeepAlive(new object?[] { same, raw, user });
+		GC.KeepAlive(new object?[] { raw, user });
 	}
 
 	public static void JsonMvcCaching(IWrapCache<string> cache, IHtmlHelper<Model> html)
@@ -419,7 +418,7 @@ public class DocsTests
 
 		// ids.md and json-mvc-caching.md: an ID is written as its value, Some as the value, None as null
 		Assert.Equal("""{"Id":42,"Some":42,"None":null}""",
-			JsonSerializer.Serialize(new { Id = new UserId { Value = 42 }, Some = M.Wrap(42), None = default(Maybe<int>) }, options));
+			JsonSerializer.Serialize(new { Id = UserId.Wrap(42), Some = M.Wrap(42), None = default(Maybe<int>) }, options));
 
 		// json-mvc-caching.md: the Failure object's properties, never Exception
 		var json = JsonSerializer.Serialize(R.Fail(new InvalidOperationException("x")).WithMessage("m"), options);
