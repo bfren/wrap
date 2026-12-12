@@ -16,6 +16,12 @@ public class MaybeBenchmarks
 
 	private readonly Maybe<int> none = M.None;
 
+	private static readonly Task<Maybe<int>> CachedSome =
+		M.Wrap(43).AsTask();
+
+	private static readonly Task<int> CachedInt =
+		Task.FromResult(43);
+
 	[Benchmark]
 	public Maybe<int> WrapInt() =>
 		M.Wrap(number);
@@ -125,6 +131,16 @@ public class MaybeBenchmarks
 	[Benchmark]
 	public Task<bool> AsyncIsFalse() =>
 		M.Wrap(false).AsTask().IsFalseAsync();
+
+	// a plain Maybe with an async callback whose task is cached, so anything measured is allocated by Wrap
+
+	[Benchmark]
+	public Task<Maybe<int>> AsyncBindOnValue() =>
+		some.BindAsync(_ => CachedSome);
+
+	[Benchmark]
+	public Task<int> AsyncMatchOnValue() =>
+		some.MatchAsync(() => 0, _ => CachedInt);
 #endif
 
 	[Benchmark]
