@@ -12,8 +12,8 @@ Each assertion fails the test with a clear message, and returns the value so you
 var user = GetUser(1).AssertOk();          // fails if it's a Failure
 Assert.Equal("Ann", user.Name);
 
-M.ParseInt32("42").AssertSome(42);         // fails if it's None or another value
-M.ParseInt32("abc").AssertNone();
+M.Parse<int>("42").AssertSome(42);         // fails if it's None or another value
+M.Parse<int>("abc").AssertNone();
 
 GetUser(99).AssertFailure()
     .AssertMessage("User {Id} was not found", 99);
