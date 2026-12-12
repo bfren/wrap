@@ -40,6 +40,7 @@ Decided in #176, which has the full tables.
 - **`Unwrap` with a fallback becomes `UnwrapOrElse`**, because a Rust user expects `Unwrap()` to throw, as it now does, next to `Expect(message)`. Both are members, like `UnwrapOr`, so `UnsafeUnwrapException` lives in Common. The messages follow Rust's: `Expect` on `None` gives only your message, and on a `Failure` your message then the `Failure`.
 - **Dropping a `Failure` is the caller's choice, as in Rust**: `results.Values()` drops the `Failure` items with no callback, as `flatten()` does, because `Failures()` and `Partition()` keep them. `result.ToMaybe()` drops it as `ok()` does, next to `ToMaybe(fFail)`.
 - **`FilterMap` means Rust's `filter_map`**: run a function that returns a `Maybe` on each item and keep the values.
+- **`IsNoneOr` was added after all**, beside `IsSomeAnd`, as Rust's `is_none_or`. #176 left it out until it was needed, but `IsSomeAnd` can't say "valid if missing" without negating both the test and the result (#251).
 - **No `TryFold`**: `Try` already means "catch exceptions" (`R.Try`), and in .NET the bool-and-`out` pattern.
 
 ## Culture and formatting
