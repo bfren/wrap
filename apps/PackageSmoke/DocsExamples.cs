@@ -270,6 +270,7 @@ public static class Snippets
 		_ = name.Map(x => x.Length);
 		_ = name.Bind(x => M.Parse<int>(x));
 		_ = age.Filter(x => x > 50);
+		_ = age.Filter(x => x > 50, x => R.Fail("Age {Age} is too low", x));
 		_ = age.Inspect(x => Console.WriteLine(x));
 		_ = failed.InspectFailure(f => Console.WriteLine(f));
 		_ = age.Audit(fFail: f => Console.WriteLine(f), fOk: x => Console.WriteLine(x));
@@ -477,6 +478,7 @@ public class DocsTests
 		name.Bind(x => M.Parse<int>(x)).AssertNone();
 		Assert.Equal("Test returned false.", age.Filter(x => x > 50).AssertFailure().Message);
 		age.Filter(x => x > 50).ToMaybe().AssertNone();
+		Assert.Equal("Age 42 is too low", age.Filter(x => x > 50, x => R.Fail("Age {Age} is too low", x)).AssertFailure().ToString());
 		failed.FailureOrNone().AssertSome(failure);
 		age.FailureOrNone().AssertNone();
 		Assert.Equal(FailureKind.Invalid, failed.MapFailure(f => f.WithKind(FailureKind.Invalid)).AssertFailure().Kind);
