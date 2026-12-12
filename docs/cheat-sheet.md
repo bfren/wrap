@@ -72,6 +72,7 @@ Each method runs only on a value: a `None` or a `Failure` passes through unchang
 | `MapFailure` | `failed.MapFailure(f => f.WithKind(FailureKind.Invalid))` | The `Failure`, now with the kind `Invalid` |
 | `ToResult` | `nobody.ToResult(() => R.Fail("No name"))` | A `Failure`. `name` gives `Ok("Ann")` |
 | `ToMaybe` | `failed.ToMaybe()` | `None`. `age` gives `Some(42)` |
+| `FailureOrNone` | `failed.FailureOrNone()` | `Some(failure)`. `age` gives `None` |
 | `Transpose` | `nobody.Map(x => R.Wrap(x.Length)).Transpose()` | `Ok(None)`: a `Maybe<Result<T>>` becomes a `Result<Maybe<T>>`, and back |
 | `GetSingle` | `R.Wrap(numbers).GetSingle(x => x.Value<int>())` | A `Failure`, as `numbers` holds three items. A list of one item gives `Ok` holding it |
 | LINQ | `from n in name from a in age.ToMaybe() select n.Length + a` | `Some(45)`, with `using Wrap.Linq;` |
