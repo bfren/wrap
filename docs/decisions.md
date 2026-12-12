@@ -42,6 +42,7 @@ Decided in #176, which has the full tables.
 - **A list method that replaces a LINQ method keeps LINQ's name, with `OrNone`** (`FirstOrNone`, `MaxByOrNone`, `AggregateOrNone`), because .NET users look for the LINQ name. It also means what LINQ means: `MaxByOrNone` takes a key, as LINQ's `MaxBy` does, where Rust's `max_by` takes a comparer. Rust's name is used where LINQ has none (`FilterMap`, `Collect`, `Partition`) (#248).
 - **`FilterMap` means Rust's `filter_map`**: run a function that returns a `Maybe` on each item and keep the values.
 - **`IsNoneOr` was added after all**, beside `IsSomeAnd`, as Rust's `is_none_or`. #176 left it out until it was needed, but `IsSomeAnd` can't say "valid if missing" without negating both the test and the result (#251).
+- **`UserId.Wrap(42)` is the preferred way to create an ID**, and the docs show it first: it is the shortest form and it says `Wrap`, like `M.Wrap` and `R.Wrap`. `new UserId { Value = 42 }` and `42.WrapId<UserId>()` stay, `WrapId` for generic code where the ID type is a type parameter (bfren/dotnet#71).
 - **No `TryFold`**: `Try` already means "catch exceptions" (`R.Try`), and in .NET the bool-and-`out` pattern.
 
 ## Culture and formatting
