@@ -24,6 +24,6 @@ public static partial class M
 	private static class NoneTask<T>
 	{
 		public static readonly Task<Maybe<T>> Value =
-			Task.FromResult(default(Maybe<T>));
+			default(Maybe<T>).AsTask();
 	}
 }
