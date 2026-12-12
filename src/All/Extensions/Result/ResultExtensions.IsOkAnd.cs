@@ -24,8 +24,9 @@ public static partial class ResultExtensions
 		@this is Ok<T>(var x) && fTest(x);
 
 	/// <inheritdoc cref="IsOkAnd{T}(Result{T}, Func{T, bool})"/>
-	public static async Task<bool> IsOkAndAsync<T>(this Result<T> @this, Func<T, Task<bool>> fTest) =>
-		@this is Ok<T>(var x) && await fTest(x);
+	public static Task<bool> IsOkAndAsync<T>(this Result<T> @this, Func<T, Task<bool>> fTest) =>
+		// not async: returning fTest's own task avoids allocating a state machine when it doesn't complete at once
+		@this is Ok<T>(var x) ? fTest(x) : Task.FromResult(false);
 
 	/// <inheritdoc cref="IsOkAnd{T}(Result{T}, Func{T, bool})"/>
 	public static async Task<bool> IsOkAndAsync<T>(this Task<Result<T>> @this, Func<T, bool> fTest) =>

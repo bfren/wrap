@@ -11,6 +11,8 @@ Each method runs only on a value. A `None` or a `Failure` skips the rest of the 
 | `InspectNone`, `InspectFailure` | Runs an action when there is no value |
 | `Match(…)` | Ends the chain: one function for each case |
 | `IsSomeAnd(x => …)`, `IsOkAnd(x => …)` | Ends the chain: `true` if there is a value and it passes the test |
+| `IsNoneOr(x => …)` | Ends the chain: `true` if there is no value, or there is one and it passes the test |
+| `IsFailureAnd(f => …)` | Ends the chain: `true` if there is a failure and it passes the test |
 | `UnwrapOr(…)`, `UnwrapOrElse(…)` | Ends the chain: the value, or what to use instead |
 
 ```csharp

@@ -134,6 +134,17 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void IsNoneOr_And_IsFailureAnd_Test_The_Value()
+	{
+		Assert.True(default(Maybe<int>).IsNoneOr(_ => false));
+		Assert.True(M.Wrap(1).IsNoneOr(x => x > 0));
+		Assert.False(M.Wrap(1).IsNoneOr(x => x < 0));
+		Assert.True(R.Fail<int>("x").IsFailureAnd(f => f.Message == "x"));
+		Assert.False(R.Fail<int>("x").IsFailureAnd(_ => false));
+		Assert.False(R.Wrap(1).IsFailureAnd(_ => true));
+	}
+
+	[Fact]
 	public void ParseEnum_Accepts_Members_Only()
 	{
 		M.ParseEnum<DayOfWeek>("Monday").AssertSome(DayOfWeek.Monday);

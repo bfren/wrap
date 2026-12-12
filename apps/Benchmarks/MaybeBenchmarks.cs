@@ -109,6 +109,22 @@ public class MaybeBenchmarks
 	[Benchmark]
 	public Task<int> AsyncUnwrapOrElse() =>
 		some.AsTask().UnwrapOrElseAsync(() => 0);
+
+	[Benchmark]
+	public Task<bool> AsyncIsSomeAnd() =>
+		some.AsTask().IsSomeAndAsync(x => x > 0);
+
+	[Benchmark]
+	public Task<bool> AsyncIsNoneOr() =>
+		some.AsTask().IsNoneOrAsync(x => x > 0);
+
+	[Benchmark]
+	public Task<bool> AsyncIsTrue() =>
+		M.Wrap(true).AsTask().IsTrueAsync();
+
+	[Benchmark]
+	public Task<bool> AsyncIsFalse() =>
+		M.Wrap(false).AsTask().IsFalseAsync();
 #endif
 
 	[Benchmark]
