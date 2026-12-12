@@ -3,6 +3,7 @@
 
 using System;
 using System.Data;
+using System.Globalization;
 using Wrap.Ids;
 
 namespace Wrap.Dapper;
@@ -23,6 +24,6 @@ public sealed class ULongIdTypeHandler<T>() : IdTypeHandler<T, ulong>(DbType.UIn
 	public override T Parse(object value) =>
 		new()
 		{
-			Value = IntegerIdValue.ConvertOr(value, M.ParseUInt64, DefaultOrThrow)
+			Value = IntegerIdValue.ConvertOr(value, static s => M.Parse<ulong>(s, CultureInfo.InvariantCulture), DefaultOrThrow)
 		};
 }

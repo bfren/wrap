@@ -14,7 +14,7 @@ Each method runs only on a value. A `None` or a `Failure` skips the rest of the 
 | `UnwrapOr(…)`, `UnwrapOrElse(…)` | Ends the chain: the value, or what to use instead |
 
 ```csharp
-var total = M.ParseInt32(input)
+var total = M.Parse<int>(input)
     .Filter(x => x > 0)
     .Map(x => x * price)
     .ToResult(() => R.Fail("Quantity {Input} is not valid", input))
@@ -53,7 +53,7 @@ var sent = await GetUserAsync(1)
 | `results.Partition()` | Both at once, reading the list only once: `var (values, failures) = results.Partition();` |
 | `maybes.Values().Where(test).Select(f)` | Converts the values that pass a test, dropping the `None` items |
 | `results.Collect()`, `maybes.Collect()` | One `Result` or `Maybe` holding every value, or the first `Failure` or `None`, as Rust's `collect` does. `ids.Select(LoadAsync).CollectAsync()` loads each in turn and stops at the first failure |
-| `strings.FilterMap(s => M.ParseInt32(s))` | Runs a function that returns a `Maybe` on each item and keeps the values, as Rust's `filter_map` does |
+| `strings.FilterMap(s => M.Parse<int>(s))` | Runs a function that returns a `Maybe` on each item and keeps the values, as Rust's `filter_map` does |
 | `maybes.Iterate(f)` | Runs an action on each value |
 
 To validate, collect every failure rather than stopping at the first: give each rule the same `Result<T>` type, run them all, and read `Failures()`. Wrap has no separate `Validation` type.
@@ -72,8 +72,8 @@ var errors = rules.Select(rule => rule(input)).Failures().ToList();
 `Unwrap()` gives the value or throws an `UnsafeUnwrapException`, and `Expect("why")` adds your message to it, as in Rust. Use them only where a missing value is a bug, such as in tests:
 
 ```csharp
-var id = M.ParseInt32("7").Unwrap();
-var port = M.ParseInt32("8080").Expect("the port is a number");
+var id = M.Parse<int>("7").Unwrap();
+var port = M.Parse<int>("8080").Expect("the port is a number");
 ```
 
 `foreach` over a `Maybe` or `Result` runs once when there is a value.

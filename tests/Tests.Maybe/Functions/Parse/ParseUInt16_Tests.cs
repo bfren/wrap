@@ -41,15 +41,15 @@ public class ParseUInt16_Tests : Abstracts.Parse_Tests<ushort>
 	[MemberData(nameof(Valid_Unsigned_Integer_Input))]
 	[MemberData(nameof(Extreme_UShort_Input))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
-		Test00(input, s => ushort.Parse(s, F.DisplayCulture), M.ParseUInt16, M.ParseUInt16);
+		Test00(input, s => ushort.Parse(s, F.DisplayCulture), M.Parse<ushort>, M.Parse<ushort>);
 
 	[Theory]
 	[MemberData(nameof(Invalid_Unsigned_Integer_Input))]
 	public override void Test01_Invalid_Input_Returns_None(string? input) =>
-		Test01(input, M.ParseUInt16, M.ParseUInt16);
+		Test01(input, M.Parse<ushort>, M.Parse<ushort>);
 
 	[Theory]
 	[InlineData(null)]
 	public override void Test02_Null_Input_Returns_None(string? input) =>
-		Test02(input, M.ParseUInt16, M.ParseUInt16);
+		Test02(input, M.Parse<ushort>, M.Parse<ushort>);
 }

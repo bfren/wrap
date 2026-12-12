@@ -3,6 +3,7 @@
 
 using System;
 using System.Data;
+using System.Globalization;
 using Wrap.Ids;
 
 namespace Wrap.Dapper;
@@ -23,6 +24,6 @@ public sealed class UIntIdTypeHandler<T>() : IdTypeHandler<T, uint>(DbType.UInt3
 	public override T Parse(object value) =>
 		new()
 		{
-			Value = IntegerIdValue.ConvertOr(value, M.ParseUInt32, DefaultOrThrow)
+			Value = IntegerIdValue.ConvertOr(value, static s => M.Parse<uint>(s, CultureInfo.InvariantCulture), DefaultOrThrow)
 		};
 }

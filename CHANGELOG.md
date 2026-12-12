@@ -26,6 +26,7 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 - The `Wrap.Id.Dapper` handlers work with Dapper.AOT: register them with `[module: TypeHandler(typeof(UserId), typeof(IntIdTypeHandler<UserId>))]` instead of `SqlMapper.AddTypeHandler` (#196).
 - The typed ID base types (`IntId`, `UIntId`, `LongId`, `ULongId` and `GuidId`) implement `ISpanParsable<TId>`, so ASP.NET Core binds an ID from a route or query string with no Wrap binder, in Minimal APIs, native AOT included, and MVC: `app.MapGet("/users/{id}", (UserId id) => …)`. `Parse` and `TryParse` take a `string` or a `ReadOnlySpan<char>`. Values are read with `F.DefaultCulture`, and the provider passed in is ignored (#186).
 - `logger.Log(failure)` logs a `Failure` to your own `ILogger` at its level, with its exception, message template and arguments, inside a scope named by its context. `logger.TryLog(failure)` does the same and ignores anything the logger throws. They are in `Wrap.Result`, and there is still nothing to set up globally (#239, #241).
+- `M.Parse<T>(value)` and `R.Parse<T>(value)` parse a string or span as any `IParsable<T>` or `ISpanParsable<T>` type, using `F.DisplayCulture`, or the culture passed as a second argument. `M.Parse` returns `None` if the value can't be parsed, and `R.Parse` returns a `Failure` (#247).
 
 ### Changed
 
@@ -37,11 +38,13 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 - **Behaviour:** `WrapCache` entries stored without options expire one hour after they are stored (`AbsoluteExpirationRelativeToNow`), however often they are read. Before, they never expired, so a cache with no `SizeLimit` kept every key until the app restarted. Options you pass are used as they are, so to keep an entry with no expiry, pass options that set only `Size` (#198).
 - The `Wrap.Maybe.Testing` and `Wrap.Result.Testing` packages, and so `Wrap.Testing`, depend on `xunit.v3.assert` 4.0.4, so a test project that uses them needs `xunit.v3` 4.0.4 or later. With an older version, restore fails with NU1107 and asks you to update xunit (#223, #237).
 - Updated packages: [`Rnd` 11.0.2](https://github.com/bfren/rnd/releases/tag/v11.0.2) in `Wrap.Id.Testing` (#223).
+- **Behaviour:** numbers are read with each type's own default styles, by `M.Parse<T>` and by the MVC model binders, so a `decimal` accepts a trailing sign such as `"1-"` and rejects an exponent such as `"1e10"`, the opposite of before. Other number types read as before (#247).
 
 ### Removed
 
 - **Breaking:** the names marked `[Obsolete]` in 2.x are removed: `If`, `IfNot`, `MapIf`, `BindIf`, `MatchIf`, `IfSome`, `IfNone`, `IfOk`, `IfFailed`, `Unsafe()` on Maybe and Result, `Filter`, `FilterMap(fTest, f)` and `FilterBind` on lists, `UnwrapAsync` with a fallback, and `Unwrap` with a fallback on Maybe and Result. A library built against 2.x that calls one must be rebuilt, or it throws `MissingMethodException` when the call runs. Fix the CS0618 warnings on 2.x first: each names the replacement, and [Moving from Wrap 2.x to 3.0](docs/migration-v3.md) lists them all (#176, #182).
 - **Breaking:** `Either<TLeft, TRight>` is removed, with `Left<T>`, `Right<T>`, `E`, `IEither`, `Unsafe()`, `ToEither()`, `UnsafeUnwrapSingleException`, `AssertLeft` and `AssertRight`, and the `Wrap.Either` and `Wrap.Either.Testing` packages. C# union types cover what it was for: declare a union of your own two cases and `switch` over it. `Maybe<T>` and `Result<T>` no longer implement `IEither`, and `IWithException` and the public `UnsafeUnwrapException` constructors, which only `Unsafe()` used, are removed. `Failure.Exception` stays (#183).
+- **Breaking:** `M.ParseBool`, `M.ParseChar`, `M.ParseGuid` and the parse functions for each number type, such as `M.ParseInt32` and `M.ParseDecimal`, are removed. Use `M.Parse<T>`, so `M.ParseInt32(s)` becomes `M.Parse<int>(s)`. The date, time and enum parse functions stay (#247).
 
 ### Fixed
 
@@ -49,6 +52,8 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 - Wrap no longer throws `TypeInitializationException` on first use in an app that runs with `InvariantGlobalization`, as apps from the .NET AOT templates do. Creating the default culture used to load en-GB from the operating system, which invariant mode doesn't allow.
 - `Maybe<enum>` in MVC binds only a member name, ignoring case, or a member's number, as `M.ParseEnum` reads them. It used to bind any number, such as `99`, and turn a list of names into another member: `Monday, Tuesday` bound as `Wednesday`. These now fail binding (#192).
 - `F.Format` no longer throws for a named placeholder that matches two properties differing only by case (it uses the exact match), an indexer such as `{Item}` on a list (it stays in the text), or a property getter that throws (the format string is returned unchanged) (#164).
+- The integer and Guid ID type handlers in `Wrap.Id.Dapper` read database text with the invariant culture. They used `F.DisplayCulture` first, so an app whose culture uses another minus sign could read text as a different ID (#247).
+- In MVC, a number, `bool`, `char`, `Guid`, date or time that can't be parsed now fails binding. It used to be read again as JSON, which accepted text such as `"1e10"` for a `decimal` (#247).
 
 ## [2.0.0] - 2026-11-29
 

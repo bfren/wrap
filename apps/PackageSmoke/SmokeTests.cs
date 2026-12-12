@@ -1,6 +1,7 @@
 // Wrap: Test Apps
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
+using System.Globalization;
 using System.Text.Json;
 using Dapper;
 using Microsoft.Data.Sqlite;
@@ -109,8 +110,17 @@ public class SmokeTests
 	public async Task List_FilterMap_Keeps_Some_Values()
 	{
 		string[] input = ["1", "x", "3"];
-		Assert.Equal([1, 3], input.FilterMap(s => M.ParseInt32(s)));
-		Assert.Equal([1, 3], await input.FilterMapAsync(s => M.ParseInt32(s).AsTask()));
+		Assert.Equal([1, 3], input.FilterMap(s => M.Parse<int>(s)));
+		Assert.Equal([1, 3], await input.FilterMapAsync(s => M.Parse<int>(s).AsTask()));
+	}
+
+	[Fact]
+	public void Parse_Reads_Any_Parsable_Type()
+	{
+		M.Parse<int>("42", CultureInfo.InvariantCulture).AssertSome(42);
+		M.Parse<Guid>("x").AssertNone();
+		R.Parse<decimal>("42.5", CultureInfo.InvariantCulture).AssertOk(42.5m);
+		_ = R.Parse<int>("x").AssertFailure();
 	}
 
 	[Fact]

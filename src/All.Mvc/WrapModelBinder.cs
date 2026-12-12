@@ -19,6 +19,15 @@ namespace Wrap.Mvc;
 public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 {
 	/// <summary>
+	/// Whether <typeparamref name="TValue"/> is one of the primitive types <see cref="Parse"/> reads, so text it rejects
+	/// is not read again as JSON, which would accept text such as <c>"1e10"</c> for a <see langword="decimal"/>.
+	/// </summary>
+	private static readonly bool IsParsedType =
+		default(TValue) is bool or char or Guid or DateOnly or DateTime or DateTimeOffset or TimeOnly
+			or decimal or double or float
+			or byte or short or int or long or Int128 or nint or ushort or uint or ulong or UInt128 or nuint;
+
+	/// <summary>
 	/// The enum type when <typeparamref name="TValue"/> is an enum or a nullable enum, otherwise <see langword="null"/>.
 	/// </summary>
 	private static readonly Type? EnumType =
@@ -74,7 +83,7 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// Read, parse and wrap the value named <paramref name="model"/> from <paramref name="provider"/>.
 	/// </summary>
 	/// <remarks>
-	/// Supported primitive types are parsed as the <c>M.Parse*</c> functions parse them, using
+	/// Supported primitive types are parsed as the <c>M.Parse</c> functions parse them, using
 	/// <see cref="F.DisplayCulture"/> for a form value and <see cref="CultureInfo.InvariantCulture"/> for a route or
 	/// query value. An enum must be a member name (ignoring case) or a member's number, as in <c>M.ParseEnum</c>. Any
 	/// other type is read from the value as a JSON string, so its converter must accept one.
@@ -115,7 +124,7 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 
 				// serialise the raw text so quotes and backslashes are escaped, not interpreted
 				// enums skip this, as JsonStringEnumConverter accepts any number and ORs a list of names
-				_ when EnumType is null && JsonSerializer.Deserialize<TValue>(JsonSerializer.Serialize(value), WrapModelBinderHelpers.Options) is TValue x =>
+				_ when EnumType is null && !IsParsedType && JsonSerializer.Deserialize<TValue>(JsonSerializer.Serialize(value), WrapModelBinderHelpers.Options) is TValue x =>
 					(result, ModelBindingResult.Success(Wrap(x))),
 
 				_ =>

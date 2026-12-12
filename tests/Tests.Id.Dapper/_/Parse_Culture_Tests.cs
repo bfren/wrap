@@ -45,6 +45,34 @@ public class Parse_Culture_Tests
 	}
 
 	[Fact]
+	public void Text_In_DisplayCulture__Int__Returns_Default()
+	{
+		// Arrange
+		using var culture = new DisplayCultureScope();
+		var handler = new IntIdTypeHandler<TestIntId>();
+
+		// Act
+		var result = handler.Parse("~42");
+
+		// Assert
+		Assert.Equal(0, result.Value);
+	}
+
+	[Fact]
+	public void Text_In_DisplayCulture__Long__Returns_Default()
+	{
+		// Arrange
+		using var culture = new DisplayCultureScope();
+		var handler = new LongIdTypeHandler<TestLongId>();
+
+		// Act
+		var result = handler.Parse("~42");
+
+		// Assert
+		Assert.Equal(0L, result.Value);
+	}
+
+	[Fact]
 	public void Negative_Text__Unsigned__Throws_OverflowException()
 	{
 		// Arrange
@@ -74,6 +102,8 @@ public class Parse_Culture_Tests
 	}
 
 	public sealed record class TestIntId : IntId<TestIntId>;
+
+	public sealed record class TestLongId : LongId<TestLongId>;
 
 	public sealed record class TestULongId : ULongId<TestULongId>;
 }

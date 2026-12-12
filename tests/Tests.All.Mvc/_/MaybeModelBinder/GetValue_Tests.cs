@@ -144,6 +144,43 @@ public class GetValue_Tests
 			}
 		}
 
+		// numbers are read as M.Parse<T> reads them, so decimal allows a trailing sign but no exponent
+		public class Decimal_Type : MaybeModelBinder_Tests<decimal>
+		{
+			[Theory]
+			[InlineData("42.5", 42.5)]
+			[InlineData("1,000", 1000)]
+			[InlineData("1-", -1)]
+			public void Returns_Model_Value(string input, double expected)
+			{
+				// Arrange
+				var (binder, v) = Setup(default);
+				v.Provider.GetValue(v.ModelName).Returns(new ValueProviderResult(input));
+
+				// Act
+				var (_, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
+
+				// Assert
+				Assert.IsType<Maybe<decimal>>(bindingResult.Model, false).AssertSome((decimal)expected);
+			}
+
+			[Theory]
+			[InlineData("1e10")]
+			[InlineData("Invalid")]
+			public void Cannot_Be_Parsed__Fails(string input)
+			{
+				// Arrange
+				var (binder, v) = Setup(default);
+				v.Provider.GetValue(v.ModelName).Returns(new ValueProviderResult(input));
+
+				// Act
+				var (_, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
+
+				// Assert
+				Assert.Equal(ModelBindingResult.Failed(), bindingResult);
+			}
+		}
+
 		public class Nullable_Enum_Type : MaybeModelBinder_Tests<DayOfWeek?>
 		{
 			[Fact]
