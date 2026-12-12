@@ -27,6 +27,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **Wrap doesn't log.** 2.0 removed `F.Log` and the logging hooks in `F`. `logger.Log(failure)` and `logger.TryLog(failure)` (3.0) are extensions an app calls on its own `ILogger`, in Result next to `Failure`, so there is nothing to set up globally (#239, #241).
 - **`ToMaybe` can only replace the failure on a `Task<Result<T>>`**: there is no `ToMaybe(Func<Failure, Maybe<T>>)` or `ToMaybeAsync(Func<Failure, Task<Maybe<T>>>)` on a plain `Result<T>`. A `T` converts to `Maybe<T>`, so on a `Result<string>` a logging lambda that returns a string, such as `f => Log(f)` or `async f => await LogAsync(f)`, would pick a replacing overload and return `Some` instead of `None`. `ToMaybe_Tests` and `ToMaybeAsync_Tests` hold this.
 - **No `Validation` type** (FsToolkit, LanguageExt). To collect every failure, run rules that each return the same `Result<T>` and call `Failures()` or `Partition()` on the list. A second type that collects failures would double the API for the rarer case of building a value from fields of different types (#181).
+- **`GetValueOrNone` has an `IDictionary` and an `IReadOnlyDictionary` overload**, and `[OverloadResolutionPriority]` picks the read-only one for a type that implements both, such as `Dictionary`, which would otherwise be ambiguous. Neither alone covers enough: `ExpandoObject` and ASP.NET Core's `ViewDataDictionary`, `TempDataDictionary` and `IHeaderDictionary` implement only `IDictionary` (#266).
 
 ## API names
 
