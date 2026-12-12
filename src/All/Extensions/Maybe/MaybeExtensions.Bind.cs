@@ -28,14 +28,15 @@ public static partial class MaybeExtensions
 		};
 
 	/// <inheritdoc cref="Bind{T, TReturn}(Maybe{T}, Func{T, Maybe{TReturn}})"/>
-	public static async Task<Maybe<TReturn>> BindAsync<T, TReturn>(this Maybe<T> @this, Func<T, Task<Maybe<TReturn>>> f) =>
+	public static Task<Maybe<TReturn>> BindAsync<T, TReturn>(this Maybe<T> @this, Func<T, Task<Maybe<TReturn>>> f) =>
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
 		@this switch
 		{
 			Some<T>(var x) =>
-				await f(x),
+				f(x),
 
 			None =>
-				M.None
+				M.NoneAsTask<TReturn>()
 		};
 
 	/// <inheritdoc cref="Bind{T, TReturn}(Maybe{T}, Func{T, Maybe{TReturn}})"/>

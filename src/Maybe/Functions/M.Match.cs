@@ -43,61 +43,54 @@ public static partial class M
 	}
 
 	/// <inheritdoc cref="Match{T}(Maybe{T}, Action, Action{T})"/>
-	internal static async Task MatchAsync<T>(Maybe<T> maybe, Action fNone, Func<T, Task> fSome)
+	internal static Task MatchAsync<T>(Maybe<T> maybe, Action fNone, Func<T, Task> fSome)
 	{
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
 		switch (maybe)
 		{
 			case global::Wrap.None:
 				fNone();
-				return;
+				return Task.CompletedTask;
 
 			case Some<T>(var x):
-				await fSome(x);
-				return;
+				return fSome(x);
 
 			// IDE0010 does not treat the union cases as complete, so it needs this arm
 			default:
-				break;
+				return Task.CompletedTask;
 		}
 	}
 
 	/// <inheritdoc cref="Match{T}(Maybe{T}, Action, Action{T})"/>
-	internal static async Task MatchAsync<T>(Maybe<T> maybe, Func<Task> fNone, Action<T> fSome)
+	internal static Task MatchAsync<T>(Maybe<T> maybe, Func<Task> fNone, Action<T> fSome)
 	{
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
 		switch (maybe)
 		{
 			case global::Wrap.None:
-				await fNone();
-				return;
+				return fNone();
 
 			case Some<T>(var x):
 				fSome(x);
-				return;
+				return Task.CompletedTask;
 
 			// IDE0010 does not treat the union cases as complete, so it needs this arm
 			default:
-				break;
+				return Task.CompletedTask;
 		}
 	}
 
 	/// <inheritdoc cref="Match{T}(Maybe{T}, Action, Action{T})"/>
-	internal static async Task MatchAsync<T>(Maybe<T> maybe, Func<Task> fNone, Func<T, Task> fSome)
-	{
-		switch (maybe)
+	internal static Task MatchAsync<T>(Maybe<T> maybe, Func<Task> fNone, Func<T, Task> fSome) =>
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
+		maybe switch
 		{
-			case global::Wrap.None:
-				await fNone();
-				return;
+			global::Wrap.None =>
+				fNone(),
 
-			case Some<T>(var x):
-				await fSome(x);
-				return;
-
-			// IDE0010 does not treat the union cases as complete, so it needs this arm
-			default:
-				break;
-		}
-	}
+			Some<T>(var x) =>
+				fSome(x)
+		};
 
 	/// <inheritdoc cref="Match{T}(Maybe{T}, Action, Action{T})"/>
 	internal static async Task MatchAsync<T>(Task<Maybe<T>> maybe, Action fNone, Action<T> fSome) =>
@@ -146,36 +139,39 @@ public static partial class M
 		};
 
 	/// <inheritdoc cref="Match{T, TReturn}(Maybe{T}, Func{TReturn}, Func{T, TReturn})"/>
-	internal static async Task<TReturn> MatchAsync<T, TReturn>(Maybe<T> maybe, Func<TReturn> fNone, Func<T, Task<TReturn>> fSome) =>
+	internal static Task<TReturn> MatchAsync<T, TReturn>(Maybe<T> maybe, Func<TReturn> fNone, Func<T, Task<TReturn>> fSome) =>
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
 		maybe switch
 		{
 			global::Wrap.None =>
-				fNone(),
-
-			Some<T>(var x) =>
-				await fSome(x)
-		};
-
-	/// <inheritdoc cref="Match{T, TReturn}(Maybe{T}, Func{TReturn}, Func{T, TReturn})"/>
-	internal static async Task<TReturn> MatchAsync<T, TReturn>(Maybe<T> maybe, Func<Task<TReturn>> fNone, Func<T, TReturn> fSome) =>
-		maybe switch
-		{
-			global::Wrap.None =>
-				await fNone(),
+				Task.FromResult(fNone()),
 
 			Some<T>(var x) =>
 				fSome(x)
 		};
 
 	/// <inheritdoc cref="Match{T, TReturn}(Maybe{T}, Func{TReturn}, Func{T, TReturn})"/>
-	internal static async Task<TReturn> MatchAsync<T, TReturn>(Maybe<T> maybe, Func<Task<TReturn>> fNone, Func<T, Task<TReturn>> fSome) =>
+	internal static Task<TReturn> MatchAsync<T, TReturn>(Maybe<T> maybe, Func<Task<TReturn>> fNone, Func<T, TReturn> fSome) =>
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
 		maybe switch
 		{
 			global::Wrap.None =>
-				await fNone(),
+				fNone(),
 
 			Some<T>(var x) =>
-				await fSome(x)
+				Task.FromResult(fSome(x))
+		};
+
+	/// <inheritdoc cref="Match{T, TReturn}(Maybe{T}, Func{TReturn}, Func{T, TReturn})"/>
+	internal static Task<TReturn> MatchAsync<T, TReturn>(Maybe<T> maybe, Func<Task<TReturn>> fNone, Func<T, Task<TReturn>> fSome) =>
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
+		maybe switch
+		{
+			global::Wrap.None =>
+				fNone(),
+
+			Some<T>(var x) =>
+				fSome(x)
 		};
 
 	/// <inheritdoc cref="Match{T, TReturn}(Maybe{T}, Func{TReturn}, Func{T, TReturn})"/>

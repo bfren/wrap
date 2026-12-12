@@ -41,61 +41,51 @@ public static partial class R
 	}
 
 	/// <inheritdoc cref="Match{T}(Result{T}, Action{Failure}, Action{T})"/>
-	internal static async Task MatchAsync<T>(Result<T> result, Action<Failure> fFail, Func<T, Task> fOk)
+	internal static Task MatchAsync<T>(Result<T> result, Action<Failure> fFail, Func<T, Task> fOk)
 	{
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
 		switch (result)
 		{
 			case Ok<T>(var x):
-				await fOk(x);
-				return;
+				return fOk(x);
 
-			case Failure f:
-				fFail(f);
-				return;
-
-			// IDE0010 does not treat the union cases as complete, so it needs this arm
+			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
+			// even on the Ok path (see Match<T, TReturn>)
 			default:
-				break;
+				fFail(result.GetFailure());
+				return Task.CompletedTask;
 		}
 	}
 
 	/// <inheritdoc cref="Match{T}(Result{T}, Action{Failure}, Action{T})"/>
-	internal static async Task MatchAsync<T>(Result<T> result, Func<Failure, Task> fFail, Action<T> fOk)
+	internal static Task MatchAsync<T>(Result<T> result, Func<Failure, Task> fFail, Action<T> fOk)
 	{
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
 		switch (result)
 		{
 			case Ok<T>(var x):
 				fOk(x);
-				return;
+				return Task.CompletedTask;
 
-			case Failure f:
-				await fFail(f);
-				return;
-
-			// IDE0010 does not treat the union cases as complete, so it needs this arm
+			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
+			// even on the Ok path (see Match<T, TReturn>)
 			default:
-				break;
+				return fFail(result.GetFailure());
 		}
 	}
 
 	/// <inheritdoc cref="Match{T}(Result{T}, Action{Failure}, Action{T})"/>
-	internal static async Task MatchAsync<T>(Result<T> result, Func<Failure, Task> fFail, Func<T, Task> fOk)
-	{
-		switch (result)
+	internal static Task MatchAsync<T>(Result<T> result, Func<Failure, Task> fFail, Func<T, Task> fOk) =>
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
+		result switch
 		{
-			case Ok<T>(var x):
-				await fOk(x);
-				return;
+			Ok<T>(var x) =>
+				fOk(x),
 
-			case Failure f:
-				await fFail(f);
-				return;
-
-			// IDE0010 does not treat the union cases as complete, so it needs this arm
-			default:
-				break;
-		}
-	}
+			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see Match<T, TReturn>)
+			_ =>
+				fFail(result.GetFailure())
+		};
 
 	/// <inheritdoc cref="Match{T}(Result{T}, Action{Failure}, Action{T})"/>
 	internal static async Task MatchAsync<T>(Task<Result<T>> result, Action<Failure> fFail, Action<T> fOk) =>
@@ -146,36 +136,42 @@ public static partial class R
 		};
 
 	/// <inheritdoc cref="Match{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, TReturn})"/>
-	internal static async Task<TReturn> MatchAsync<T, TReturn>(Result<T> result, Func<Failure, TReturn> fFail, Func<T, Task<TReturn>> fOk) =>
-		result switch
-		{
-			Ok<T>(var x) =>
-				await fOk(x),
-
-			Failure f =>
-				fFail(f)
-		};
-
-	/// <inheritdoc cref="Match{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, TReturn})"/>
-	internal static async Task<TReturn> MatchAsync<T, TReturn>(Result<T> result, Func<Failure, Task<TReturn>> fFail, Func<T, TReturn> fOk) =>
+	internal static Task<TReturn> MatchAsync<T, TReturn>(Result<T> result, Func<Failure, TReturn> fFail, Func<T, Task<TReturn>> fOk) =>
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
 		result switch
 		{
 			Ok<T>(var x) =>
 				fOk(x),
 
-			Failure f =>
-				await fFail(f)
+			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see Match<T, TReturn>)
+			_ =>
+				Task.FromResult(fFail(result.GetFailure()))
 		};
 
 	/// <inheritdoc cref="Match{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, TReturn})"/>
-	internal static async Task<TReturn> MatchAsync<T, TReturn>(Result<T> result, Func<Failure, Task<TReturn>> fFail, Func<T, Task<TReturn>> fOk) =>
+	internal static Task<TReturn> MatchAsync<T, TReturn>(Result<T> result, Func<Failure, Task<TReturn>> fFail, Func<T, TReturn> fOk) =>
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
 		result switch
 		{
 			Ok<T>(var x) =>
-				await fOk(x),
+				Task.FromResult(fOk(x)),
 
-			Failure f =>
-				await fFail(f)
+			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see Match<T, TReturn>)
+			_ =>
+				fFail(result.GetFailure())
+		};
+
+	/// <inheritdoc cref="Match{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, TReturn})"/>
+	internal static Task<TReturn> MatchAsync<T, TReturn>(Result<T> result, Func<Failure, Task<TReturn>> fFail, Func<T, Task<TReturn>> fOk) =>
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
+		result switch
+		{
+			Ok<T>(var x) =>
+				fOk(x),
+
+			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see Match<T, TReturn>)
+			_ =>
+				fFail(result.GetFailure())
 		};
 
 	/// <inheritdoc cref="Match{T, TReturn}(Result{T}, Func{Failure, TReturn}, Func{T, TReturn})"/>

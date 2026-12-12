@@ -34,16 +34,17 @@ public static partial class ResultExtensions
 		};
 
 	/// <inheritdoc cref="Bind{T, TReturn}(Result{T}, Func{T, Result{TReturn}})"/>
-	public static async Task<Result<TReturn>> BindAsync<T, TReturn>(this Result<T> @this, Func<T, Task<Result<TReturn>>> f) =>
+	public static Task<Result<TReturn>> BindAsync<T, TReturn>(this Result<T> @this, Func<T, Task<Result<TReturn>>> f) =>
+		// not async: returning the callback's own task avoids allocating a state machine and a second task (#254)
 		@this switch
 		{
 			Ok<T>(var x) =>
-				await f(x),
+				f(x),
 
 			// a discard, not `Failure =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
 			// even on the Ok path (Result Chain measured 28.8 ns with it, 17.7 ns without)
 			_ =>
-				@this.PassFailure<TReturn>()
+				@this.PassFailure<TReturn>().AsTask()
 		};
 
 	/// <inheritdoc cref="Bind{T, TReturn}(Result{T}, Func{T, Result{TReturn}})"/>

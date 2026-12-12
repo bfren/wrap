@@ -34,7 +34,7 @@ public static partial class MaybeExtensions
 		@this switch
 		{
 			Some<T> =>
-				Task.FromResult(@this),
+				@this.AsTask(),
 
 			None =>
 				fNone()

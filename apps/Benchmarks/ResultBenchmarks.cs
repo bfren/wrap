@@ -16,6 +16,12 @@ public class ResultBenchmarks
 
 	private readonly Result<int> failure = R.Fail("Something went wrong.");
 
+	private static readonly Task<Result<int>> CachedOk =
+		R.Wrap(43).AsTask();
+
+	private static readonly Task<int> CachedInt =
+		Task.FromResult(43);
+
 	[Benchmark]
 	public Result<int> WrapInt() =>
 		R.Wrap(number);
@@ -109,6 +115,16 @@ public class ResultBenchmarks
 	[Benchmark]
 	public Task<int> AsyncUnwrapOrElse() =>
 		ok.AsTask().UnwrapOrElseAsync(_ => 0);
+
+	// a plain Result with an async callback whose task is cached, so anything measured is allocated by Wrap
+
+	[Benchmark]
+	public Task<Result<int>> AsyncBindOnValue() =>
+		ok.BindAsync(_ => CachedOk);
+
+	[Benchmark]
+	public Task<int> AsyncMatchOnValue() =>
+		ok.MatchAsync(_ => 0, _ => CachedInt);
 
 	[Benchmark]
 	public Task<Maybe<int>> AsyncToMaybeNoHandler() =>
