@@ -183,6 +183,12 @@ public static class Snippets
 		_ = list.LastOrNone();
 		_ = list.SingleOrNone();
 		_ = list.ElementAtOrNone(1);
+		var people = new[] { (Name: "Ann", Age: 40), (Name: "Bob", Age: 30) };
+		_ = list.MaxOrNone();
+		_ = list.MinOrNone();
+		_ = people.MaxByOrNone(x => x.Age);
+		_ = people.MinByOrNone(x => x.Age);
+		_ = list.AggregateOrNone((a, b) => a + b);
 		_ = dictionary.GetValueOrNone("a");
 		_ = maybes.Values();
 		_ = results.Values();

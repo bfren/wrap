@@ -186,6 +186,23 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void Max_Min_And_Aggregate_Return_None_For_Empty_List()
+	{
+		int[] list = [3, 9, 2];
+		int[] empty = [];
+		list.MaxOrNone().AssertSome(9);
+		list.MinOrNone().AssertSome(2);
+		list.MaxByOrNone(x => -x).AssertSome(2);
+		list.MinByOrNone(x => -x).AssertSome(9);
+		list.AggregateOrNone((a, b) => a + b).AssertSome(14);
+		empty.MaxOrNone().AssertNone();
+		empty.MinOrNone().AssertNone();
+		empty.MaxByOrNone(x => x).AssertNone();
+		empty.MinByOrNone(x => x).AssertNone();
+		empty.AggregateOrNone((a, b) => a + b).AssertNone();
+	}
+
+	[Fact]
 	public void Failure_Generator_Writes_Methods()
 	{
 		Fails.UserNotFound(42)
