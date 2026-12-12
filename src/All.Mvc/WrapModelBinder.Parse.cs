@@ -13,7 +13,7 @@ public abstract partial class WrapModelBinder<TValue>
 	/// Parse <paramref name="value"/> as a <typeparamref name="TValue"/>, if it is a supported primitive type.
 	/// </summary>
 	/// <remarks>
-	/// Each type is read as its <c>M.Parse*</c> function reads it, with the same styles, but using
+	/// Each type is read as its <c>M.Parse</c> function reads it, with the same styles, but using
 	/// <paramref name="culture"/> instead of <see cref="F.DisplayCulture"/>.
 	/// </remarks>
 	/// <param name="value">String value.</param>
@@ -23,13 +23,13 @@ public abstract partial class WrapModelBinder<TValue>
 		default(TValue) switch
 		{
 			bool =>
-				M.Parse<bool>(value).Match(FNone, FSome),
+				M.Parse<bool>(value, culture).Match(FNone, FSome),
 
 			char =>
-				M.Parse<char>(value).Match(FNone, FSome),
+				M.Parse<char>(value, culture).Match(FNone, FSome),
 
 			Guid =>
-				M.Parse<Guid>(value).Match(FNone, FSome),
+				M.Parse<Guid>(value, culture).Match(FNone, FSome),
 
 			DateOnly or DateTime or DateTimeOffset or TimeOnly =>
 				ParseDate(value, culture),
@@ -79,8 +79,8 @@ public abstract partial class WrapModelBinder<TValue>
 		};
 
 	/// <summary>
-	/// Parse <paramref name="value"/> as a <typeparamref name="TValue"/> that is a floating-point type, with the styles
-	/// the <c>M.Parse*</c> functions use.
+	/// Parse <paramref name="value"/> as a <typeparamref name="TValue"/> that is a floating-point type, as
+	/// <c>M.Parse&lt;T&gt;</c> reads it.
 	/// </summary>
 	/// <param name="value">String value.</param>
 	/// <param name="culture">Culture to parse with.</param>
@@ -89,21 +89,21 @@ public abstract partial class WrapModelBinder<TValue>
 		default(TValue) switch
 		{
 			decimal =>
-				decimal.TryParse(value, M.FloatNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<decimal>(value, culture).Match(FNone, FSome),
 
 			double =>
-				double.TryParse(value, M.FloatNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<double>(value, culture).Match(FNone, FSome),
 
 			float =>
-				float.TryParse(value, M.FloatNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<float>(value, culture).Match(FNone, FSome),
 
 			_ =>
 				null
 		};
 
 	/// <summary>
-	/// Parse <paramref name="value"/> as a <typeparamref name="TValue"/> that is an integer type, with the styles the
-	/// <c>M.Parse*</c> functions use.
+	/// Parse <paramref name="value"/> as a <typeparamref name="TValue"/> that is an integer type, as
+	/// <c>M.Parse&lt;T&gt;</c> reads it.
 	/// </summary>
 	/// <param name="value">String value.</param>
 	/// <param name="culture">Culture to parse with.</param>
@@ -112,37 +112,37 @@ public abstract partial class WrapModelBinder<TValue>
 		default(TValue) switch
 		{
 			byte =>
-				byte.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<byte>(value, culture).Match(FNone, FSome),
 
 			short =>
-				short.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<short>(value, culture).Match(FNone, FSome),
 
 			int =>
-				int.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<int>(value, culture).Match(FNone, FSome),
 
 			long =>
-				long.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<long>(value, culture).Match(FNone, FSome),
 
 			Int128 =>
-				Int128.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<Int128>(value, culture).Match(FNone, FSome),
 
 			nint =>
-				nint.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<nint>(value, culture).Match(FNone, FSome),
 
 			ushort =>
-				ushort.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<ushort>(value, culture).Match(FNone, FSome),
 
 			uint =>
-				uint.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<uint>(value, culture).Match(FNone, FSome),
 
 			ulong =>
-				ulong.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<ulong>(value, culture).Match(FNone, FSome),
 
 			UInt128 =>
-				UInt128.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<UInt128>(value, culture).Match(FNone, FSome),
 
 			nuint =>
-				nuint.TryParse(value, M.IntegerNumberStyles, culture, out var x) ? x : FNone(),
+				M.Parse<nuint>(value, culture).Match(FNone, FSome),
 
 			_ =>
 				null
