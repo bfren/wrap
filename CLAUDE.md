@@ -2,15 +2,7 @@
 
 ## Project Overview
 
-**Wrap** is a functional monad library for .NET that brings together several mature projects:
-
-- **Result<T>** - for handling success/failure outcomes
-- **Maybe<T>** - for handling null/empty values (Some/None)
-- **Id<T>** - strong type IDs (int, uint, long, ulong, Guid)
-- **Caching** - distributed caching support
-- **Common** - shared utilities
-
-Published on [NuGet](https://www.nuget.org/packages/wrap/).
+**Wrap** is a functional monad library for .NET (`Maybe<T>`, `Result<T>`, typed IDs, caching), published on [NuGet](https://www.nuget.org/packages/wrap/).
 
 Work still to do is in GitHub issues, grouped by milestone. The design decisions to keep, and what has never been checked, are in `docs/decisions.md`. Read it before reopening a decision. When an issue settles a decision, add an entry there: the outcome, one sentence of why and the issue or PR link, which holds the rest of the reasoning.
 
