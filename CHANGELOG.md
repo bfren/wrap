@@ -4,6 +4,8 @@ All notable changes to Wrap are listed here. The format follows [Keep a Changelo
 
 Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various betas and release candidates from 13 to 28 November 2026, which are not listed separately: the 2.0.0 entry lists every change since 1.4.0.
 
+Wrap 1.x is maintained on the `v1` branch: releases after 1.4.1 are listed in its [changelog](https://github.com/bfren/wrap/blob/v1/CHANGELOG.md).
+
 ## [Unreleased]
 
 Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.md), which lists every breaking change and what replaces it.
