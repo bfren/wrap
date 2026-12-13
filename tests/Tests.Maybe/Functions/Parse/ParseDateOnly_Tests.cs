@@ -5,38 +5,15 @@ namespace Wrap.Functions_Tests;
 
 public class ParseDateOnly_Tests : Abstracts.Parse_Tests<DateOnly>
 {
-	public static TheoryData<string> Valid_DateOnly_Input() =>
-		[
-			"16/5/2009",
-			"2009-05-16",
-			"16 May 2009",
-			"Sat, 16 May 2009"
-		];
-
-	public static TheoryData<string> Invalid_DateOnly_Input() =>
-		[
-			"Invalid DateOnly",
-			"5/16/2009",
-			"2009-16-5",
-			"32/5/2009",
-			"2009-5-32",
-			"16/13/2009",
-			"2009-13-16",
-			"16/5/10000",
-			"10000-5-16",
-			"32 May 2009",
-			"Fri, 16 May 2009"
-		];
-
 	[Theory]
-	[MemberData(nameof(Valid_DateOnly_Input))]
+	[MemberData(nameof(ParseInput.Valid_DateOnly), MemberType = typeof(ParseInput))]
 	public override void Test00_Valid_Input_Returns_Parsed_Result(string? input) =>
 		Test00(input, s => DateOnly.Parse(s, F.DisplayCulture), M.ParseDateOnly, M.ParseDateOnly);
 
 	[Theory]
-	[MemberData(nameof(Invalid_DateOnly_Input))]
-	[MemberData(nameof(ParseDateTime_Tests.Valid_DateTime_Input), MemberType = typeof(ParseDateTime_Tests))]
-	[MemberData(nameof(ParseDateTime_Tests.Invalid_DateTime_Input), MemberType = typeof(ParseDateTime_Tests))]
+	[MemberData(nameof(ParseInput.Invalid_DateOnly), MemberType = typeof(ParseInput))]
+	[MemberData(nameof(ParseInput.Valid_DateTime), MemberType = typeof(ParseInput))]
+	[MemberData(nameof(ParseInput.Invalid_DateTime), MemberType = typeof(ParseInput))]
 	public override void Test01_Invalid_Input_Returns_None(string? input) =>
 		Test01(input, M.ParseDateOnly, M.ParseDateOnly);
 

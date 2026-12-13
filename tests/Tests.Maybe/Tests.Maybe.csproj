@@ -8,5 +8,7 @@
   <ItemGroup>
     <!-- sets F.DisplayCulture for a test and restores it, in a collection that does not run in parallel -->
     <Compile Include="..\DisplayCulture.cs" Link="DisplayCulture.cs" />
+    <!-- date and time input shared by the M and R parse tests -->
+    <Compile Include="..\ParseInput.cs" Link="ParseInput.cs" />
   </ItemGroup>
 </Project>
