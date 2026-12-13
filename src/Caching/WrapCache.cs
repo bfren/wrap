@@ -181,7 +181,7 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 			Ok<TValue>(var x) =>
 				Cache.Set(key, x, options),
 
-			// _, not `Failure x`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			// _, not `Failure x`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see R.Match)
 			_ =>
 				value
 		};

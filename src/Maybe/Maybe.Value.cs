@@ -20,7 +20,7 @@ public readonly partial struct Maybe<T>
 	/// <returns><see langword="true"/> if this is a <see cref="Some{T}"/>, otherwise <see langword="false"/>.</returns>
 	public bool TryGetValue(out Some<T> some)
 	{
-		some = new(value!);
+		some = new(someValue!);
 		return isSome;
 	}
 

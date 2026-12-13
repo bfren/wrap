@@ -29,10 +29,8 @@ public static partial class HtmlHelperExtensions
 	public static IHtmlContent HiddenForMonad<TModel, TMonad>(this IHtmlHelper<TModel> @this, Expression<Func<TModel, TMonad>> expression)
 		where TMonad : IMonad
 	{
-		// Use helper to generate input name
 		var name = @this.NameFor(expression);
 
-		// Get nullable value
 		var value = @this.ViewData.Model switch
 		{
 			TModel model =>
@@ -42,7 +40,6 @@ public static partial class HtmlHelperExtensions
 				null
 		};
 
-		// Return hidden input
 		return @this.Hidden(name, value ?? string.Empty);
 	}
 

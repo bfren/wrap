@@ -48,7 +48,7 @@ Read the [documentation](https://github.com/bfren/wrap/blob/main/docs/README.md)
 |---|---|
 | [`Wrap`](https://www.nuget.org/packages/wrap/) | Everything: the types plus all extension methods (`Bind`, `Map`, `Match`, LINQ, async, JSON converters). Start here. |
 | `Wrap.Mvc` | ASP.NET Core MVC model binding for Wrap types. |
-| `Wrap.Caching` | Thread-safe caching that uses Wrap types. |
+| `Wrap.Caching` | Caching built on `IMemoryCache` that uses Wrap types. |
 | `Wrap.Id.Dapper` | Dapper type handlers for strongly typed IDs. |
 | `Wrap.Testing` | Helpers for unit tests (`AssertSome`, `AssertOk`, `AssertFailure`, value generators). |
 
@@ -66,9 +66,9 @@ npx degit bfren/dotnet/plugins/dotnet/skills/wrap .claude/skills/wrap
 
 ## Requirements
 
-Wrap 2 targets **.NET 11** and needs C# 15, which comes with the .NET 11 SDK.
+Wrap 2 and later target **.NET 11** and need C# 15, which comes with the .NET 11 SDK.
 
-**On .NET 10, use Wrap 1.x.** Wrap 2 doesn't target .NET 10, because its union types need C# 15. Wrap 1.x supports .NET 8, 9, 10 and 11 without union types. It is in maintenance and gets fixes only.
+**On .NET 10, use Wrap 1.x.** Wrap 2 and later don't target .NET 10, because their union types need C# 15. Wrap 1.x supports .NET 8, 9, 10 and 11 without union types. It is in maintenance and gets fixes only.
 
 **Moving from Wrap 1.x?** Follow the [migration guide](https://github.com/bfren/wrap/blob/main/docs/migration-v2.md). **From 2.x to 3.0?** See [Moving from Wrap 2.x to 3.0](https://github.com/bfren/wrap/blob/main/docs/migration-v3.md).
 
@@ -78,7 +78,7 @@ Wrap brings together projects I have been working on since 2019. It started with
 
 At the same time I was maintaining StrongId (v8.5 in November 2024) so entity IDs didn't have to be primitives. I realised how much `Result<T>`, `Maybe<T>` and `Id<T>` had in common and brought them together in one library: Wrap.
 
-Version 2 rebuilds the core types on the union types introduced in C# 15.
+Version 2 rebuilds the core types on the union types introduced in C# 15. Version 3 removes `Either`, which union types now cover, and the names marked obsolete in 2.x.
 
 ## Licence
 

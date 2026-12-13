@@ -90,7 +90,7 @@ var user = cache.GetOrCreate("user:1", () => LoadUser(1));
   var options = new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5) };
   var fresh = cache.GetOrCreate("user:1", () => LoadUser(1), options);
   ```
-- Options you pass must set `Size`.
+- If your `MemoryCache` has a `SizeLimit`, options you pass must set `Size`. Without options, each entry has a `Size` of 1.
 - There is no locking: when two calls ask for a missing key at the same time, both factories can run.
 
 Next: [Testing](testing.md).

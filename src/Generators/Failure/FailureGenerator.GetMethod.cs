@@ -16,7 +16,6 @@ public sealed partial class FailureGenerator
 			return null;
 		}
 
-		// Get key values from attribute
 		var attr = ctx.Attributes[0];
 		var message = GetMessage(attr);
 		var logLevel = GetLogLevel(attr);
@@ -34,7 +33,6 @@ public sealed partial class FailureGenerator
 			};
 		}
 
-		// Create model
 		return new MethodModel
 		{
 			Namespace = GetNamespace(method.ContainingType.ContainingNamespace),
@@ -65,10 +63,10 @@ public sealed partial class FailureGenerator
 
 	// Null when not set, so R.Fail's default level applies
 	private static int? GetLogLevel(AttributeData attr) =>
-		(attr.ConstructorArguments.Length > 1) switch
+		attr.ConstructorArguments switch
 		{
-			true when attr.ConstructorArguments[1].Value is int x =>
-				x,
+			{ Length: > 1 } args when args[1].Value is int level =>
+				level,
 
 			_ =>
 				null

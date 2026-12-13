@@ -12,7 +12,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **`default(Result<T>)` is a `Failure`** with the message `Uninitialised Failure`.
 - **`Maybe<T>` and `Result<T>` have `GetEnumerator`**, so you can `foreach` over them, as Rust iterates `Option` and `Result`.
 - **`IEither` and `Unsafe` were removed in 3.0, with `Either`.** On `Maybe` and `Result`, `Unwrap()`, `Expect()` and iteration are on the type itself, as in Rust. `UnwrapSingle` has no replacement method, as Rust has none: `Bind(x => x.SingleOrNone())` gets the only item, as `and_then(|v| v.into_iter().exactly_one().ok())` does, and `Unwrap()`, `Expect()` or `UnwrapOrElse()` decide what a miss means.
-- **Wrap throws only where you ask it to**: `Unwrap`, `Expect` and `Unsafe`. Exceptions from your callbacks follow one rule:
+- **Wrap throws only where you ask it to**: `Unwrap` and `Expect`. Exceptions from your callbacks follow one rule:
   - **Caught where your code returns a plain value**, because that is ordinary .NET code that throws: `Map` on a `Result` (and on a list of `Result`), and the projection in `Select` and `SelectMany` on `Result`. Each runs it through `R.Try`, so the exception becomes a `Failure` that keeps it, and `Map` takes an `R.ExceptionHandler` to change how. This makes `Map(f)` differ from `Bind(x => R.Wrap(f(x)))`. Stopping would be a silent runtime break, so it stays in 3.0 too unless there is a strong new reason.
   - **Ignored by `Audit` and `Inspect`**, so watching a value never changes the result. Their docs say so.
   - **Let through everywhere else**: a callback that returns a `Result`, `Maybe` or `Failure` (`Bind`, `OrElse`, `MapFailure`) is Wrap-aware and reports failure through what it returns, and tests, fallbacks and `Match` arms are your code. Catching there would hide the original failure (`MapFailure`, `OrElse`) or have nowhere to put the exception (every `Maybe` method).
@@ -22,7 +22,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **`GetSingle` has only the fluent form**, `result.GetSingle(x => x.Value<int>())`. It infers the list type, and checks at compile time that the list holds the item type. The explicit form, `GetSingle<List<int>, int>()`, is internal: it does the work behind the fluent one.
 - **`R.Ok()` returns `Result<bool>`** holding `true`, so `Result<bool>` means either a yes/no answer or "it worked". A `Unit` type would add a type and break every caller.
 - **`IMonad<T>.Value` and `IWithId<TId, TValue>.Id` keep their `init` accessors.** Generic code sets them through the interface: `F.Wrap` creates monads with `new TMonad { Value = … }`, and a data layer can create entities with `new T { Id = … }`.
-- **Callback parameters are named for the case they handle**: `fNone`, `fSome`, `fFail`, `fOk`, `fLeft` and `fRight`, with `fValue` for a fallback value. Sync and async forms of a method use the same names.
+- **Callback parameters are named for the case they handle**: `fNone`, `fSome`, `fFail` and `fOk`, with `fValue` for a fallback value. Sync and async forms of a method use the same names.
 - **`Either` was removed in 3.0** (#183). C# union types now cover what it was for: declare a union of your own two cases and `switch` over it. A chaining API that treated `Right` as success would only have copied `Result`. `IWithException` went too: only `Unsafe()` read it, and `Failure.Exception` is still there.
 - **Wrap doesn't log.** 2.0 removed `F.Log` and the logging hooks in `F`. `logger.Log(failure)` and `logger.TryLog(failure)` (3.0) are extensions an app calls on its own `ILogger`, in Result next to `Failure`, so there is nothing to set up globally (#239, #241).
 - **`ToMaybe` can only replace the failure on a `Task<Result<T>>`**: there is no `ToMaybe(Func<Failure, Maybe<T>>)` or `ToMaybeAsync(Func<Failure, Task<Maybe<T>>>)` on a plain `Result<T>`. A `T` converts to `Maybe<T>`, so on a `Result<string>` a logging lambda that returns a string, such as `f => Log(f)` or `async f => await LogAsync(f)`, would pick a replacing overload and return `Some` instead of `None`. `ToMaybe_Tests` and `ToMaybeAsync_Tests` hold this.
@@ -31,6 +31,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **No `Flatten()`, `Zip` or `ValueTask` forms.** `Bind(x => x)` flattens, and LINQ query syntax combines values (`from a in x from b in y select (a, b)`). `ValueTask` overloads would be ambiguous for `async` lambdas, which the compiler infers as `Task` (#274).
 - **Async callbacks take no `CancellationToken`**: it would double every `…Async` family. Capture the token in the lambda (#274).
 - **`GetValueOrNone` has an `IDictionary` and an `IReadOnlyDictionary` overload**, and `[OverloadResolutionPriority]` picks the read-only one for a type that implements both, such as `Dictionary`, which would otherwise be ambiguous. Neither alone covers enough: `ExpandoObject` and ASP.NET Core's `ViewDataDictionary`, `TempDataDictionary` and `IHeaderDictionary` implement only `IDictionary` (#266).
+- **`Maybe` and `Result` keep `!` where they read their value field**, not `[AllowNull]` on the field. Each read follows an `isSome` or `isOk` check, and the constructors keep `null` out of those cases, so `!` states a guarantee where it is relied on. `[AllowNull]` would only say `null` may be stored, and would let a `Some` store one without a warning (#277).
 
 ## API names
 
@@ -58,6 +59,7 @@ Decided in #176, which has the full tables.
 - **`F.Format` looks up named placeholders on the static type `T`**, not the runtime type, so `F.Format("{Name}", (object)user)` leaves `{Name}` in the text. Nothing in Wrap calls it that way. Keep it: it is what makes the lookup trim-safe without consumers registering types.
 - **`F.Format` prints an array argument as its type name**, as `string.Format` does. Pass `string.Join(", ", names)` to show the values.
 - **`F.Format` never throws.** Invalid input, including an invalid format such as `{0:Q}`, or a property getter that throws, returns the format string unchanged.
+- **`F.Format` reads placeholder numbers with the invariant culture**: `{0}` is structure, not text people read, so `F.DisplayCulture` applies only to the values it formats (#277).
 - **`M.Parse<T>` and `R.Parse<T>` replace a parse function for each type**, and use each type's own default styles rather than Wrap's, so `decimal` allows a trailing sign but no exponent. The MVC binders read the same way and don't fall back to JSON for those types, and the ID handlers read database text with the invariant culture. There is no separate form for IDs: they ignore the culture passed in, so `M.Parse<UserId>(s)` reads with the invariant culture whatever `F.DisplayCulture` is (#247).
 
 ## JSON
@@ -78,9 +80,10 @@ Decided in #176, which has the full tables.
 ## Cache
 
 - **`WrapCache` has no locking.** Calls for a missing key that arrive together each run their value factory, and the last value stored wins. A `shortcut:` comment in `WrapCache.cs` says when to add per-key de-duplication.
-- **Options you pass must set `Size`.** Calls without options use `Size = 1`, which `MemoryCache` ignores when there is no size limit (#129).
+- **Options you pass are used as they are**, so they must set `Size` when the `MemoryCache` has a `SizeLimit`. Calls without options use `Size = 1`, which `MemoryCache` ignores when there is no size limit (#129).
 - **Entries stored without options expire one hour after they are stored**, however often they are read. Absolute rather than sliding, so cached data is never more than an hour old and keys nobody reads are dropped; a sliding expiry would keep a key read every few minutes forever. With no locking, a popular key's factory can run several times at once when it expires, once an hour. Options you pass are used as they are, so options with no expiry keep the entry until it is removed (#157, #198).
 - **The sync and async `GetOrCreate` bodies stay as near-copies.** Merging them would mean blocking on async code.
+- **`WrapCache` names the calling method explicitly** in each failure context. `[CallerMemberName]` can't come after `Fail`'s `params`, and would silently take a helper's name if `Find` were called from one. `Context_Tests` holds each context (#277).
 
 ## Dapper
 
@@ -92,7 +95,8 @@ Decided in #176, which has the full tables.
 
 - **Every package except the `….Testing` packages sets `IsAotCompatible`**, so the trim and AOT analyzers run on every build. The JSON converter factories and MVC model binders are marked `[RequiresUnreferencedCode]` and `[RequiresDynamicCode]`, so an app that publishes with native AOT is warned where it calls `AddWrapConverters` or `AddWrapModelBinders`. The converters themselves read and write values through `options.GetTypeInfo<T>()`, so they are AOT-safe and use the app's source-generated context. Plain Dapper emits IL at runtime, so under AOT `Wrap.Id.Dapper` needs Dapper.AOT (see Dapper above). A native AOT publish of a console app using Maybe, Result, `F.Format`, and JSON through a source-generated context with a marked ID, ran with no warnings from Wrap. The cache was referenced but not called (#164).
 - **The `….Testing` packages declare their `xunit.v3.assert` dependency**, at the version Wrap builds with. xunit pins its assert exactly, so a consumer on an older xunit fails at restore (NU1107) and must update xunit to match. Hidden with `PrivateAssets="All"`, it restored and built, then failed at runtime with `FileNotFoundException` (#237).
-- **Wrap 2.x targets .NET 11 only.** 1.x lives on the `v1` branch and gets fixes only. Targeting .NET 10 as well was tried and not merged (see CLAUDE.md).
+- **Wrap 2.x and later target .NET 11 only.** 1.x lives on the `v1` branch and gets fixes only. Targeting .NET 10 as well was tried and not merged (see CLAUDE.md).
+- **The `[Failure]` generator writes `\n` everywhere**, not `AppendLine`, so the generated code is the same on every OS. `LineEndings_Tests` holds this (#277).
 - **`main`'s CHANGELOG lists every release, 1.x included.** The `v1` branch has its own CHANGELOG, updated in the same pull request as each fix. After each 1.x release, copy its entry to `main` in a separate commit, in version order (so 1.4.1 sits below 2.0.0), with its compare link. Nothing reads the CHANGELOG automatically, so it is kept for readers only (#160).
 - **Allocation regressions are checked by the `Allocations` workflow**, not unit tests, because CI tests a Debug build, which boxes values that a Release build doesn't. The limits are in `apps/Benchmarks/allocations.json`.
 - **No PublicApiAnalyzers.** Package validation against the last release (`PackageValidationBaselineVersion` in `src/Directory.Build.props`) catches breaking changes, and additions are reviewed in the source diff (#180).

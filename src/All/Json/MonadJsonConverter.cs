@@ -36,7 +36,6 @@ public sealed class MonadJsonConverter<TMonad, TValue> : JsonConverter<TMonad>
 	{
 		try
 		{
-			// Attempt to deserialise the value
 			return JsonSerializer.Deserialize(ref reader, options.GetTypeInfo<TValue>()) switch
 			{
 				TValue x =>
@@ -48,13 +47,12 @@ public sealed class MonadJsonConverter<TMonad, TValue> : JsonConverter<TMonad>
 		}
 		catch (Exception e)
 		{
-			// Handle null input
+			// Empty input has no exception type of its own, so match the serialiser's message: it means no value, not invalid JSON
 			if (e.Message.StartsWith("The input does not contain any JSON tokens.", StringComparison.OrdinalIgnoreCase))
 			{
 				throw new NullMonadValueException();
 			}
 
-			// Throw original exception
 			throw;
 		}
 	}

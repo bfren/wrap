@@ -34,7 +34,6 @@ public sealed class MonadModelBinderProvider : IModelBinderProvider
 			return null;
 		}
 
-		// Attempt to create and return the binder
 		var genericType = typeof(MonadModelBinder<,>).MakeGenericType(monadType, valueType);
 		return Activator.CreateInstance(genericType) switch
 		{

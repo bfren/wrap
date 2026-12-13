@@ -54,7 +54,6 @@ public sealed class MaybeJsonConverter<T> : JsonConverter<Maybe<T>>
 
 		try
 		{
-			// Attempt to deserialise the value
 			return JsonSerializer.Deserialize(ref reader, options.GetTypeInfo<T>()) switch
 			{
 				T x =>
@@ -66,7 +65,7 @@ public sealed class MaybeJsonConverter<T> : JsonConverter<Maybe<T>>
 		}
 		catch (Exception e)
 		{
-			// Handle null input
+			// Empty input has no exception type of its own, so match the serialiser's message: it means no value, not invalid JSON
 			if (e.Message.StartsWith("The input does not contain any JSON tokens.", StringComparison.OrdinalIgnoreCase))
 			{
 				throw new NullMaybeValueException();

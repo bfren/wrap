@@ -18,7 +18,6 @@ public static partial class FailureAssertionExtensions
 		// Assert correct Exception
 		Assert.Equal(ex, @this.Exception);
 
-		// Return value
 		return @this;
 	}
 }
