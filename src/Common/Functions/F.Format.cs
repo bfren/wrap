@@ -29,29 +29,27 @@ public static partial class F
 	/// This method never throws: unsupported or invalid input, or a property getter that throws, returns <paramref name="formatString"/> unchanged.
 	/// </para>
 	/// <para>
-	/// Inspired by https://james.newtonking.com/archive/2008/03/28/formatwith-2-0-string-formatting-with-named-variables/,
+	/// Inspired by James Newton-King's <see href="https://james.newtonking.com/archive/2008/03/28/formatwith-2-0-string-formatting-with-named-variables/">FormatWith 2.0</see>,
 	/// (significantly) altered to work without requiring DataBinder.
 	/// </para>
 	/// </remarks>
 	/// <typeparam name="T">Source type.</typeparam>
 	/// <param name="formatString">String to format.</param>
 	/// <param name="source">Array of values, or object whose properties hold the values.</param>
-	/// <param name="replaceIfNullOrEmpty">Value to return if <paramref name="formatString"/> is <see langword="null"/> or white space,
+	/// <param name="replaceIfNullOrWhiteSpace">Value to return if <paramref name="formatString"/> is <see langword="null"/> or white space,
 	/// or <paramref name="source"/> is <see langword="null"/> or an empty array.</param>
 	/// <returns>
-	/// The formatted string; <paramref name="replaceIfNullOrEmpty"/> if the inputs are empty (or, when it is <see langword="null"/>,
+	/// The formatted string; <paramref name="replaceIfNullOrWhiteSpace"/> if the inputs are empty (or, when it is <see langword="null"/>,
 	/// <see cref="string.Empty"/> for an empty <paramref name="formatString"/> and <paramref name="formatString"/> for an empty
 	/// <paramref name="source"/>); or <paramref name="formatString"/> unchanged if it cannot be formatted.
 	/// </returns>
-	public static string Format<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string formatString, T source, string? replaceIfNullOrEmpty)
+	public static string Format<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string formatString, T source, string? replaceIfNullOrWhiteSpace)
 	{
-		// Check arguments before proceeding
-		if (Check(formatString, source, replaceIfNullOrEmpty) is string earlyReturn)
+		if (ShortCircuit(formatString, source, replaceIfNullOrWhiteSpace) is string result)
 		{
-			return earlyReturn;
+			return result;
 		}
 
-		// Initialise variables before regex replace loop
 		var replaceIndex = 0; // keeps track of replace loop so we can match named template values with an array source
 		var numberedTemplates = HasOnlyNumberedTemplates(formatString);
 
@@ -83,7 +81,7 @@ public static partial class F
 				// This is the value inside the braces, e.g. "0" in "{0}" or "A" in "{A}"
 				// Remove any @ symbols from the start - used by Serilog to denote an object format but breaks the following
 				var template = m.Groups["template"].Value.TrimStart('@');
-				_ = int.TryParse(template, NumberStyles.Integer, DisplayCulture, out var templateNumber);
+				_ = int.TryParse(template, NumberStyles.Integer, CultureInfo.InvariantCulture, out var templateNumber);
 
 				var value = GetValue(source, template, templateNumber, numberedTemplates, ref replaceIndex);
 
