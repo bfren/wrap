@@ -2,7 +2,7 @@
 
 ## Install
 
-Wrap 2 needs .NET 11. Add the `Wrap` package, which has everything except the integrations:
+Wrap 2 and later need .NET 11. Add the `Wrap` package, which has everything except the integrations:
 
 ```bash
 dotnet add package Wrap

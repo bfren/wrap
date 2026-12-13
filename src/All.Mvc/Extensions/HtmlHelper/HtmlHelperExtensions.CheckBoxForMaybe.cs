@@ -30,7 +30,6 @@ public static partial class HtmlHelperExtensions
 		object? htmlAttributes = null
 	)
 	{
-		// Use helper to generate input name
 		var name = @this.NameFor(expression);
 
 		// Tick the checkbox only for Some(true)
@@ -43,7 +42,6 @@ public static partial class HtmlHelperExtensions
 				false
 		};
 
-		// Return checkbox
 		return @this.CheckBox(name, isChecked, htmlAttributes);
 	}
 }

@@ -33,7 +33,6 @@ public static partial class HtmlHelperExtensions
 		object? htmlAttributes = null
 	)
 	{
-		// Use helper to generate input name
 		var name = @this.NameFor(expression);
 
 		// Get the value, or an empty string for None
@@ -47,7 +46,6 @@ public static partial class HtmlHelperExtensions
 				string.Empty
 		};
 
-		// Return text input
 		return @this.TextBox(name, value, null, htmlAttributes);
 	}
 }

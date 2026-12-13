@@ -60,4 +60,8 @@ The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)
 
 `F.DefaultCulture` is now `F.DisplayCulture`, and it is only for text people read or type: `F.Format`, `ToString()`, `M.Parse…`, `TextBoxForMaybe`, `HiddenForMonad` and form values in the MVC binders. Rename it where you set it. There is no `[Obsolete]` alias in 2.x, so the compiler gives CS0117 rather than CS0618.
 
-Values a machine reads back now always use the invariant culture, whatever you set: typed IDs (`Parse`, `TryParse` and ASP.NET Core binding), `Wrap.Id.Dapper` reading database text, and route and query values in the MVC binders. With the default culture nothing changes. If you set your own culture, such as `de-DE`, an ID in a URL or the database is no longer read with it, so `"42.5"` is rejected rather than read as 425 (#232).
+Values a machine reads back now always use the invariant culture, whatever you set: typed IDs (`Parse`, `TryParse` and ASP.NET Core binding), `Wrap.Id.Dapper` reading database text, and route and query values in the MVC binders. With the default culture nothing changes. If you set your own culture, such as `de-DE`, an ID in a URL or the database is no longer read with it, so `"42.5"` is rejected rather than read as 425.
+
+## F.Format
+
+The `replaceIfNullOrEmpty` parameter of `F.Format` is now `replaceIfNullOrWhiteSpace`, as it is also used when the format string is white space. Only a call that names the argument needs changing: the compiler gives CS1739 until you rename it.

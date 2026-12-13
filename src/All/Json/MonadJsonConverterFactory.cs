@@ -44,7 +44,6 @@ public sealed class MonadJsonConverterFactory : JsonConverterFactory
 			);
 		}
 
-		// Ensure there is a parameterless contstructor
 		if (typeToConvert.GetConstructor([]) is null)
 		{
 			throw new JsonConverterException(
@@ -52,7 +51,6 @@ public sealed class MonadJsonConverterFactory : JsonConverterFactory
 			);
 		}
 
-		// Attempt to create and return the converter
 		var genericType = typeof(MonadJsonConverter<,>).MakeGenericType(typeToConvert, valueType);
 		return Activator.CreateInstance(genericType) switch
 		{

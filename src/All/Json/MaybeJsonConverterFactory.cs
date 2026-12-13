@@ -33,11 +33,9 @@ public sealed class MaybeJsonConverterFactory : JsonConverterFactory
 	/// <exception cref="JsonException">The converter could not be created.</exception>
 	public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options)
 	{
-		// Get converter type
 		var wrappedType = typeToConvert.GetGenericArguments()[0];
 		var converterType = typeof(MaybeJsonConverter<>).MakeGenericType(wrappedType);
 
-		// Create converter
 		return Activator.CreateInstance(converterType) switch
 		{
 			JsonConverter x =>

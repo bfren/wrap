@@ -32,11 +32,9 @@ public sealed class MaybeModelBinderProvider : IModelBinderProvider
 			return null;
 		}
 
-		// Build the model binder with the correct value type
 		var wrappedType = modelType.GetGenericArguments()[0];
 		var binderType = typeof(MaybeModelBinder<>).MakeGenericType(wrappedType);
 
-		// Attempt to create and return the binder
 		return Activator.CreateInstance(binderType) switch
 		{
 			IModelBinder x =>

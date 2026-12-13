@@ -23,7 +23,6 @@ public static partial class FailureAssertionExtensions
 			Assert.Equal(args, @this.Args);
 		}
 
-		// Return value
 		return @this;
 	}
 }

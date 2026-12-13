@@ -11,7 +11,7 @@ namespace Wrap;
 
 internal static partial class FailureDiagnostics
 {
-	// Same pattern as F.Format's TemplateMatcherRegex (src/Common/Functions/F.Format.Check.cs) - keep the two in step
+	// Same pattern as F.Format's TemplateMatcherRegex (src/Common/Functions/F.Format.Templates.cs) - keep the two in step
 	private static readonly Regex TemplateMatcher =
 		new(
 			@"(?<start>\{)+(?<template>[\w\.\[\]@]+)(?<format>:[^}]+)?(?<end>\})+|\{\{|\}\}",

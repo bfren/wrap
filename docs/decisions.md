@@ -28,6 +28,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **No `Flatten()`, `Zip` or `ValueTask` forms**: `Bind(x => x)` and LINQ query syntax already do the first two, and `ValueTask` overloads would be ambiguous for `async` lambdas (#274).
 - **Async callbacks take no `CancellationToken`**: it would double every `…Async` family. Capture the token in the lambda (#274).
 - **`GetValueOrNone` has an `IDictionary` and an `IReadOnlyDictionary` overload**, with `[OverloadResolutionPriority]` on the read-only one: neither alone covers `Dictionary`, `ExpandoObject` and ASP.NET Core's dictionaries (#266).
+- **`Maybe` and `Result` keep `!` where they read their value field**, not `[AllowNull]` on the field: each read follows an `isSome` or `isOk` check, and `[AllowNull]` would let a `Some` store `null` without a warning (#277).
 
 ## API names
 
@@ -46,6 +47,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **`F.DisplayCulture` is only for text people read or type**: values a machine reads back use the invariant culture, so an app's locale can't turn the database text `"42.5"` into ID 425. The rule is in CLAUDE.md (#232).
 - **The default culture is built by Wrap, not loaded from the operating system**: loading en-GB threw with `InvariantGlobalization`, and ICU's data changes between versions. `DisplayCulture_Tests` pins the formats (#175).
 - **`F.Format` looks up named placeholders on the static type `T`**, not the runtime type: that is what makes the lookup trim-safe without consumers registering types (#121).
+- **`F.Format` reads placeholder numbers with the invariant culture**: `{0}` is structure, not text people read (#277).
 - **`M.Parse<T>` and `R.Parse<T>` use each type's own default styles**, rather than Wrap's, so `decimal` allows a trailing sign but no exponent. IDs ignore the culture passed in and read with the invariant culture (#247).
 
 ## JSON
@@ -62,6 +64,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 
 - **Entries stored without options expire one hour after they are stored, not after they were last read**: a sliding expiry would keep a key that is read every few minutes forever (#157, #198).
 - **The sync and async `GetOrCreate` bodies stay as near-copies**: merging them would mean blocking on async code (#121).
+- **`WrapCache` names the calling method explicitly** in each failure context: `[CallerMemberName]` can't come after `Fail`'s `params`, and would take a helper's name (#277).
 
 ## Dapper
 
