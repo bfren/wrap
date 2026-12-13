@@ -37,56 +37,64 @@ public static partial class F
 			return earlyReturn;
 		}
 
-		// Initialise variables before regex replace loop
-		var regex = TemplateMatcherRegex();
-		var values = new List<object>(regex.Count(formatString));
-		var replaceIndex = 0; // keeps track of replace loop so we can match named template values with an array source
-		var numberedTemplates = HasOnlyNumberedTemplates(formatString);
-		var rewrittenFormat = regex.Replace(formatString, (m) =>
+		try
 		{
-			// This is the value inside the braces, e.g. "0" in "{0}" or "A" in "{A}"
-			// Remove any @ symbols from the start - used by Serilog to denote an object format but breaks the following
-			var template = m.Groups["template"].Value.TrimStart('@');
-			_ = int.TryParse(template, out var templateNumber);
-
-			// Switch on the source type, using variety of methods to get this template's value
-			values.Add(source switch
+			// Initialise variables before regex replace loop
+			var regex = TemplateMatcherRegex();
+			var values = new List<object>(regex.Count(formatString));
+			var replaceIndex = 0; // keeps track of replace loop so we can match named template values with an array source
+			var numberedTemplates = HasOnlyNumberedTemplates(formatString);
+			var rewrittenFormat = regex.Replace(formatString, (m) =>
 			{
-				// Source array - get specific item in array for numbered template
-				Array arr when numberedTemplates && templateNumber < arr.Length && arr.GetValue(templateNumber) is object val =>
-					val,
+				// This is the value inside the braces, e.g. "0" in "{0}" or "A" in "{A}"
+				// Remove any @ symbols from the start - used by Serilog to denote an object format but breaks the following
+				var template = m.Groups["template"].Value.TrimStart('@');
+				_ = int.TryParse(template, out var templateNumber);
 
-				// Source array - get next item in array for named template
-				Array arr when !numberedTemplates && replaceIndex < arr.Length && arr.GetValue(replaceIndex++) is object val =>
-					val,
+				// Switch on the source type, using variety of methods to get this template's value
+				values.Add(source switch
+				{
+					// Source array - get specific item in array for numbered template
+					Array arr when numberedTemplates && templateNumber < arr.Length && arr.GetValue(templateNumber) is object val =>
+						val,
 
-				// Source array with no value for this template - stop here, or the arms below would read the array itself,
-				// e.g. print its Length for '{Length}'
-				Array =>
-					$"{{{template}}}",
+					// Source array - get next item in array for named template
+					Array arr when !numberedTemplates && replaceIndex < arr.Length && arr.GetValue(replaceIndex++) is object val =>
+						val,
 
-				// Source value - use string value but only for the first template, i.e. {0}
-				{ } obj when numberedTemplates && templateNumber == 0 && obj.ToString() is string val =>
-					val,
+					// Source array with no value for this template - stop here, or the arms below would read the array itself,
+					// e.g. print its Length for '{Length}'
+					Array =>
+						$"{{{template}}}",
 
-				// Source object - get matching property value for named template
-				{ } obj when !numberedTemplates && PropertyCache<T>.GetProperty(template)?.GetValue(obj) is object val =>
-					val,
+					// Source value - use string value but only for the first template, i.e. {0}
+					{ } obj when numberedTemplates && templateNumber == 0 && obj.ToString() is string val =>
+						val,
 
-				// Nothing matches so put placeholder back
-				_ =>
-					$"{{{template}}}"
+					// Source object - get matching property value for named template
+					{ } obj when !numberedTemplates && PropertyCache<T>.GetProperty(template)?.GetValue(obj) is object val =>
+						val,
+
+					// Nothing matches so put placeholder back
+					_ =>
+						$"{{{template}}}"
+				});
+
+				// Recreate format using zero-based string
+				return new string('{', m.Groups["start"].Captures.Count)
+					+ (values.Count - 1)
+					+ m.Groups["format"].Value
+					+ new string('}', m.Groups["end"].Captures.Count);
 			});
 
-			// Recreate format using zero-based string
-			return new string('{', m.Groups["start"].Captures.Count)
-				+ (values.Count - 1)
-				+ m.Groups["format"].Value
-				+ new string('}', m.Groups["end"].Captures.Count);
-		});
-
-		// Format string with ordered values
-		return string.Format(DefaultCulture, rewrittenFormat, [.. values]);
+			// Format string with ordered values
+			return string.Format(DefaultCulture, rewrittenFormat, [.. values]);
+		}
+		catch (TargetInvocationException)
+		{
+			// A property getter threw: formatting a message must never throw
+			return formatString;
+		}
 	}
 
 	/// <summary>
@@ -156,9 +164,19 @@ public static partial class F
 	private static class PropertyCache<T>
 	{
 		private static readonly ConcurrentDictionary<string, PropertyInfo?> Cache = new();
-		private static readonly BindingFlags Flags = BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance;
-
+		// Matching the name here rather than with BindingFlags.IgnoreCase, which throws when two properties differ
+		// only by case, so an exact-case match wins
 		internal static PropertyInfo? GetProperty(string name) =>
-			Cache.GetOrAdd(name, static n => typeof(T).GetProperty(n, Flags));
+			Cache.GetOrAdd(name, static n =>
+			{
+				// Indexers and write-only properties have no value to read without arguments
+				var properties = Array.FindAll(
+					typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance),
+					p => p.CanRead && p.GetIndexParameters().Length == 0
+				);
+
+				return Array.Find(properties, p => p.Name == n)
+					?? Array.Find(properties, p => string.Equals(p.Name, n, StringComparison.OrdinalIgnoreCase));
+			});
 	}
 }
