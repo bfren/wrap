@@ -103,7 +103,7 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 			return Nothing();
 		}
 
-		// Empty or white space binds as None, as a missing value does
+		// Empty or white space is treated as a missing value: see Nothing()
 		var value = result.FirstValue;
 		if (string.IsNullOrWhiteSpace(value))
 		{
