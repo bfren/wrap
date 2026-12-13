@@ -7,6 +7,9 @@ file_header_template = Wrap: Unit Tests\nCopyright (c) bfren - licensed under ht
 # CA1000: Do not declare static members on generic types
 dotnet_diagnostic.CA1000.severity = none
 
+# CA1304: Specify CultureInfo
+dotnet_diagnostic.CA1304.severity = none
+
 # CA1305: Specify IFormatProvider
 dotnet_diagnostic.CA1305.severity = none
 
