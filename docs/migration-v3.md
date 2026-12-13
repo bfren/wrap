@@ -1,6 +1,6 @@
 # Moving from Wrap 2.x to 3.0
 
-Wrap 3 removes every name marked `[Obsolete]` in 2.x, and `Either`, and renames `F.DefaultCulture` (see [Culture](#culture)). Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
+Wrap 3 removes every name marked `[Obsolete]` in 2.x, `Either`, `Iterate` and `MaybeJsonConverterFactory`, and renames `F.DefaultCulture` (see [Culture](#culture)). Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
 
 A library built against Wrap 2.x that calls one of these names must be rebuilt, or it throws `MissingMethodException` when the call runs.
 
@@ -55,6 +55,12 @@ The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)
 | `FilterBind(fTest, f)` | `Values().Where(fTest).Select(f).Values()` |
 
 `FilterMap(f)` with one callback is not removed: it runs `f`, which returns a `Maybe`, on any list.
+
+`Iterate` and `IterateAsync` are removed too. They were not marked `[Obsolete]` in 2.x, so the compiler gives CS1061 rather than CS0618. Loop over the values instead: `maybes.Iterate(f)` becomes `foreach (var x in maybes.Values()) f(x);`, and on a task, `foreach (var x in await task.ValuesAsync()) await f(x);`.
+
+## JSON
+
+`MaybeJsonConverterFactory` is removed. `Maybe<T>` is marked with `MaybeJsonConverter<T>`, so it is written as its value or `null` without the factory: delete any line that adds it, such as `options.Converters.Add(new MaybeJsonConverterFactory())`. `AddWrapConverters` is unchanged.
 
 ## Culture
 
