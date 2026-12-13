@@ -206,7 +206,6 @@ public static class Snippets
 		_ = await results.Select(x => x.AsTask()).CollectAsync();
 		var strings = new[] { "1", "x" };
 		_ = strings.FilterMap(s => M.Parse<int>(s));
-		maybes.Iterate(x => Console.WriteLine(x));
 
 		Func<string, Result<string>>[] rules =
 		[
@@ -309,7 +308,6 @@ public static class Snippets
 		_ = results.Collect();
 		_ = words.FilterMap(s => M.Parse<int>(s));
 		_ = maybes.Map(x => x * 2);
-		maybes.Iterate(x => Console.WriteLine(x));
 
 		// Async
 		_ = await age.MapAsync(x => Task.FromResult(x + 1));
