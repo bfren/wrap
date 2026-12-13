@@ -6,6 +6,8 @@ This is the changelog for the `v1` maintenance branch, which targets .NET 8, 9, 
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-13
+
 ### Fixed
 
 These fixes are back-ported from 3.0.0.
@@ -163,7 +165,8 @@ These fixes are back-ported from 2.0.0.
 
 First release. Wrap C# values in monads: `Maybe<T>` (`Some<T>` or `None`), `Result<T>` (`Ok<T>` or `Failure`) and `Id<T>` strong IDs, composed with `Map`, `Bind` and LINQ query syntax. It followed 28 beta releases, from `1.0.0-beta.23092207` (22 September 2023) to `1.0.0-beta.26012610` (27 January 2026), which had no release notes.
 
-[Unreleased]: https://github.com/bfren/wrap/compare/v1.4.2...v1
+[Unreleased]: https://github.com/bfren/wrap/compare/v1.4.3...v1
+[1.4.3]: https://github.com/bfren/wrap/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/bfren/wrap/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/bfren/wrap/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/bfren/wrap/compare/v1.3.0...v1.4.0
