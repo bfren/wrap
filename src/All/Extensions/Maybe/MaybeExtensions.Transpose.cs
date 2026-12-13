@@ -28,7 +28,7 @@ public static partial class MaybeExtensions
 					Ok<T>(var y) =>
 						M.Wrap(y),
 
-					// _, not `Failure f`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+					// _, not `Failure f`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see R.Match)
 					_ =>
 						x.GetFailure()
 				},

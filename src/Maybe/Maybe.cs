@@ -20,7 +20,7 @@ namespace Wrap;
 /// <code>
 /// var text = maybe switch
 /// {
-///     Some&lt;int&gt; x => $"Value: {x.Value}",
+///     Some&lt;int&gt;(var x) => $"Value: {x}",
 ///     None => "No value"
 /// };
 /// </code>
@@ -120,7 +120,7 @@ public readonly partial struct Maybe<T> : IEquatable<Maybe<T>>
 	/// <returns>An enumerator with one value if this is a <see cref="Some{T}"/>, otherwise an empty enumerator.</returns>
 	public IEnumerator<T> GetEnumerator()
 	{
-		// keep this a yield iterator: the JIT can then stack-allocate it in an inlined foreach (0 B), which a collection prevents
+		// keep this a yield iterator: the JIT can then stack-allocate it in an inlined foreach, which a collection prevents
 		if (this is Some<T>(var some))
 		{
 			yield return some;

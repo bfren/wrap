@@ -16,7 +16,6 @@ public sealed partial class FailureGenerator
 			return null;
 		}
 
-		// Get key values from attribute
 		var attr = ctx.Attributes[0];
 		var message = GetMessage(attr);
 		var logLevel = GetLogLevel(attr);
@@ -34,7 +33,6 @@ public sealed partial class FailureGenerator
 			};
 		}
 
-		// Create model
 		return new MethodModel
 		{
 			Namespace = GetNamespace(method.ContainingType.ContainingNamespace),

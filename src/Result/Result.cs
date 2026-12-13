@@ -18,7 +18,7 @@ namespace Wrap;
 /// <code>
 /// var text = result switch
 /// {
-///     Ok&lt;int&gt; x => $"Value: {x.Value}",
+///     Ok&lt;int&gt;(var x) => $"Value: {x}",
 ///     Failure f => f.Message
 /// };
 /// </code>
@@ -140,7 +140,7 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	/// </remarks>
 	/// <typeparam name="TReturn">Ok value type of the returned result.</typeparam>
 	/// <returns>A failed <see cref="Result{T}"/> holding the same failure as this object.</returns>
-	// without inlining, this cold-path call stops the JIT optimising Bind's Ok path (measured 6.9 ns vs 2.1 ns)
+	// without inlining, this cold-path call stops the JIT optimising Bind's Ok path
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	internal Result<TReturn> PassFailure<TReturn>() =>
 		new(failure);
@@ -154,7 +154,7 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	/// </remarks>
 	/// <returns>A read-only reference to the <see cref="Failure"/> held by this object.</returns>
 	// lets a switch use a discard arm instead of `Failure f =>`, which costs every call a 40-byte Failure local;
-	// returning a reference, not a copy, lets the JIT copy the failure once to pass it (UnwrapFailure 2.1 ns -> 1.6 ns)
+	// returning a reference, not a copy, lets the JIT copy the failure once to pass it
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	internal ref readonly Failure GetFailure()
 	{
@@ -194,7 +194,7 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	/// <returns>An enumerator with one value if this is an <see cref="Ok{T}"/>, otherwise an empty enumerator.</returns>
 	public IEnumerator<T> GetEnumerator()
 	{
-		// keep this a yield iterator: the JIT can then stack-allocate it in an inlined foreach (0 B), which a collection prevents
+		// keep this a yield iterator: the JIT can then stack-allocate it in an inlined foreach, which a collection prevents
 		if (this is Ok<T>(var ok))
 		{
 			yield return ok;

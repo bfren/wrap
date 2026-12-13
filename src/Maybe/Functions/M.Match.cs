@@ -14,11 +14,9 @@ public static partial class M
 	/// Run an action based on the value of <paramref name="maybe"/>.
 	/// </summary>
 	/// <remarks>
-	/// <para>
 	/// This is shorthand for a <see langword="switch"/> over the <see cref="Some{T}"/> and <see cref="Wrap.None"/> cases
 	/// that passes the unwrapped value to <paramref name="fSome"/>. Both approaches make you handle both cases:
 	/// here through the required arguments, and in a <see langword="switch"/> through the compiler's exhaustiveness check.
-	/// </para>
 	/// </remarks>
 	/// <typeparam name="T">Some value type.</typeparam>
 	/// <param name="maybe">Maybe object.</param>
@@ -116,11 +114,9 @@ public static partial class M
 	/// Run a function based on the value of <paramref name="maybe"/> and return its value.
 	/// </summary>
 	/// <remarks>
-	/// <para>
 	/// This is shorthand for a <see langword="switch"/> over the <see cref="Some{T}"/> and <see cref="Wrap.None"/> cases
 	/// that passes the unwrapped value to <paramref name="fSome"/>. Both approaches make you handle both cases:
 	/// here through the required arguments, and in a <see langword="switch"/> through the compiler's exhaustiveness check.
-	/// </para>
 	/// </remarks>
 	/// <typeparam name="T">Some value type.</typeparam>
 	/// <typeparam name="TReturn">Return value type.</typeparam>

@@ -73,8 +73,7 @@ public readonly partial struct Result<T>
 			Ok<T>(var x) =>
 				x,
 
-			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
-			// even on the Ok path (see R.Match)
+			// _, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see R.Match)
 			_ =>
 				fFail(GetFailure())
 		};

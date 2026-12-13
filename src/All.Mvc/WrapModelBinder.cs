@@ -60,10 +60,8 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// <returns>A completed task: binding does no asynchronous work.</returns>
 	public virtual Task BindModelAsync(ModelBindingContext bindingContext)
 	{
-		// Perform bind
 		var (valueResult, bindingResult) = GetValue(bindingContext.ValueProvider, bindingContext.ModelName);
 
-		// Set binding values
 		bindingContext.ModelState.SetModelValue(bindingContext.ModelName, valueResult);
 		bindingContext.Result = bindingResult;
 
@@ -75,7 +73,6 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 			);
 		}
 
-		// No async work to do
 		return Task.CompletedTask;
 	}
 
@@ -100,14 +97,13 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 		string model
 	)
 	{
-		// Get the value from the context
 		var result = provider.GetValue(model);
 		if (result == ValueProviderResult.None)
 		{
 			return Nothing();
 		}
 
-		// Ensure value is not null
+		// Empty or white space binds as None, as a missing value does
 		var value = result.FirstValue;
 		if (string.IsNullOrWhiteSpace(value))
 		{
@@ -116,7 +112,6 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 
 		try
 		{
-			// Attempt to parse value and wrap result
 			return Parse(value, GetCulture(result)) switch
 			{
 				TValue x =>

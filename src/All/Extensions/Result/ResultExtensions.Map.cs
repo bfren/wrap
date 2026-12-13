@@ -16,12 +16,10 @@ public static partial class ResultExtensions
 	/// Convert the value with <paramref name="f"/> when <paramref name="this"/> is <see cref="Ok{T}"/>, and wrap the result.
 	/// </summary>
 	/// <remarks>
-	/// <para>
 	/// <paramref name="f"/> returns a plain value, so it runs through <see cref="R.Try{T}(Func{T}, R.ExceptionHandler)"/>:
 	/// an exception it throws becomes the <see cref="Failure"/> returned by the exception handler
 	/// (<see cref="R.DefaultExceptionHandler"/> for the overloads without <c>handler</c>).
 	/// A <see langword="null"/> result also becomes a <see cref="Failure"/>.
-	/// </para>
 	/// </remarks>
 	/// <seealso cref="Bind{T, TReturn}(Result{T}, Func{T, Result{TReturn}})"/>
 	/// <typeparam name="T">Ok value type.</typeparam>
@@ -39,8 +37,7 @@ public static partial class ResultExtensions
 			Ok<T>(var x) =>
 				R.Try(f, x, handler),
 
-			// a discard, not `Failure =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
-			// even on the Ok path (Result Chain measured 28.8 ns with it, 17.7 ns without)
+			// _, not `Failure =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see R.Match)
 			_ =>
 				@this.PassFailure<TReturn>()
 		};
@@ -56,8 +53,7 @@ public static partial class ResultExtensions
 			Ok<T>(var x) =>
 				R.TryAsync(f, x, handler),
 
-			// a discard, not `Failure =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
-			// even on the Ok path (Result Chain measured 28.8 ns with it, 17.7 ns without)
+			// _, not `Failure =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see R.Match)
 			_ =>
 				@this.PassFailure<TReturn>().AsTask()
 		};

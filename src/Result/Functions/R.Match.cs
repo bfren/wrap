@@ -14,11 +14,9 @@ public static partial class R
 	/// Run an action based on the value of <paramref name="result"/>.
 	/// </summary>
 	/// <remarks>
-	/// <para>
 	/// This is shorthand for a <see langword="switch"/> over the <see cref="Ok{T}"/> and <see cref="Failure"/> cases
 	/// that passes the unwrapped value to <paramref name="fOk"/>. Both approaches make you handle both cases:
 	/// here through the required arguments, and in a <see langword="switch"/> through the compiler's exhaustiveness check.
-	/// </para>
 	/// </remarks>
 	/// <typeparam name="T">Ok value type.</typeparam>
 	/// <param name="result">Result object.</param>
@@ -32,8 +30,7 @@ public static partial class R
 				fOk(x);
 				return;
 
-			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
-			// even on the Ok path (see Match<T, TReturn>)
+			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see Match<T, TReturn>)
 			default:
 				fFail(result.GetFailure());
 				return;
@@ -49,8 +46,7 @@ public static partial class R
 			case Ok<T>(var x):
 				return fOk(x);
 
-			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
-			// even on the Ok path (see Match<T, TReturn>)
+			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see Match<T, TReturn>)
 			default:
 				fFail(result.GetFailure());
 				return Task.CompletedTask;
@@ -67,8 +63,7 @@ public static partial class R
 				fOk(x);
 				return Task.CompletedTask;
 
-			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
-			// even on the Ok path (see Match<T, TReturn>)
+			// default, not `case Failure f:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see Match<T, TReturn>)
 			default:
 				return fFail(result.GetFailure());
 		}
@@ -82,7 +77,7 @@ public static partial class R
 			Ok<T>(var x) =>
 				fOk(x),
 
-			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see Match<T, TReturn>)
+			// _, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see Match<T, TReturn>)
 			_ =>
 				fFail(result.GetFailure())
 		};
@@ -111,11 +106,9 @@ public static partial class R
 	/// Run a function based on the value of <paramref name="result"/> and return its value.
 	/// </summary>
 	/// <remarks>
-	/// <para>
 	/// This is shorthand for a <see langword="switch"/> over the <see cref="Ok{T}"/> and <see cref="Failure"/> cases
 	/// that passes the unwrapped value to <paramref name="fOk"/>. Both approaches make you handle both cases:
 	/// here through the required arguments, and in a <see langword="switch"/> through the compiler's exhaustiveness check.
-	/// </para>
 	/// </remarks>
 	/// <typeparam name="T">Ok value type.</typeparam>
 	/// <typeparam name="TReturn">Return value type.</typeparam>
@@ -129,8 +122,7 @@ public static partial class R
 			Ok<T>(var x) =>
 				fOk(x),
 
-			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
-			// even on the Ok path (MatchOk measured 2.2 ns with it, 1.7 ns without, and Result Chain 19 ns vs 8.5 ns)
+			// _, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path
 			_ =>
 				fFail(result.GetFailure())
 		};
@@ -143,7 +135,7 @@ public static partial class R
 			Ok<T>(var x) =>
 				fOk(x),
 
-			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see Match<T, TReturn>)
+			// _, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see Match<T, TReturn>)
 			_ =>
 				Task.FromResult(fFail(result.GetFailure()))
 		};
@@ -156,7 +148,7 @@ public static partial class R
 			Ok<T>(var x) =>
 				Task.FromResult(fOk(x)),
 
-			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see Match<T, TReturn>)
+			// _, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see Match<T, TReturn>)
 			_ =>
 				fFail(result.GetFailure())
 		};
@@ -169,7 +161,7 @@ public static partial class R
 			Ok<T>(var x) =>
 				fOk(x),
 
-			// a discard, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see Match<T, TReturn>)
+			// _, not `Failure f =>`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see Match<T, TReturn>)
 			_ =>
 				fFail(result.GetFailure())
 		};

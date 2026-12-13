@@ -30,10 +30,6 @@ public static partial class F
 			return cached;
 		}
 
-		// Get    .. all interfaces implemented by the type we are checking
-		// If     .. the interface is a generic type (i.e. has generic type arguments)
-		//        .. and the generic type definition is genericType
-		// Select .. all generic type arguments, for example the monad type and value type of IMonad<TMonad, TValue>
 		Type[] arguments =
 		[..
 			from i in type.GetInterfaces()

@@ -27,7 +27,7 @@ public static partial class ResultExtensions
 			Ok<T>(var x) =>
 				x,
 
-			// _, not `Failure`: a Failure arm makes the JIT set up a 40-byte Failure local on every call (see R.Match)
+			// _, not `Failure`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see R.Match)
 			_ =>
 				M.None
 		};
@@ -54,8 +54,7 @@ public static partial class ResultExtensions
 			case Ok<T>(var x):
 				return x;
 
-			// default, not `case Failure x:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call,
-			// even on the Ok path (see R.Match)
+			// default, not `case Failure x:`: a Failure arm makes the JIT set up a 40-byte Failure local on every call, even on the Ok path (see R.Match)
 			default:
 				fFail(@this.GetFailure());
 				return M.None;
