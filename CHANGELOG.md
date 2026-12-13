@@ -6,6 +6,13 @@ This is the changelog for the `v1` maintenance branch, which targets .NET 8, 9, 
 
 ## [Unreleased]
 
+### Fixed
+
+These fixes are back-ported from 3.0.0.
+
+- `F.Format` no longer throws for a named placeholder that matches two properties differing only by case (it uses the exact match), an indexer such as `{Item}` on a list (it stays in the text), or a property getter that throws (the format string is returned unchanged).
+- Wrap no longer throws `TypeInitializationException` on first use in an app that runs with `InvariantGlobalization`, as apps from the .NET AOT templates do. When the operating system's en-GB can't be loaded, `F.DefaultCulture` falls back to the invariant culture with British date, currency and percent formats.
+
 ## [1.4.2] - 2026-12-09
 
 ### Changed
