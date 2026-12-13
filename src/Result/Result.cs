@@ -34,13 +34,13 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	/// <summary>
 	/// The wrapped value - only meaningful when <see cref="isOk"/> is <see langword="true"/>.
 	/// </summary>
-	private readonly T? value;
+	private readonly T? okValue;
 
 	/// <summary>
 	/// The failure, boxed on the heap so <see cref="Result{T}"/> stays small and cheap to copy.
 	/// <see langword="null"/> when this is an <see cref="Ok{T}"/>, and when this object is <see langword="default"/>.
 	/// </summary>
-	private readonly StrongBox<Failure>? failure;
+	private readonly StrongBox<Failure>? failureBox;
 
 	/// <summary>
 	/// Whether this object is an <see cref="Ok{T}"/> (<see langword="true"/>) or a <see cref="Failure"/> (<see langword="false"/>).
@@ -74,7 +74,7 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 		isOk switch
 		{
 			true =>
-				new Ok<T>(value!),
+				new Ok<T>(okValue!),
 
 			false =>
 				GetFailure()
@@ -97,11 +97,11 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	{
 		if (ok.Value is null)
 		{
-			(failure, isOk) = (new(Failure.NullValue), false);
+			(failureBox, isOk) = (new(Failure.NullValue), false);
 		}
 		else
 		{
-			(value, isOk) = (ok.Value, true);
+			(okValue, isOk) = (ok.Value, true);
 		}
 	}
 
@@ -119,7 +119,7 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	/// </remarks>
 	/// <param name="failure">Failure value.</param>
 	public Result(Failure failure) =>
-		(this.failure, isOk) = (new(failure), false);
+		(failureBox, isOk) = (new(failure), false);
 
 	/// <summary>
 	/// Create a failed <see cref="Result{T}"/> that shares an existing failure box.
@@ -127,9 +127,9 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	/// <remarks>
 	/// A <see langword="null"/> box gives the same failure as <c>default(Result&lt;T&gt;)</c>.
 	/// </remarks>
-	/// <param name="failure">Failure box to share, or <see langword="null"/>.</param>
-	private Result(StrongBox<Failure>? failure) =>
-		(this.failure, isOk) = (failure, false);
+	/// <param name="box">Failure box to share, or <see langword="null"/>.</param>
+	private Result(StrongBox<Failure>? box) =>
+		(failureBox, isOk) = (box, false);
 
 	/// <summary>
 	/// Pass this object's failure on to a <see cref="Result{T}"/> of another type, sharing its box rather than allocating a new one.
@@ -143,7 +143,7 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	// without inlining, this cold-path call stops the JIT optimising Bind's Ok path
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	internal Result<TReturn> PassFailure<TReturn>() =>
-		new(failure);
+		new(failureBox);
 
 	/// <summary>
 	/// Get the failure held by this object.
@@ -158,7 +158,7 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	internal ref readonly Failure GetFailure()
 	{
-		if (failure is { } box)
+		if (failureBox is { } box)
 		{
 			return ref box.Value;
 		}

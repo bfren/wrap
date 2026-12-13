@@ -20,7 +20,7 @@ public readonly partial struct Result<T>
 	/// <returns><see langword="true"/> if this is an <see cref="Ok{T}"/>.</returns>
 	public bool TryGetValue(out Ok<T> ok)
 	{
-		ok = new(value!);
+		ok = new(okValue!);
 		return isOk;
 	}
 

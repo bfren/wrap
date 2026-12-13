@@ -47,7 +47,7 @@ public readonly partial struct Maybe<T> : IEquatable<Maybe<T>>
 	/// <summary>
 	/// The wrapped value - only meaningful when <see cref="isSome"/> is <see langword="true"/>.
 	/// </summary>
-	private readonly T? value;
+	private readonly T? someValue;
 
 	/// <summary>
 	/// Gets the current case, boxed as <see cref="Some{T}"/> or <see cref="None"/>.
@@ -60,7 +60,7 @@ public readonly partial struct Maybe<T> : IEquatable<Maybe<T>>
 		isSome switch
 		{
 			true =>
-				new Some<T>(value!),
+				new Some<T>(someValue!),
 
 			false =>
 				M.None
@@ -85,7 +85,7 @@ public readonly partial struct Maybe<T> : IEquatable<Maybe<T>>
 		// but as a bool value ('isSome = x is not null') Tier-0 code boxes T and allocates on every call
 		if (some.Value is not null)
 		{
-			(value, isSome) = (some.Value, true);
+			(someValue, isSome) = (some.Value, true);
 		}
 	}
 
