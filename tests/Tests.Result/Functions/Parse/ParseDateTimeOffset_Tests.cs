@@ -1,0 +1,42 @@
+// Wrap: Unit Tests
+// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
+
+using System.Globalization;
+
+namespace Wrap.Functions_Tests;
+
+public class ParseDateTimeOffset_Tests : Abstracts.Parse_Tests<DateTimeOffset>
+{
+	[Theory]
+	[MemberData(nameof(ParseInput.Valid_DateTime), MemberType = typeof(ParseInput))]
+	public override void Test00_Valid_Input_Returns_Ok_With_Parsed_Value(string input) =>
+		Test00(input, s => DateTimeOffset.Parse(s, F.DisplayCulture, DateTimeStyles.AssumeUniversal), R.ParseDateTimeOffset, R.ParseDateTimeOffset);
+
+	[Theory]
+	[MemberData(nameof(ParseInput.Invalid_DateTime), MemberType = typeof(ParseInput))]
+	public override void Test01_Invalid_Input_Returns_Failure(string input) =>
+		Test01(input, R.ParseDateTimeOffset, R.ParseDateTimeOffset);
+
+	[Fact]
+	public override void Test02_Null_Input_Returns_Failure() =>
+		Test02(R.ParseDateTimeOffset, R.ParseDateTimeOffset);
+
+	[Theory]
+	[InlineData("2026-07-01T10:00:00", 0)]
+	[InlineData("2026-07-01", 0)]
+	[InlineData("2026-07-01T10:00:00Z", 0)]
+	[InlineData("2026-07-01T10:00:00+02:00", 2)]
+	public void Offset__Is_Kept_Or_Assumed_Utc(string input, int expectedHours)
+	{
+		// Arrange
+		var expected = TimeSpan.FromHours(expectedHours);
+
+		// Act
+		var r0 = R.ParseDateTimeOffset(input);
+		var r1 = R.ParseDateTimeOffset(input.AsSpan());
+
+		// Assert
+		Assert.Equal(expected, r0.AssertOk().Offset);
+		Assert.Equal(expected, r1.AssertOk().Offset);
+	}
+}
