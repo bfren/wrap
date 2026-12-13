@@ -17,19 +17,14 @@ public static partial class F
 	/// The monad implementation and value types, or two <see langword="null"/> values if <paramref name="type"/>
 	/// does not implement <paramref name="genericType"/> or implements it more than once.
 	/// </returns>
-	internal static (Type? monadType, Type? valueType) GetMonadTypes([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] Type type, Type genericType)
-	{
-		// Get generic type arguments
-		var types = GetGenericTypeArguments(type, genericType);
-
-		// If the count is not 2, this means the type doesn't implement IMonad<TMonad, TValue>,
-		// or it implements it multiple times, which is not supported
-		if (types.Length != 2)
+	internal static (Type? monadType, Type? valueType) GetMonadTypes([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] Type type, Type genericType) =>
+		GetGenericTypeArguments(type, genericType) switch
 		{
-			return (null, null);
-		}
+			[var monadType, var valueType] =>
+				(monadType, valueType),
 
-		// Return both types
-		return (types[0], types[1]);
-	}
+			// no arguments: type doesn't implement genericType; more than two: it implements it more than once, which is not supported
+			_ =>
+				(null, null)
+		};
 }

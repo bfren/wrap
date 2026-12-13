@@ -63,10 +63,10 @@ public sealed partial class FailureGenerator
 
 	// Null when not set, so R.Fail's default level applies
 	private static int? GetLogLevel(AttributeData attr) =>
-		(attr.ConstructorArguments.Length > 1) switch
+		attr.ConstructorArguments switch
 		{
-			true when attr.ConstructorArguments[1].Value is int x =>
-				x,
+			{ Length: > 1 } args when args[1].Value is int level =>
+				level,
 
 			_ =>
 				null
