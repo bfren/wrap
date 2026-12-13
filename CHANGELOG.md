@@ -47,7 +47,7 @@ Entries up to 1.4.0 come from the GitHub release notes. 2.0.0 followed various b
 - The `Wrap.Maybe.Testing` and `Wrap.Result.Testing` packages, and so `Wrap.Testing`, depend on `xunit.v3.assert` 4.0.4, so a test project that uses them needs `xunit.v3` 4.0.4 or later. With an older version, restore fails with NU1107 and asks you to update xunit (#223, #237).
 - Updated packages: [`Rnd` 11.0.2](https://github.com/bfren/rnd/releases/tag/v11.0.2) in `Wrap.Id.Testing` (#223).
 - **Behaviour:** numbers are read with each type's own default styles, by `M.Parse<T>` and by the MVC model binders, so a `decimal` accepts a trailing sign such as `"1-"` and rejects an exponent such as `"1e10"`, the opposite of before. Other number types read as before (#247).
-- **Breaking:** the `replaceIfNullOrEmpty` parameter of `F.Format` is now `replaceIfNullOrWhiteSpace`, as it is also used when the format string is white space. Only a call that names the argument needs changing.
+- **Breaking:** the `replaceIfNullOrEmpty` parameter of `F.Format` is now `replaceIfNullOrWhiteSpace`, as it is also used when the format string is white space. Only a call that names the argument needs changing (#277).
 
 ### Removed
 
