@@ -247,6 +247,8 @@ public static class Snippets
 		_ = R.Fail(new TimeoutException());
 		_ = R.Try(() => int.Parse("42", F.DisplayCulture));
 		_ = R.Parse<int>("abc");
+		_ = R.ParseDateOnly("2026-13-01");
+		_ = R.ParseEnum<DayOfWeek>("Funday");
 
 		// Reading values
 		_ = name switch { Some<string>(var x) => x, None => "?" };
@@ -468,6 +470,10 @@ public class DocsTests
 		M.ParseEnum<DayOfWeek>("monday").AssertNone();
 		Assert.Equal(FailureKind.Timeout, R.Fail(new TimeoutException()).Kind);
 		R.Parse<int>("abc").AssertFailure();
+		_ = R.ParseDateOnly("2026-13-01").AssertFailure();
+		R.ParseDateOnly("2026-12-12").AssertOk(new DateOnly(2026, 12, 12));
+		_ = R.ParseEnum<DayOfWeek>("Funday").AssertFailure();
+		R.ParseEnum<DayOfWeek>("Monday").AssertOk(DayOfWeek.Monday);
 
 		// Reading values
 		Assert.True(failed.IsFailureAnd(f => f.Level == LogLevel.Warning));
