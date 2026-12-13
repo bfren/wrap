@@ -14,52 +14,104 @@ public static partial class M
 	/// <param name="input">Input value.</param>
 	/// <returns>The parsed value, or <see cref="Wrap.None"/> if <paramref name="input"/> cannot be parsed.</returns>
 	public static Maybe<DateOnly> ParseDateOnly(string? input) =>
-		Parse(input, (string? s, out DateOnly result) =>
-			DateOnly.TryParse(s, F.DisplayCulture, DateTimeStyles.None, out result)
-		);
+		ParseDateOnly(input, F.DisplayCulture);
 
 	/// <inheritdoc cref="ParseDateOnly(string?)"/>
 	public static Maybe<DateOnly> ParseDateOnly(ReadOnlySpan<char> input) =>
-		Parse(input, (ReadOnlySpan<char> s, out DateOnly result) =>
-			DateOnly.TryParse(s, F.DisplayCulture, DateTimeStyles.None, out result)
-		);
+		ParseDateOnly(input, F.DisplayCulture);
+
+	/// <summary>
+	/// Attempt to parse <paramref name="input"/>, using <paramref name="culture"/>.
+	/// </summary>
+	/// <param name="input">Input value.</param>
+	/// <param name="culture">Culture used to read dates and times.</param>
+	/// <returns>The parsed value, or <see cref="Wrap.None"/> if <paramref name="input"/> cannot be parsed.</returns>
+	public static Maybe<DateOnly> ParseDateOnly(string? input, CultureInfo culture) =>
+		ParseDateOnly(input.AsSpan(), culture);
+
+	/// <inheritdoc cref="ParseDateOnly(string?, CultureInfo)"/>
+	public static Maybe<DateOnly> ParseDateOnly(ReadOnlySpan<char> input, CultureInfo culture) =>
+		F.TryParseDateOnly(input, culture, out var result) switch
+		{
+			true =>
+				result,
+
+			false =>
+				None
+		};
 
 	/// <inheritdoc cref="ParseDateOnly(string?)"/>
 	public static Maybe<DateTime> ParseDateTime(string? input) =>
-		Parse(input, (string? s, out DateTime result) =>
-			DateTime.TryParse(s, F.DisplayCulture, DateTimeStyles.RoundtripKind, out result)
-		);
+		ParseDateTime(input, F.DisplayCulture);
 
-	/// <inheritdoc cref="ParseDateOnly(string?)"/>
+	/// <inheritdoc cref="ParseDateTime(string?)"/>
 	public static Maybe<DateTime> ParseDateTime(ReadOnlySpan<char> input) =>
-		Parse(input, (ReadOnlySpan<char> s, out DateTime result) =>
-			DateTime.TryParse(s, F.DisplayCulture, DateTimeStyles.RoundtripKind, out result)
-		);
+		ParseDateTime(input, F.DisplayCulture);
+
+	/// <inheritdoc cref="ParseDateOnly(string?, CultureInfo)"/>
+	public static Maybe<DateTime> ParseDateTime(string? input, CultureInfo culture) =>
+		ParseDateTime(input.AsSpan(), culture);
+
+	/// <inheritdoc cref="ParseDateTime(string?, CultureInfo)"/>
+	public static Maybe<DateTime> ParseDateTime(ReadOnlySpan<char> input, CultureInfo culture) =>
+		F.TryParseDateTime(input, culture, out var result) switch
+		{
+			true =>
+				result,
+
+			false =>
+				None
+		};
 
 	/// <inheritdoc cref="ParseDateOnly(string?)"/>
 	/// <remarks>
 	/// Input without an offset is treated as UTC, not server local time, so the result is the same on every machine.
 	/// </remarks>
 	public static Maybe<DateTimeOffset> ParseDateTimeOffset(string? input) =>
-		Parse(input, (string? s, out DateTimeOffset result) =>
-			DateTimeOffset.TryParse(s, F.DisplayCulture, DateTimeStyles.AssumeUniversal, out result)
-		);
+		ParseDateTimeOffset(input, F.DisplayCulture);
 
 	/// <inheritdoc cref="ParseDateTimeOffset(string?)"/>
 	public static Maybe<DateTimeOffset> ParseDateTimeOffset(ReadOnlySpan<char> input) =>
-		Parse(input, (ReadOnlySpan<char> s, out DateTimeOffset result) =>
-			DateTimeOffset.TryParse(s, F.DisplayCulture, DateTimeStyles.AssumeUniversal, out result)
-		);
+		ParseDateTimeOffset(input, F.DisplayCulture);
+
+	/// <inheritdoc cref="ParseDateOnly(string?, CultureInfo)"/>
+	/// <remarks>
+	/// Input without an offset is treated as UTC, not server local time, so the result is the same on every machine.
+	/// </remarks>
+	public static Maybe<DateTimeOffset> ParseDateTimeOffset(string? input, CultureInfo culture) =>
+		ParseDateTimeOffset(input.AsSpan(), culture);
+
+	/// <inheritdoc cref="ParseDateTimeOffset(string?, CultureInfo)"/>
+	public static Maybe<DateTimeOffset> ParseDateTimeOffset(ReadOnlySpan<char> input, CultureInfo culture) =>
+		F.TryParseDateTimeOffset(input, culture, out var result) switch
+		{
+			true =>
+				result,
+
+			false =>
+				None
+		};
 
 	/// <inheritdoc cref="ParseDateOnly(string?)"/>
 	public static Maybe<TimeOnly> ParseTimeOnly(string? input) =>
-		Parse(input, (string? s, out TimeOnly result) =>
-			TimeOnly.TryParse(s, F.DisplayCulture, DateTimeStyles.None, out result)
-		);
+		ParseTimeOnly(input, F.DisplayCulture);
 
-	/// <inheritdoc cref="ParseDateOnly(string?)"/>
+	/// <inheritdoc cref="ParseTimeOnly(string?)"/>
 	public static Maybe<TimeOnly> ParseTimeOnly(ReadOnlySpan<char> input) =>
-		Parse(input, (ReadOnlySpan<char> s, out TimeOnly result) =>
-			TimeOnly.TryParse(s, F.DisplayCulture, DateTimeStyles.None, out result)
-		);
+		ParseTimeOnly(input, F.DisplayCulture);
+
+	/// <inheritdoc cref="ParseDateOnly(string?, CultureInfo)"/>
+	public static Maybe<TimeOnly> ParseTimeOnly(string? input, CultureInfo culture) =>
+		ParseTimeOnly(input.AsSpan(), culture);
+
+	/// <inheritdoc cref="ParseTimeOnly(string?, CultureInfo)"/>
+	public static Maybe<TimeOnly> ParseTimeOnly(ReadOnlySpan<char> input, CultureInfo culture) =>
+		F.TryParseTimeOnly(input, culture, out var result) switch
+		{
+			true =>
+				result,
+
+			false =>
+				None
+		};
 }

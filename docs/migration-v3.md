@@ -1,6 +1,6 @@
 # Moving from Wrap 2.x to 3.0
 
-Wrap 3 removes every name marked `[Obsolete]` in 2.x, and `Either`, and renames `F.DefaultCulture` (see [Culture](#culture)). Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
+Wrap 3 removes every name marked `[Obsolete]` in 2.x, `Either`, `Iterate` and `MaybeJsonConverterFactory`, and renames `F.DefaultCulture` (see [Culture](#culture)). Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
 
 A library built against Wrap 2.x that calls one of these names must be rebuilt, or it throws `MissingMethodException` when the call runs.
 
@@ -24,7 +24,7 @@ A library built against Wrap 2.x that calls one of these names must be rebuilt, 
 | `Unsafe().Unwrap()` | `Unwrap()`, `Expect(message)` or `foreach` |
 | `Unsafe().UnwrapSingle(…)` | `Bind(x => x.SingleOrNone())` on a Maybe, or `Bind(x => x.SingleOrNone().ToResult(…))` on a Result, then `Unwrap()` |
 
-`M.ParseBool`, `M.ParseInt32` and the other parse functions for a single type are replaced by `M.Parse<T>`, so `M.ParseInt32(s)` becomes `M.Parse<int>(s)`. Each type now reads with its own default number styles, so `M.Parse<decimal>` and the MVC model binders accept a trailing sign such as `"1-"` and reject an exponent such as `"1e10"`. The date and time functions are unchanged.
+`M.ParseBool`, `M.ParseInt32` and the other parse functions for a single type are replaced by `M.Parse<T>`, so `M.ParseInt32(s)` becomes `M.Parse<int>(s)`. Each type now reads with its own default number styles, so `M.Parse<decimal>` and the MVC model binders accept a trailing sign such as `"1-"` and reject an exponent such as `"1e10"`. The date and time functions read as before, but now take a culture as a second argument, so CA1304 (Specify CultureInfo), which the `recommended` analysis level turns on, warns on each call that passes none. Pass `F.DisplayCulture` to keep reading as before, or turn the rule off with `dotnet_diagnostic.CA1304.severity = none`.
 
 ## Either
 
@@ -55,6 +55,12 @@ The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)
 | `FilterBind(fTest, f)` | `Values().Where(fTest).Select(f).Values()` |
 
 `FilterMap(f)` with one callback is not removed: it runs `f`, which returns a `Maybe`, on any list.
+
+`Iterate` and `IterateAsync` are removed too. They were not marked `[Obsolete]` in 2.x, so the compiler gives CS1061 rather than CS0618. Loop over the values instead: `maybes.Iterate(f)` becomes `foreach (var x in maybes.Values()) f(x);`, and on a task, `foreach (var x in await task.ValuesAsync()) await f(x);`.
+
+## JSON
+
+`MaybeJsonConverterFactory` is removed. `Maybe<T>` is marked with `MaybeJsonConverter<T>`, so it is written as its value or `null` without the factory: delete any line that adds it, such as `options.Converters.Add(new MaybeJsonConverterFactory())`. `AddWrapConverters` is unchanged.
 
 ## Culture
 

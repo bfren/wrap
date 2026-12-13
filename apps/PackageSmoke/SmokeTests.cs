@@ -154,6 +154,17 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void R_Parse_Functions_Give_Failures_And_Read_A_Culture()
+	{
+		R.ParseDateOnly("2026-12-12").AssertOk(new DateOnly(2026, 12, 12));
+		_ = R.ParseDateOnly("12/31/2026").AssertFailure();
+		R.ParseDateOnly("12/31/2026", CultureInfo.InvariantCulture).AssertOk(new DateOnly(2026, 12, 31));
+		M.ParseDateOnly("12/31/2026", CultureInfo.InvariantCulture).AssertSome(new DateOnly(2026, 12, 31));
+		R.ParseEnum<DayOfWeek>("Monday").AssertOk(DayOfWeek.Monday);
+		_ = R.ParseEnum<DayOfWeek>("Monday, Tuesday").AssertFailure("{Enum} cannot contain multiple values.", typeof(DayOfWeek));
+	}
+
+	[Fact]
 	public async Task Transpose_Swaps_Maybe_And_Result()
 	{
 		default(Maybe<Result<int>>).Transpose().AssertOk().AssertNone();

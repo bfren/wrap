@@ -24,20 +24,12 @@ public class EnumerableBenchmarks
 		(await Task.FromResult<IEnumerable<Maybe<int>>>(maybes).MapAsync(x => x + 1)).Count();
 
 	[Benchmark]
-	public void MaybeIterate() =>
-		maybes.Iterate(_ => { });
-
-	[Benchmark]
 	public int ResultMap() =>
 		results.Map(x => x + 1).Count();
 
 	[Benchmark]
 	public async Task<int> ResultAsyncMap() =>
 		(await Task.FromResult<IEnumerable<Result<int>>>(results).MapAsync(x => x + 1)).Count();
-
-	[Benchmark]
-	public void ResultIterate() =>
-		results.Iterate(_ => { });
 
 	// one benchmark for each …Async family on a Task of a list, so a closure or other allocation added to any of them fails the
 	// Allocations check (see Check-Allocations.ps1)
@@ -47,16 +39,8 @@ public class EnumerableBenchmarks
 		(await Task.FromResult<IEnumerable<Maybe<int>>>(maybes).BindAsync(x => M.Wrap(x + 1))).Count();
 
 	[Benchmark]
-	public Task MaybeAsyncIterate() =>
-		Task.FromResult<IEnumerable<Maybe<int>>>(maybes).IterateAsync(_ => { });
-
-	[Benchmark]
 	public async Task<int> ResultAsyncBind() =>
 		(await Task.FromResult<IEnumerable<Result<int>>>(results).BindAsync(x => R.Wrap(x + 1))).Count();
-
-	[Benchmark]
-	public Task ResultAsyncIterate() =>
-		Task.FromResult<IEnumerable<Result<int>>>(results).IterateAsync(_ => { });
 
 #if !WRAP_V1
 	[Benchmark]

@@ -41,7 +41,7 @@ public static partial class R
 				result,
 
 			false =>
-				Fail("'{Value}' is not a valid {Type}.", value.ToString(), typeof(T))
+				ParseFail<T>(value.ToString())
 		};
 
 	/// <inheritdoc cref="Parse{T}(ReadOnlySpan{char})"/>
@@ -66,6 +66,9 @@ public static partial class R
 				result,
 
 			false =>
-				Fail("'{Value}' is not a valid {Type}.", value, typeof(T))
+				ParseFail<T>(value)
 		};
+
+	private static Result<T> ParseFail<T>(string? value) =>
+		Fail("'{Value}' is not a valid {Type}.", value, typeof(T));
 }

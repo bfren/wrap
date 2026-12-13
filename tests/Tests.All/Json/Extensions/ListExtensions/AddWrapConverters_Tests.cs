@@ -18,7 +18,6 @@ public class AddWrapConverters_Tests
 
 		// Assert
 		list.Received().Add(Arg.Any<FailureKindJsonConverter>());
-		list.DidNotReceive().Add(Arg.Any<MaybeJsonConverterFactory>());
 		list.Received().Add(Arg.Any<MonadJsonConverterFactory>());
 	}
 }

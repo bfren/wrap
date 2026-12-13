@@ -26,17 +26,13 @@ public static partial class M
 
 	/// <inheritdoc cref="ParseEnum{T}(string?)"/>
 	public static Maybe<T> ParseEnum<T>(ReadOnlySpan<char> input)
-		where T : struct, Enum
-	{
-		// Enum.TryParse ORs a list together, which on a plain enum can land on another member
-		if (input.Contains(',') && !typeof(T).IsDefined(typeof(FlagsAttribute), false))
+		where T : struct, Enum =>
+		F.TryParseEnum<T>(input, out var result, out _) switch
 		{
-			return None;
-		}
+			true =>
+				result,
 
-		// parse value and ensure it is a defined member of the enum
-		return Enum.TryParse<T>(input, out var result) && Enum.IsDefined(result)
-			? result
-			: None;
-	}
+			false =>
+				None
+		};
 }

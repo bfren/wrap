@@ -35,8 +35,10 @@ Hover over a method in your editor for the detail. JSON, MVC, caching and testin
 | `R.Fail` with an exception | `R.Fail(new TimeoutException())` | A `Failure` holding the exception, with the kind `Timeout` |
 | `R.Try` | `R.Try(() => int.Parse("42", F.DisplayCulture))` | `Ok(42)`, or a `Failure` if it throws |
 | `R.Parse<T>` | `R.Parse<int>("abc")` | A `Failure`, or `Ok(42)` for `"42"` |
+| `R.ParseDateOnly`, `R.ParseTimeOnly`, `R.ParseDateTime`, `R.ParseDateTimeOffset` | `R.ParseDateOnly("2026-13-01")` | A `Failure`, or `Ok(2026-12-12)` for `"2026-12-12"` |
+| `R.ParseEnum<T>` | `R.ParseEnum<DayOfWeek>("Funday")` | A `Failure`, or `Ok(Monday)` for `"Monday"` |
 
-The parse functions read what people type, using `F.DisplayCulture`. For text a machine wrote, pass `CultureInfo.InvariantCulture` as the second argument to `M.Parse<T>` or `R.Parse<T>`.
+The parse functions read what people type, using `F.DisplayCulture`. For text a machine wrote, pass `CultureInfo.InvariantCulture` as the second argument to `Parse<T>` or a date and time function.
 
 ## Reading values
 
@@ -111,7 +113,6 @@ Each `With…` method returns a changed copy. [What a Failure holds](maybe-and-r
 | `Collect` | `results.Collect()` | The `Failure`. With no failures, one `Ok` holding every value |
 | `FilterMap` | `words.FilterMap(s => M.Parse<int>(s))` | `[1]` |
 | `Map`, `Bind` | `maybes.Map(x => x * 2)` | `[Some(2), None, Some(6)]`, keeping the `None` items |
-| `Iterate` | `maybes.Iterate(x => Console.WriteLine(x))` | Writes `1` and `3` |
 
 ## Async
 

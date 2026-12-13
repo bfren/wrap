@@ -2,6 +2,11 @@
 
 # Test code: underscores in test names, as in tests/.editorconfig
 
+# CA1304: Specify CultureInfo
+# The date and time parse functions have CultureInfo overloads, so this rule flags every call that uses F.DisplayCulture,
+# which is the intended default: a user on the recommended analysis level sees this too (#272)
+dotnet_diagnostic.CA1304.severity = none
+
 # CA1707: Identifiers should not contain underscores
 dotnet_diagnostic.CA1707.severity = none
 
