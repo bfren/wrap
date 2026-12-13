@@ -113,7 +113,6 @@ Each `With…` method returns a changed copy. [What a Failure holds](maybe-and-r
 | `Collect` | `results.Collect()` | The `Failure`. With no failures, one `Ok` holding every value |
 | `FilterMap` | `words.FilterMap(s => M.Parse<int>(s))` | `[1]` |
 | `Map`, `Bind` | `maybes.Map(x => x * 2)` | `[Some(2), None, Some(6)]`, keeping the `None` items |
-| `Iterate` | `maybes.Iterate(x => Console.WriteLine(x))` | Writes `1` and `3` |
 
 ## Async
 
