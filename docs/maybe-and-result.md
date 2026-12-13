@@ -11,7 +11,7 @@ var fromNullable = M.Wrap(Lookup("x"));   // a null value becomes None
 var age = M.Parse<int>("42");             // Some(42); "abc" gives None
 ```
 
-`M.Parse<T>` reads any type that implements `IParsable<T>`, such as the number types, `bool`, `char` and `Guid`, and gives `None` if it can't. `R.Parse<T>` does the same but gives a `Failure`. Both use `F.DisplayCulture`, as they read what people type: for text a machine wrote, pass `CultureInfo.InvariantCulture` as the second argument. `M.ParseDateTime`, `M.ParseDateTimeOffset`, `M.ParseDateOnly` and `M.ParseTimeOnly` read dates and times. `M.ParseEnum<DayOfWeek>("Monday")` reads a member name, which is case-sensitive, or its number, and gives `None` for anything that isn't a member. A list such as `"Read, Write"` is read only for a `[Flags]` enum.
+`M.Parse<T>` reads any type that implements `IParsable<T>`, such as the number types, `bool`, `char` and `Guid`, and gives `None` if it can't. It uses `F.DisplayCulture`, as it reads what people type: for text a machine wrote, pass `CultureInfo.InvariantCulture` as the second argument. `M.ParseDateTime`, `M.ParseDateTimeOffset`, `M.ParseDateOnly` and `M.ParseTimeOnly` read dates and times, and take a culture in the same way. `M.ParseEnum<DayOfWeek>("Monday")` reads a member name, which is case-sensitive, or its number, and gives `None` for anything that isn't a member. A list such as `"Read, Write"` is read only for a `[Flags]` enum. Each has an `R` form, such as `R.Parse<T>` and `R.ParseDateOnly`, which gives a `Failure` instead of `None`.
 
 ## Result
 

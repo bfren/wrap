@@ -35,8 +35,10 @@ Hover over a method in your editor for the detail. JSON, MVC, caching and testin
 | `R.Fail` with an exception | `R.Fail(new TimeoutException())` | A `Failure` holding the exception, with the kind `Timeout` |
 | `R.Try` | `R.Try(() => int.Parse("42", F.DisplayCulture))` | `Ok(42)`, or a `Failure` if it throws |
 | `R.Parse<T>` | `R.Parse<int>("abc")` | A `Failure`, or `Ok(42)` for `"42"` |
+| `R.ParseDateOnly`, `R.ParseTimeOnly`, `R.ParseDateTime`, `R.ParseDateTimeOffset` | `R.ParseDateOnly("2026-13-01")` | A `Failure`, or `Ok(2026-12-12)` for `"2026-12-12"` |
+| `R.ParseEnum<T>` | `R.ParseEnum<DayOfWeek>("Funday")` | A `Failure`, or `Ok(Monday)` for `"Monday"` |
 
-The parse functions read what people type, using `F.DisplayCulture`. For text a machine wrote, pass `CultureInfo.InvariantCulture` as the second argument to `M.Parse<T>` or `R.Parse<T>`.
+The parse functions read what people type, using `F.DisplayCulture`. For text a machine wrote, pass `CultureInfo.InvariantCulture` as the second argument to `Parse<T>` or a date and time function.
 
 ## Reading values
 
