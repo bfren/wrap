@@ -51,5 +51,5 @@ A callback is sync as `Action<…>`/`Func<…, TReturn>` and async as `Func<…,
 
 ## When Adding Features
 
-1. For a new public feature, add one check to `apps/PackageSmoke/SmokeTests.cs` and run `apps/PackageSmoke/run.sh`, which tests the packed packages from outside the repo.
+1. For a new public feature, add one check to `apps/PackageSmoke/SmokeTests.cs` and run `apps/PackageSmoke/run.sh`, which tests the packed packages from outside the repo. If it supports trimming and native AOT, add a call to `apps/AotSmoke/Program.cs` too and run `apps/AotSmoke/run.sh`, which publishes it with native AOT against the same packages. A new package marked `IsAotCompatible` also gets a `TrimmerRootAssembly` in `apps/AotSmoke/AotSmoke.csproj`.
 2. Update the page in `docs/` that covers it, keeping it short: the XML docs hold the detail. Copy any new or changed example into `apps/PackageSmoke/DocsExamples.cs`, so the smoke test compiles it. Link between docs pages with relative links. Only `README.md` and the release notes use full links, because they are shown on NuGet and GitHub releases.

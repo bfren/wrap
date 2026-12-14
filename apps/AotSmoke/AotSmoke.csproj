@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PublishAot>true</PublishAot>
+    <!-- report each warning with its method, not one IL2104/IL3053 per assembly -->
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- a concrete IDbDataParameter for the Id.Dapper check -->
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Wrap" />
+    <PackageReference Include="Wrap.Caching" />
+    <PackageReference Include="Wrap.Id.Dapper" />
+    <PackageReference Include="Wrap.Mvc" />
+  </ItemGroup>
+
+  <!-- every packed assembly marked IsAotCompatible, so ILC compiles all their code, not only what Program.cs calls -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Wrap" />
+    <TrimmerRootAssembly Include="Wrap.Caching" />
+    <TrimmerRootAssembly Include="Wrap.Common" />
+    <TrimmerRootAssembly Include="Wrap.Id" />
+    <TrimmerRootAssembly Include="Wrap.Id.Dapper" />
+    <TrimmerRootAssembly Include="Wrap.Maybe" />
+    <TrimmerRootAssembly Include="Wrap.Mvc" />
+    <TrimmerRootAssembly Include="Wrap.Result" />
+  </ItemGroup>
+
+</Project>

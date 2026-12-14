@@ -1,0 +1,3 @@
+# the package cache run.sh fills, and the native executable it publishes
+.packages/
+publish/
