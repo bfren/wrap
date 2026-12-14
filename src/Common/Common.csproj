@@ -2,7 +2,6 @@
   <PropertyGroup>
     <RootNamespace>Wrap</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
-    <NoWarn>$(NoWarn);IL2067</NoWarn>
   </PropertyGroup>
   <ItemGroup Label="Test Internals">
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
