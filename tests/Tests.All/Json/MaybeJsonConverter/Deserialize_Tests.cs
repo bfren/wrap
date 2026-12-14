@@ -165,6 +165,38 @@ public class Deserialize_Tests
 		}
 	}
 
+	public class Invalid_Value
+	{
+		[Fact]
+		public void Throws_JsonException_With_Property_Path()
+		{
+			// Arrange
+			var json = "{\"page\":\"abc\"}";
+
+			// Act
+			var result = Record.Exception(() => JsonSerializer.Deserialize<Paged>(json, Helpers.Json.Options));
+
+			// Assert
+			var ex = Assert.IsType<JsonException>(result);
+			Assert.Equal("$.page", ex.Path);
+			Assert.Contains("Path: $.page ", ex.Message);
+		}
+
+		[Fact]
+		public void Nested__Throws_JsonException_With_Property_Path()
+		{
+			// Arrange
+			var json = "{\"a\":{\"page\":\"abc\"}}";
+
+			// Act
+			var result = Record.Exception(() => JsonSerializer.Deserialize<PagedWrapper>(json, Helpers.Json.Options));
+
+			// Assert
+			var ex = Assert.IsType<JsonException>(result);
+			Assert.Equal("$.a.page", ex.Path);
+		}
+	}
+
 	public class Round_Trip
 	{
 		[Fact]
@@ -201,4 +233,8 @@ public class Deserialize_Tests
 	public record class RefWrapper(Maybe<Test> Test);
 
 	public record class ValWrapper(Maybe<Guid> Test);
+
+	public record class Paged(Maybe<int> Page);
+
+	public record class PagedWrapper(Paged A);
 }

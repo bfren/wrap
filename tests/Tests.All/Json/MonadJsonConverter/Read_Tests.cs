@@ -55,5 +55,43 @@ public class Read_Tests
 		}
 	}
 
+	public class With_Invalid_Value
+	{
+		[Fact]
+		public void Throws_JsonException_With_Property_Path()
+		{
+			// Arrange
+			var json = "{\"page\":\"abc\"}";
+
+			// Act
+			var result = Record.Exception(() => JsonSerializer.Deserialize<Paged>(json, Helpers.Json.Options));
+
+			// Assert
+			var ex = Assert.IsType<JsonException>(result);
+			Assert.Equal("$.page", ex.Path);
+			Assert.Contains("Path: $.page ", ex.Message);
+		}
+
+		[Fact]
+		public void Nested__Throws_JsonException_With_Property_Path()
+		{
+			// Arrange
+			var json = "{\"a\":{\"page\":\"abc\"}}";
+
+			// Act
+			var result = Record.Exception(() => JsonSerializer.Deserialize<PagedWrapper>(json, Helpers.Json.Options));
+
+			// Assert
+			var ex = Assert.IsType<JsonException>(result);
+			Assert.Equal("$.a.page", ex.Path);
+		}
+	}
+
 	public sealed record class Test() : Monad<Test, string>(Rnd.Str);
+
+	public sealed record class Page() : Monad<Page, int>(0);
+
+	public record class Paged(Page Page);
+
+	public record class PagedWrapper(Paged A);
 }
