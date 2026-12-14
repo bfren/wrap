@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'src/**'
+      - 'apps/AotSmoke/**'
       - 'apps/PackageSmoke/**'
       - 'Directory.Packages.props'
       - 'global.json'
@@ -36,3 +37,6 @@ jobs:
     -
       name: Pack, install and test the packages # catches packaging mistakes and APIs that only work through InternalsVisibleTo
       run: bash apps/PackageSmoke/run.sh
+    -
+      name: Publish and run with native AOT # every IsAotCompatible assembly rooted, so ILC fails on any trim or AOT warning
+      run: bash apps/AotSmoke/run.sh

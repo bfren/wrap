@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- imports the root Directory.Packages.props, so shared versions can't drift, and changes only the Wrap packages -->
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
+  <ItemGroup>
+    <!-- the root pins Wrap to 1.4.0 for AppBenchmarkv1: here it must be the version run.sh has just packed -->
+    <PackageVersion Update="Wrap" Version="$(WrapVersion)" />
+    <PackageVersion Include="Wrap.Caching" Version="$(WrapVersion)" />
+    <PackageVersion Include="Wrap.Id.Dapper" Version="$(WrapVersion)" />
+    <PackageVersion Include="Wrap.Mvc" Version="$(WrapVersion)" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+  </ItemGroup>
+</Project>
