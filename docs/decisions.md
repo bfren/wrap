@@ -69,6 +69,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 ## Dapper
 
 - **The ID handlers work with Dapper.AOT as they are**: native `DbValueHandler<T>` handlers would only save a box per value, for a second package and a second copy of the parse rules (#196).
+- **`Wrap.Id.Dapper` stays `IsAotCompatible`**: rooted in a native AOT publish, its own code gives no warnings. Queries still need Dapper.AOT, because plain Dapper maps results by reflection, which is Dapper's code, not this package's (#296).
 
 ## Release and CI
 
@@ -77,6 +78,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **`main`'s CHANGELOG lists every release, 1.x included.** After each 1.x release, copy its entry from the `v1` branch to `main` in a separate commit, in version order, with its compare link (#160).
 - **No PublicApiAnalyzers**: package validation against the last release catches breaking changes, and additions are reviewed in the source diff (#180).
 - **The packed packages are tested by the `Package smoke test` workflow** (`apps/PackageSmoke/run.sh`), which catches packaging mistakes and APIs that only work through `InternalsVisibleTo`. Its copy of the docs examples (`DocsExamples.cs`) is kept by hand: pulling them out of the Markdown would mean writing every example to compile on its own (#158).
+- **The same workflow publishes `apps/AotSmoke` with native AOT** against those packages, with warnings as errors and every `IsAotCompatible` assembly rooted, so ILC compiles every method, not only those the app calls: the analyzers can miss a warning, and a consumer's publish would name only the assembly. All eight assemblies are rooted in one app, `Wrap.Mvc` included: rooting a member marked `[RequiresUnreferencedCode]` gives no warning, only an unannotated caller does (#296).
 
 ## Never checked
 
