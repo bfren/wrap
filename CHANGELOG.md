@@ -59,6 +59,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 
 ### Fixed
 
+- A `JsonException` for an invalid value in a `Maybe<T>`, typed ID or other `Monad` property names the property in `Path` and the message, such as `$.page`, as it does for a plain property. It used to give `$`, so code that reports the failing field from `Path` named the wrong one. The serialiser's original error is the inner exception (#294).
 - Making a `Maybe<T>` from a struct value, such as `M.Wrap(42)`, no longer allocates 24 B in the code the JIT first compiles, before it recompiles the `Maybe` constructor at Tier-1 (#235).
 - Wrap no longer throws `TypeInitializationException` on first use in an app that runs with `InvariantGlobalization`, as apps from the .NET AOT templates do. Creating the default culture used to load en-GB from the operating system, which invariant mode doesn't allow (#175).
 - `Maybe<enum>` in MVC binds only a member name, ignoring case, or a member's number, as `M.ParseEnum` reads them. It used to bind any number, such as `99`, and turn a list of names into another member: `Monday, Tuesday` bound as `Wednesday`. These now fail binding (#192).
