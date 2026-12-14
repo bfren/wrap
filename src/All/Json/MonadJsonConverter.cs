@@ -30,7 +30,7 @@ public sealed class MonadJsonConverter<TMonad, TValue> : JsonConverter<TMonad>
 	/// <param name="typeToConvert">Type to convert (<typeparamref name="TMonad"/>).</param>
 	/// <param name="options">Serialiser options.</param>
 	/// <returns>A new <typeparamref name="TMonad"/> holding the value read.</returns>
-	/// <exception cref="JsonException">The JSON is not a valid <typeparamref name="TValue"/>.</exception>
+	/// <exception cref="JsonException">The JSON is not a valid <typeparamref name="TValue"/>. The serialiser's original error is the inner exception.</exception>
 	/// <exception cref="NullMonadValueException">The input has no JSON tokens, or the value reads as <see langword="null"/>.</exception>
 	public override TMonad? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
@@ -51,6 +51,12 @@ public sealed class MonadJsonConverter<TMonad, TValue> : JsonConverter<TMonad>
 			if (e.Message.StartsWith("The input does not contain any JSON tokens.", StringComparison.OrdinalIgnoreCase))
 			{
 				throw new NullMonadValueException();
+			}
+
+			// The nested read gives the error the path $, which the outer read would keep: with no path or message, it adds the real path to its own message
+			if (e is JsonException)
+			{
+				throw new JsonException(null, e);
 			}
 
 			throw;
