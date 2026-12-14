@@ -42,7 +42,7 @@ public sealed class MaybeJsonConverter<T> : JsonConverter<Maybe<T>>
 	/// <param name="typeToConvert">Type to convert (<see cref="Maybe{T}"/>).</param>
 	/// <param name="options">Serialiser options.</param>
 	/// <returns><see cref="None"/> for JSON <c>null</c>, otherwise <see cref="Some{T}"/> holding the value read.</returns>
-	/// <exception cref="JsonException">The JSON is not a valid <typeparamref name="T"/>.</exception>
+	/// <exception cref="JsonException">The JSON is not a valid <typeparamref name="T"/>. The serialiser's original error is the inner exception.</exception>
 	/// <exception cref="NullMaybeValueException">The input has no JSON tokens, or the value reads as <see langword="null"/>.</exception>
 	public override Maybe<T> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
@@ -69,6 +69,12 @@ public sealed class MaybeJsonConverter<T> : JsonConverter<Maybe<T>>
 			if (e.Message.StartsWith("The input does not contain any JSON tokens.", StringComparison.OrdinalIgnoreCase))
 			{
 				throw new NullMaybeValueException();
+			}
+
+			// The nested read gives the error the path $, which the outer read would keep: with no path or message, it adds the real path to its own message
+			if (e is JsonException)
+			{
+				throw new JsonException(null, e);
 			}
 
 			// Throw original exception
