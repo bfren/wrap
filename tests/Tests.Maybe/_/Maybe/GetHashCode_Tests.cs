@@ -30,6 +30,7 @@ public class GetHashCode_Tests
 
 			public class Different_Value
 			{
+				[Fact]
 				public void Returns_Different_HashCode()
 				{
 					// Arrange

@@ -39,8 +39,8 @@ public class Parse_Tests
 			var r1 = R.Parse<int>(input);
 
 			// Assert
-			_ = r0.AssertFailure("'{Value}' is not a valid {Type}.", input, typeof(int));
-			_ = r1.AssertFailure("'{Value}' is not a valid {Type}.", input, typeof(int));
+			_ = r0.AssertFailure("'{Value}' is not a valid {Type}.", input, typeof(int).Name);
+			_ = r1.AssertFailure("'{Value}' is not a valid {Type}.", input, typeof(int).Name);
 		}
 	}
 
@@ -57,8 +57,8 @@ public class Parse_Tests
 			var r1 = R.Parse<Guid>(input);
 
 			// Assert
-			_ = r0.AssertFailure("'{Value}' is not a valid {Type}.", string.Empty, typeof(Guid));
-			_ = r1.AssertFailure("'{Value}' is not a valid {Type}.", null, typeof(Guid));
+			_ = r0.AssertFailure("'{Value}' is not a valid {Type}.", string.Empty, typeof(Guid).Name);
+			_ = r1.AssertFailure("'{Value}' is not a valid {Type}.", null, typeof(Guid).Name);
 		}
 	}
 
@@ -90,8 +90,8 @@ public class Parse_Tests
 			var r1 = R.Parse<int>("-7", culture);
 
 			// Assert
-			_ = r0.AssertFailure("'{Value}' is not a valid {Type}.", "-7", typeof(int));
-			_ = r1.AssertFailure("'{Value}' is not a valid {Type}.", "-7", typeof(int));
+			_ = r0.AssertFailure("'{Value}' is not a valid {Type}.", "-7", typeof(int).Name);
+			_ = r1.AssertFailure("'{Value}' is not a valid {Type}.", "-7", typeof(int).Name);
 		}
 	}
 }
