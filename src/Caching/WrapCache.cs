@@ -114,7 +114,10 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : WrapCache, IWrapCache<
 		ArgumentNullException.ThrowIfNull(key);
 		ArgumentNullException.ThrowIfNull(valueFactory);
 
-		_ = Cache.Set(key, await valueFactory(), opt);
+		var value = await valueFactory();
+		ArgumentNullException.ThrowIfNull(value);
+
+		_ = Cache.Set(key, value, opt);
 	}
 
 	/// <inheritdoc/>

@@ -22,7 +22,7 @@ public static partial class HtmlHelperExtensions
 		where TMonad : IMonad
 	{
 		// Use helper to generate input name
-		var name = @this.NameFor(expression);
+		var name = GetName(@this, expression);
 
 		// Get nullable value
 		var value = @this.ViewData.Model switch
@@ -37,6 +37,20 @@ public static partial class HtmlHelperExtensions
 		// Return hidden input
 		return @this.Hidden(name, value ?? string.Empty);
 	}
+
+	// `NameFor` includes the template's prefix, as `Prefix.Name` or `Prefix[0].Name`, but `Hidden` adds it itself, so take it off
+	private static string GetName<TModel, TProperty>(IHtmlHelper<TModel> html, Expression<Func<TModel, TProperty>> expression) =>
+		(html.NameFor(expression), html.ViewData.TemplateInfo.HtmlFieldPrefix) switch
+		{
+			(var name, null or "") =>
+				name,
+
+			(var name, var prefix) when name.Length > prefix.Length && name[prefix.Length] == '.' =>
+				name[(prefix.Length + 1)..],
+
+			(var name, var prefix) =>
+				name[prefix.Length..]
+		};
 
 	// read plain `x => x.Property` lambdas by reflection: compiling the expression on every render is slow
 	// a null property comes back as null, not through the compile path

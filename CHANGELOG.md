@@ -6,6 +6,13 @@ This is the changelog for the `v1` maintenance branch, which targets .NET 8, 9, 
 
 ## [Unreleased]
 
+### Fixed
+
+These fixes are back-ported from 3.0.0.
+
+- `HiddenForMonad` names the input correctly in a template with a field prefix. It added the prefix twice, such as `Address.Address.Id`, so the posted value was lost without an error.
+- `SetValueAsync` on `IWrapCache` throws `ArgumentNullException` if the value factory returns `null`, as `SetValue` does for a `null` value, and keeps any existing entry. It used to store the `null`.
+
 ## [1.4.3] - 2026-12-13
 
 ### Fixed
