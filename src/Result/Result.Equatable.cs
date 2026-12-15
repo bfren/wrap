@@ -41,11 +41,11 @@ public readonly partial struct Result<T>
 		};
 
 	/// <summary>
-	/// Get the hash code of the <see cref="Ok{T}"/> value, or zero if this is a <see cref="Failure"/>.
+	/// Get a hash code that is the same for equal results - see <see cref="Equals(Result{T})"/>.
 	/// </summary>
-	/// <returns>Hash code.</returns>
+	/// <returns>The hash code of the <see cref="Ok{T}"/> value, or zero if it is <see langword="null"/>, or the hash code of the <see cref="Failure"/>.</returns>
 	public override int GetHashCode() =>
-		this is Ok<T>(var s) ? s?.GetHashCode() ?? 0 : 0;
+		this is Ok<T>(var s) ? s?.GetHashCode() ?? 0 : GetFailure().GetHashCode();
 
 	/// <summary>
 	/// Compare two <see cref="Result{T}"/> objects - see <see cref="Equals(Result{T})"/>.

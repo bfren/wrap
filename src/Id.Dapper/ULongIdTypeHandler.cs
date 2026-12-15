@@ -11,6 +11,10 @@ namespace Wrap.Dapper;
 /// <summary>
 /// Dapper type handler that reads and writes <see cref="ULongId{TId}"/> values.
 /// </summary>
+/// <remarks>
+/// Not for SQL Server, which has no unsigned integer types: <c>SqlParameter</c> throws <see cref="ArgumentException"/>
+/// for <see cref="DbType.UInt64"/>. Use <see cref="LongId{TId}"/> there.
+/// </remarks>
 /// <typeparam name="T"><see cref="ULongId{TId}"/> implementation type.</typeparam>
 public sealed class ULongIdTypeHandler<T>() : IdTypeHandler<T, ulong>(DbType.UInt64)
 	where T : ULongId<T>, new()

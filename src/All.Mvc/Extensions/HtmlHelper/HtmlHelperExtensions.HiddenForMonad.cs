@@ -16,9 +16,11 @@ public static partial class HtmlHelperExtensions
 	/// </summary>
 	/// <remarks>
 	/// The input value is the string of <see cref="IMonad.Value"/>, written using <see cref="F.DisplayCulture"/>, or empty
-	/// when the view has no model or the monad is <see langword="null"/>. A form sent with POST binds it back to the same
-	/// value, as the model binders read form values with <see cref="F.DisplayCulture"/>. A form sent with GET puts it in
-	/// the query string, which they read with the invariant culture, as ASP.NET Core does (#232).
+	/// when the view has no model or the monad is <see langword="null"/>. A form sent with POST binds it back with the
+	/// same culture, as the model binders read form values with <see cref="F.DisplayCulture"/>. A form sent with GET puts
+	/// it in the query string, which they read with the invariant culture, as ASP.NET Core does (#232).
+	/// A date or time keeps only what its default format shows: a <see cref="TimeOnly"/> loses its seconds, and a
+	/// <see cref="DateTime"/> its fractions of a second.
 	/// A plain property expression (<c>x => x.Id</c>) is read by reflection; anything else is compiled on each call.
 	/// </remarks>
 	/// <typeparam name="TModel">Model type.</typeparam>
@@ -29,7 +31,7 @@ public static partial class HtmlHelperExtensions
 	public static IHtmlContent HiddenForMonad<TModel, TMonad>(this IHtmlHelper<TModel> @this, Expression<Func<TModel, TMonad>> expression)
 		where TMonad : IMonad
 	{
-		var name = @this.NameFor(expression);
+		var name = GetName(@this, expression);
 
 		var value = @this.ViewData.Model switch
 		{
@@ -42,6 +44,22 @@ public static partial class HtmlHelperExtensions
 
 		return @this.Hidden(name, value ?? string.Empty);
 	}
+
+	// `NameFor` includes the template's prefix, as `Prefix.Name` or `Prefix[0].Name`, but `Hidden`, `TextBox` and `CheckBox`
+	// add it themselves, so take it off
+	// not ModelExpressionProvider.GetExpressionText, which has no prefix: it isn't trim-safe, so a native AOT publish warns (IL2072)
+	private static string GetName<TModel, TProperty>(IHtmlHelper<TModel> html, Expression<Func<TModel, TProperty>> expression) =>
+		(html.NameFor(expression), html.ViewData.TemplateInfo.HtmlFieldPrefix) switch
+		{
+			(var name, null or "") =>
+				name,
+
+			(var name, var prefix) when name.Length > prefix.Length && name[prefix.Length] == '.' =>
+				name[(prefix.Length + 1)..],
+
+			(var name, var prefix) =>
+				name[prefix.Length..]
+		};
 
 	// read plain `x => x.Property` lambdas by reflection: compiling the expression on every render is slow
 	// a null property comes back as null, not through the compile path
