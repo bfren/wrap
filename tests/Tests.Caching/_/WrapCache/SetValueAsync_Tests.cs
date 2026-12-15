@@ -24,7 +24,7 @@ public class SetValueAsync_Tests
 	}
 
 	[Fact]
-	public async Task Null_Value__Throws_ArgumentNullException()
+	public async Task Null_ValueFactory__Throws_ArgumentNullException()
 	{
 		// Arrange
 		var mc = Substitute.For<IMemoryCache>();
@@ -37,6 +37,26 @@ public class SetValueAsync_Tests
 		// Assert
 		await Assert.ThrowsAsync<ArgumentNullException>(a0);
 		await Assert.ThrowsAsync<ArgumentNullException>(a1);
+	}
+
+	[Fact]
+	public async Task ValueFactory_Returns_Null__Throws_ArgumentNullException__Keeps_Existing_Entry()
+	{
+		// Arrange
+		var key = Rnd.Str;
+		var value = Rnd.Str;
+		using var mc = new MemoryCache(new MemoryCacheOptions());
+		var cache = new WrapCache<string>(mc);
+		cache.SetValue(key, value);
+
+		// Act
+		var a0 = Task () => cache.SetValueAsync<string>(key, async () => null!);
+		var a1 = Task () => cache.SetValueAsync<string>(key, async () => null!, new());
+
+		// Assert
+		await Assert.ThrowsAsync<ArgumentNullException>(a0);
+		await Assert.ThrowsAsync<ArgumentNullException>(a1);
+		cache.GetValue<string>(key).AssertSome(value);
 	}
 
 	[Fact]
