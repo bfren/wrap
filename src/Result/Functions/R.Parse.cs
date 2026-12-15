@@ -69,6 +69,7 @@ public static partial class R
 				ParseFail<T>(value)
 		};
 
+	// the type's name, not the Type: System.Text.Json won't write a Type, so the failure couldn't be serialised
 	private static Result<T> ParseFail<T>(string? value) =>
-		Fail("'{Value}' is not a valid {Type}.", value, typeof(T));
+		Fail("'{Value}' is not a valid {Type}.", value, typeof(T).Name);
 }

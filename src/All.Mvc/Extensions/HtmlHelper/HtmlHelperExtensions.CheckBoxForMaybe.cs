@@ -30,7 +30,7 @@ public static partial class HtmlHelperExtensions
 		object? htmlAttributes = null
 	)
 	{
-		var name = @this.NameFor(expression);
+		var name = GetName(@this, expression);
 
 		// Tick the checkbox only for Some(true)
 		var isChecked = @this.ViewData.Model switch

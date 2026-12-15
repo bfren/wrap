@@ -67,6 +67,9 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - `F.Format` no longer throws for a named placeholder that matches two properties differing only by case (it uses the exact match), an indexer such as `{Item}` on a list (it stays in the text), or a property getter that throws (the format string is returned unchanged) (#164).
 - The integer and Guid ID type handlers in `Wrap.Id.Dapper` read database text with the invariant culture. They used `F.DisplayCulture` first, so an app whose culture uses another minus sign could read text as a different ID (#247).
 - In MVC, a number, `bool`, `char`, `Guid`, date or time that can't be parsed now fails binding. It used to be read again as JSON, which accepted text such as `"1e10"` for a `decimal` (#247).
+- The HTML helpers `HiddenForMonad`, `TextBoxForMaybe` and `CheckBoxForMaybe` name the input correctly in a template with a field prefix. They added the prefix twice, such as `Address.Address.Name`, so the posted value was lost without an error (#298).
+- A failed `Result<T>` has the hash code of its `Failure`. It used to be 0 for every failure, so `Distinct()`, sets and dictionaries holding many failures were very slow (#298).
+- `SetValueAsync` on `IWrapCache` throws `ArgumentNullException` if the value factory returns `null`, as `SetValue` does for a `null` value, and keeps any existing entry. It used to store the `null`, so the next read said the entry was not found (#298).
 
 ## [2.0.0] - 2026-11-29
 

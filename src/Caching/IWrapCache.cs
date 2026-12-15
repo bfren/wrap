@@ -62,7 +62,7 @@ public interface IWrapCache<TKey>
 	/// <param name="key">Entry key.</param>
 	/// <param name="valueFactory">Entry value factory.</param>
 	/// <param name="options">Entry options, which must set <see cref="MemoryCacheEntryOptions.Size"/> if the <see cref="IMemoryCache"/> has a <c>MemoryCacheOptions.SizeLimit</c>.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="key"/> or <paramref name="valueFactory"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/>, <paramref name="valueFactory"/> or the value it returns is <see langword="null"/>. Nothing is stored, so any existing entry is kept.</exception>
 	/// <exception cref="InvalidOperationException">The <see cref="IMemoryCache"/> has a <c>MemoryCacheOptions.SizeLimit</c> and <paramref name="options"/> does not set <see cref="MemoryCacheEntryOptions.Size"/>.</exception>
 	Task SetValueAsync<TValue>(TKey key, Func<Task<TValue>> valueFactory, MemoryCacheEntryOptions options);
 

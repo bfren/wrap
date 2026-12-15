@@ -36,8 +36,8 @@ public abstract class Parse_Tests<T>
 		var r1 = parseString(input);
 
 		// Assert
-		_ = r0.AssertFailure("'{Value}' is not a valid {Type}.", input, typeof(T));
-		_ = r1.AssertFailure("'{Value}' is not a valid {Type}.", input, typeof(T));
+		_ = r0.AssertFailure("'{Value}' is not a valid {Type}.", input, typeof(T).Name);
+		_ = r1.AssertFailure("'{Value}' is not a valid {Type}.", input, typeof(T).Name);
 	}
 
 	public abstract void Test02_Null_Input_Returns_Failure();
@@ -52,7 +52,7 @@ public abstract class Parse_Tests<T>
 		var r1 = parseString(input);
 
 		// Assert
-		_ = r0.AssertFailure("'{Value}' is not a valid {Type}.", string.Empty, typeof(T));
-		_ = r1.AssertFailure("'{Value}' is not a valid {Type}.", null, typeof(T));
+		_ = r0.AssertFailure("'{Value}' is not a valid {Type}.", string.Empty, typeof(T).Name);
+		_ = r1.AssertFailure("'{Value}' is not a valid {Type}.", null, typeof(T).Name);
 	}
 }

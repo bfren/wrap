@@ -161,7 +161,7 @@ public class SmokeTests
 		R.ParseDateOnly("12/31/2026", CultureInfo.InvariantCulture).AssertOk(new DateOnly(2026, 12, 31));
 		M.ParseDateOnly("12/31/2026", CultureInfo.InvariantCulture).AssertSome(new DateOnly(2026, 12, 31));
 		R.ParseEnum<DayOfWeek>("Monday").AssertOk(DayOfWeek.Monday);
-		_ = R.ParseEnum<DayOfWeek>("Monday, Tuesday").AssertFailure("{Enum} cannot contain multiple values.", typeof(DayOfWeek));
+		_ = R.ParseEnum<DayOfWeek>("Monday, Tuesday").AssertFailure("{Enum} cannot contain multiple values.", typeof(DayOfWeek).Name);
 	}
 
 	[Fact]

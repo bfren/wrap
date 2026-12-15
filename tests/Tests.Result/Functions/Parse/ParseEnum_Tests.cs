@@ -53,8 +53,8 @@ public class ParseEnum_Tests
 		var r1 = R.ParseEnum<Colour>(input);
 
 		// Assert
-		_ = r0.AssertFailure("'{Value}' is not defined in {Enum}.", input, typeof(Colour));
-		_ = r1.AssertFailure("'{Value}' is not defined in {Enum}.", input, typeof(Colour));
+		_ = r0.AssertFailure("'{Value}' is not defined in {Enum}.", input, typeof(Colour).Name);
+		_ = r1.AssertFailure("'{Value}' is not defined in {Enum}.", input, typeof(Colour).Name);
 	}
 
 	[Fact]
@@ -68,8 +68,8 @@ public class ParseEnum_Tests
 		var r1 = R.ParseEnum<Colour>(input);
 
 		// Assert
-		_ = r0.AssertFailure("'{Value}' is not defined in {Enum}.", string.Empty, typeof(Colour));
-		_ = r1.AssertFailure("'{Value}' is not defined in {Enum}.", null, typeof(Colour));
+		_ = r0.AssertFailure("'{Value}' is not defined in {Enum}.", string.Empty, typeof(Colour).Name);
+		_ = r1.AssertFailure("'{Value}' is not defined in {Enum}.", null, typeof(Colour).Name);
 	}
 
 	[Theory]
@@ -83,8 +83,8 @@ public class ParseEnum_Tests
 		var r1 = R.ParseEnum<DayOfWeek>(input);
 
 		// Assert
-		_ = r0.AssertFailure("{Enum} cannot contain multiple values.", typeof(DayOfWeek));
-		_ = r1.AssertFailure("{Enum} cannot contain multiple values.", typeof(DayOfWeek));
+		_ = r0.AssertFailure("{Enum} cannot contain multiple values.", typeof(DayOfWeek).Name);
+		_ = r1.AssertFailure("{Enum} cannot contain multiple values.", typeof(DayOfWeek).Name);
 	}
 
 	[Theory]
@@ -111,7 +111,7 @@ public class ParseEnum_Tests
 		var r1 = R.ParseEnum<Access>(input);
 
 		// Assert
-		_ = r0.AssertFailure("'{Value}' is not defined in {Enum}.", input, typeof(Access));
-		_ = r1.AssertFailure("'{Value}' is not defined in {Enum}.", input, typeof(Access));
+		_ = r0.AssertFailure("'{Value}' is not defined in {Enum}.", input, typeof(Access).Name);
+		_ = r1.AssertFailure("'{Value}' is not defined in {Enum}.", input, typeof(Access).Name);
 	}
 }

@@ -53,8 +53,8 @@ public abstract partial class WrapModelBinder<TValue>
 		};
 
 	/// <summary>
-	/// Parse <paramref name="value"/> as a <typeparamref name="TValue"/> that is a date or time type, with the styles
-	/// <c>M.ParseDateOnly</c>, <c>M.ParseDateTime</c>, <c>M.ParseDateTimeOffset</c> and <c>M.ParseTimeOnly</c> use.
+	/// Parse <paramref name="value"/> as a <typeparamref name="TValue"/> that is a date or time type, as
+	/// <c>M.ParseDateOnly</c>, <c>M.ParseDateTime</c>, <c>M.ParseDateTimeOffset</c> and <c>M.ParseTimeOnly</c> read it.
 	/// </summary>
 	/// <param name="value">String value.</param>
 	/// <param name="culture">Culture to parse with.</param>
@@ -63,16 +63,16 @@ public abstract partial class WrapModelBinder<TValue>
 		default(TValue) switch
 		{
 			DateOnly =>
-				DateOnly.TryParse(value, culture, DateTimeStyles.None, out var x) ? x : FNone(),
+				M.ParseDateOnly(value, culture).Match(FNone, FSome),
 
 			DateTime =>
-				DateTime.TryParse(value, culture, DateTimeStyles.RoundtripKind, out var x) ? x : FNone(),
+				M.ParseDateTime(value, culture).Match(FNone, FSome),
 
 			DateTimeOffset =>
-				DateTimeOffset.TryParse(value, culture, DateTimeStyles.AssumeUniversal, out var x) ? x : FNone(),
+				M.ParseDateTimeOffset(value, culture).Match(FNone, FSome),
 
 			TimeOnly =>
-				TimeOnly.TryParse(value, culture, DateTimeStyles.None, out var x) ? x : FNone(),
+				M.ParseTimeOnly(value, culture).Match(FNone, FSome),
 
 			_ =>
 				null

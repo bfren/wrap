@@ -33,10 +33,10 @@ public static partial class R
 				result,
 
 			false when isList =>
-				Fail("{Enum} cannot contain multiple values.", typeof(T)),
+				Fail("{Enum} cannot contain multiple values.", typeof(T).Name),
 
 			false =>
-				Fail("'{Value}' is not defined in {Enum}.", input, typeof(T))
+				Fail("'{Value}' is not defined in {Enum}.", input, typeof(T).Name)
 		};
 
 	/// <inheritdoc cref="ParseEnum{T}(string?)"/>
@@ -48,9 +48,9 @@ public static partial class R
 				result,
 
 			false when isList =>
-				Fail("{Enum} cannot contain multiple values.", typeof(T)),
+				Fail("{Enum} cannot contain multiple values.", typeof(T).Name),
 
 			false =>
-				Fail("'{Value}' is not defined in {Enum}.", input.ToString(), typeof(T))
+				Fail("'{Value}' is not defined in {Enum}.", input.ToString(), typeof(T).Name)
 		};
 }
