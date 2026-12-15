@@ -45,6 +45,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 ## Culture and formatting
 
 - **`F.DisplayCulture` is only for text people read or type**: values a machine reads back use the invariant culture, so an app's locale can't turn the database text `"42.5"` into ID 425. The rule is in CLAUDE.md (#232).
+- **`HiddenForMonad` writes dates and times in the display culture's default format**, so it can drop seconds or fractions of a second, as MVC's own `HiddenFor` does for a `TimeOnly` (#232).
 - **The default culture is built by Wrap, not loaded from the operating system**: loading en-GB threw with `InvariantGlobalization`, and ICU's data changes between versions. `DisplayCulture_Tests` pins the formats (#175).
 - **`F.Format` looks up named placeholders on the static type `T`**, not the runtime type: that is what makes the lookup trim-safe without consumers registering types (#121).
 - **`F.Format` reads placeholder numbers with the invariant culture**: `{0}` is structure, not text people read (#277).
@@ -86,7 +87,6 @@ No test or real use covers these yet.
 
 - The cache under load.
 - MVC binding with `[ApiController]`. It was checked in a scratch app (a bad value gives a 400), but there is no test for it in the repo.
-- `Html.TextBoxForMaybe` and `Html.CheckBoxForMaybe` rendered in a real view. Their tests check the arguments passed to MVC's helpers.
 - The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`).
 - The vendored JavaScript under `apps/AppMvc/wwwroot`.
 - Binary compatibility with the 2.0.0 betas, which only matters if anyone ships against them.

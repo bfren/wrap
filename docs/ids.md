@@ -47,6 +47,7 @@ var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users WHERE 
 ```
 
 - A `null` ID is written as `DBNull`.
+- With SQL Server, use `IntId` or `LongId`, not `UIntId` or `ULongId`: it has no unsigned integer types, so `SqlParameter` throws `ArgumentException`.
 - A number that doesn't fit the ID type throws `OverflowException`, even when it is stored as text.
 - Text that isn't a number reads as the default ID (`0` or `Guid.Empty`).
 
