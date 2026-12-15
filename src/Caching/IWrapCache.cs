@@ -39,9 +39,11 @@ public interface IWrapCache<TKey>
 	void SetValue<TValue>(TKey key, TValue value, MemoryCacheEntryOptions opt);
 
 	/// <inheritdoc cref="SetValue{TValue}(TKey, TValue, MemoryCacheEntryOptions)"/>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/>, <paramref name="valueFactory"/> or the value it returns is <see langword="null"/>. Nothing is stored, so any existing entry is kept.</exception>
 	Task SetValueAsync<TValue>(TKey key, Func<Task<TValue>> valueFactory);
 
 	/// <inheritdoc cref="SetValue{TValue}(TKey, TValue, MemoryCacheEntryOptions)"/>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/>, <paramref name="valueFactory"/> or the value it returns is <see langword="null"/>. Nothing is stored, so any existing entry is kept.</exception>
 	Task SetValueAsync<TValue>(TKey key, Func<Task<TValue>> valueFactory, MemoryCacheEntryOptions opt);
 
 	/// <inheritdoc cref="GetOrCreate{TValue}(TKey, Func{Maybe{TValue}}, MemoryCacheEntryOptions)"/>
