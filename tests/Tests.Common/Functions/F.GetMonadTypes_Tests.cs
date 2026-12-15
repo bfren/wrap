@@ -9,7 +9,7 @@ public class GetMonadTypes_Tests
 	public void Type_Is_Not_Assignable_From_IMonad__Returns_Null()
 	{
 		// Arrange
-		var type = typeof(GetMonadValueType_Tests);
+		var type = typeof(GetMonadTypes_Tests);
 
 		// Act
 		var (monadType, valueType) = F.GetMonadTypes(type, typeof(IMonad<,>));
