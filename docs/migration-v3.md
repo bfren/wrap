@@ -4,6 +4,8 @@ Wrap 3 removes every name marked `[Obsolete]` in 2.x, `Either`, `Iterate` and `M
 
 A library built against Wrap 2.x that calls one of these names must be rebuilt, or it throws `MissingMethodException` when the call runs.
 
+`Wrap.Id` no longer depends on `Wrap.Maybe`. If your project got `Wrap.Maybe` only through `Wrap.Id` or `Wrap.Id.Testing`, add a reference to it, or the compiler can't find `Maybe<T>`. Nothing changes if you use the `Wrap` package.
+
 ## Maybe and Result
 
 `fFail` replaces `fNone` for a `Result`. Each name has the same `…Async` forms as its replacement.
