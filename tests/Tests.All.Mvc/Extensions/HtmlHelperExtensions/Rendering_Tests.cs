@@ -102,6 +102,25 @@ public class Rendering_Tests
 		Assert.Equal("""<input id="z0__Inner_Id" name="[0].Inner.Id" type="hidden" value="1" />""", r2);
 	}
 
+	// Contains on an array takes a ReadOnlySpan, which the expression interpreter can't run
+	[Fact]
+	public void Expression_Calls_Method_With_Span__Reads_Its_Value()
+	{
+		// Arrange
+		var model = new[] { Model };
+		int[] ids = [41, 42];
+
+		// Act
+		var r0 = Render(model, "", html => html.HiddenForMonad(x => x.First(y => ids.Contains(y.Id.Value)).Id));
+		var r1 = Render(model, "", html => html.TextBoxForMaybe(x => x.First(y => ids.Contains(y.Id.Value)).Name));
+		var r2 = Render(model, "", html => html.CheckBoxForMaybe(x => x.First(y => ids.Contains(y.Id.Value)).Agree));
+
+		// Assert
+		Assert.Equal("""<input id="Id" name="Id" type="hidden" value="42" />""", r0);
+		Assert.Equal("""<input id="Name" name="Name" type="text" value="Ben" />""", r1);
+		Assert.StartsWith("""<input checked="checked" id="Agree" name="Agree" type="checkbox" value="true" />""", r2);
+	}
+
 	// the helpers don't hide a missing parent: the view has to check for it
 	[Fact]
 	public void Nested_Property__Parent_Is_Null__Throws_NullReferenceException()
