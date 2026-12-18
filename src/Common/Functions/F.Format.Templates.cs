@@ -43,6 +43,6 @@ public static partial class F
 	/// Thanks to James Newton-King, whose FormatWith inspired <see cref="Format{T}(string, T, string?)"/>.
 	/// </remarks>
 	/// <returns>The placeholder regex.</returns>
-	[GeneratedRegex("(?<start>\\{)+(?<template>[\\w\\.\\[\\]@]+)(?<format>:[^}]+)?(?<end>\\})+|\\{\\{|\\}\\}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	[GeneratedRegex(TemplatePattern.Value, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex TemplateMatcherRegex();
 }
