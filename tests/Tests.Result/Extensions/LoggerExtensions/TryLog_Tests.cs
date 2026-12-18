@@ -160,7 +160,7 @@ public class TryLog_Tests
 
 			// Assert
 			Assert.Null(result);
-			Assert.Empty(logger.Entries);
+			Assert.Equal("Value {Thing} is broken.", Assert.Single(logger.Entries).Message);
 		}
 
 		[Fact]

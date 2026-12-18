@@ -127,6 +127,21 @@ public class Format_Forms_Tests
 		Assert.Null(args[1]);
 	}
 
+	[Theory]
+	[InlineData("{0} is bad")]
+	[InlineData("{A} is bad")]
+	public void List_Throws_When_Read__Returns_Format_String(string format)
+	{
+		// Arrange
+		var list = Enumerable.Range(0, 1).Select<int, int>(_ => throw new InvalidOperationException());
+
+		// Act
+		var result = F.Format(format, new object[] { list });
+
+		// Assert
+		Assert.Equal(format, result);
+	}
+
 	[Fact]
 	public void List_Source()
 	{

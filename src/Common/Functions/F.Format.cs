@@ -4,7 +4,6 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Reflection;
 
 namespace Wrap;
 
@@ -30,7 +29,7 @@ public static partial class F
 	/// <para>
 	/// Format specifiers (<c>{A:0.00}</c>) use <see cref="DisplayCulture"/>. Braces outside placeholders are kept as written,
 	/// and <c>{{name}}</c> is literal text. Alignment (<c>{A,3}</c>) and mixed numbered and named placeholders are not supported.
-	/// This method never throws: unsupported or invalid input, or a property getter that throws, returns <paramref name="formatString"/> unchanged.
+	/// This method never throws: unsupported or invalid input, or a property getter, list or <c>ToString()</c> that throws, returns <paramref name="formatString"/> unchanged.
 	/// </para>
 	/// <para>
 	/// Inspired by James Newton-King's <see href="https://james.newtonking.com/archive/2008/03/28/formatwith-2-0-string-formatting-with-named-variables/">FormatWith 2.0</see>,
@@ -104,9 +103,9 @@ public static partial class F
 				} + after;
 			});
 		}
-		catch (Exception e) when (e is FormatException or TargetInvocationException)
+		catch (Exception)
 		{
-			// Unsupported or invalid input, e.g. an unknown format specifier, or a property getter that throws:
+			// Unsupported or invalid input, e.g. an unknown format specifier, or a property getter or list that throws:
 			// formatting a message must never throw
 			return formatString;
 		}
