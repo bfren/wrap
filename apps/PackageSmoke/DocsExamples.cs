@@ -104,6 +104,7 @@ public static class Snippets
 			.UnwrapOrElse(failure => failure.Message);
 
 		F.DisplayCulture = CultureInfo.GetCultureInfo("en-US");
+		CultureInfo.DefaultThreadCurrentCulture = F.DisplayCulture;
 
 		GC.KeepAlive(greeting);
 	}

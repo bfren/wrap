@@ -45,6 +45,14 @@ Wrap formats and parses text that people read or type with `F.DisplayCulture`, n
 F.DisplayCulture = CultureInfo.GetCultureInfo("en-US");
 ```
 
+In a web app, set ASP.NET Core's culture to match, so MVC's own fields read and write dates and numbers as Wrap's do:
+
+```csharp
+CultureInfo.DefaultThreadCurrentCulture = F.DisplayCulture;
+```
+
+This also changes any text your own code formats without naming a culture, such as a date in a CSV export. Request localization, if you use it, overrides it.
+
 Values a machine reads back, such as typed IDs, database text and route or query values, always use the invariant culture, whatever you set here.
 
 Next: [Maybe and Result](maybe-and-result.md).

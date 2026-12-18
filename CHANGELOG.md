@@ -75,6 +75,8 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - In MVC, a missing or empty value for an optional typed ID parameter, such as `UserId? id`, binds as `null`. It used to make ModelState invalid, so `[ApiController]` returned a 400 (#305).
 - In MVC, a typed ID with `[FromHeader]`, and a typed ID, other `Monad` or `Maybe<T>` with `[FromBody]`, is read by MVC's own binders. Wrap's binders took these over but never saw the value, so an ID was always invalid and a `Maybe<T>` was always `None` (#305).
 - In MVC, an empty value for a `Monad` that is a struct, or for your own binder based on `WrapModelBinder<TValue>`, is a ModelState error, as for `int`. A property or parameter used to be valid with its default value (#305).
+- In MVC, a date in a form is read with `F.DisplayCulture` in an app that runs with `InvariantGlobalization`, as it is in any other app. `03/04/2026`, written by `TextBoxForMaybe` for 3 April, was read back as 4 March with no error, and `25/12/2026` was rejected. Numbers were affected too if you set a culture with a decimal comma (#305).
+- `TextBoxForMaybe` with `type = "date"`, `datetime-local`, `time`, `number` or `range` writes the value in the format HTML requires, such as `2026-04-03`, and adds MVC's hidden `__Invariant` field so it is read back the same way. It used `F.DisplayCulture`, so the browser showed `03/04/2026` as blank and saving the form lost the date (#305).
 
 ## [2.0.0] - 2026-11-29
 

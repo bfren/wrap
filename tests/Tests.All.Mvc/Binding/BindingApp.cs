@@ -1,6 +1,7 @@
 // Wrap: Unit Tests
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
+using System.Globalization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,9 @@ namespace Wrap.Mvc.Binding_Tests;
 /// </summary>
 public sealed class BindingApp : IAsyncLifetime
 {
+	private const string RequestCulture =
+		"X-Request-Culture";
+
 	private WebApplication? app;
 
 	private HttpClient? client;
@@ -33,6 +37,16 @@ public sealed class BindingApp : IAsyncLifetime
 			.AddApplicationPart(typeof(BindingApp).Assembly);
 
 		app = builder.Build();
+		_ = app.Use((context, next) =>
+		{
+			if (context.Request.Headers.TryGetValue(RequestCulture, out var name))
+			{
+				// InvariantGlobalization gives CultureInfo.InvariantCulture itself, which GetCultureInfo("") does not
+				CultureInfo.CurrentCulture = name.ToString() is { Length: > 0 } x ? CultureInfo.GetCultureInfo(x) : CultureInfo.InvariantCulture;
+			}
+
+			return next(context);
+		});
 		_ = app.MapControllers();
 		await app.StartAsync();
 
@@ -53,6 +67,27 @@ public sealed class BindingApp : IAsyncLifetime
 			{
 				Content = new StringContent(form, new System.Net.Http.Headers.MediaTypeHeaderValue("application/x-www-form-urlencoded"))
 			});
+
+	/// <summary>
+	/// Post <paramref name="form"/>, or send a GET request if it is <see langword="null"/>, handled with
+	/// <paramref name="requestCulture"/> as the current culture.
+	/// </summary>
+	/// <param name="controller">Controller route.</param>
+	/// <param name="path">Action route, with any query string.</param>
+	/// <param name="form">Form values.</param>
+	/// <param name="requestCulture">Culture name, empty for the invariant culture.</param>
+	/// <returns>The status code, then the bound value.</returns>
+	public Task<string> SendAsync(string controller, string path, string? form, string requestCulture)
+	{
+		var request = new HttpRequestMessage(form is null ? HttpMethod.Get : HttpMethod.Post, new Uri($"/{controller}/{path}", UriKind.Relative));
+		request.Headers.Add(RequestCulture, requestCulture);
+		if (form is not null)
+		{
+			request.Content = new StringContent(form, new System.Net.Http.Headers.MediaTypeHeaderValue("application/x-www-form-urlencoded"));
+		}
+
+		return SendAsync(request);
+	}
 
 	private async Task<string> SendAsync(HttpRequestMessage message)
 	{
