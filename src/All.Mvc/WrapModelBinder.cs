@@ -4,6 +4,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -89,8 +90,9 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// <remarks>
 	/// Supported primitive types are parsed as the <c>M.Parse</c> functions parse them, using
 	/// <see cref="F.DisplayCulture"/> for a form value and <see cref="CultureInfo.InvariantCulture"/> for a route or
-	/// query value. An enum must be a member name (ignoring case) or a member's number, as in <c>M.ParseEnum</c>. Any
-	/// other type is read from the value as a JSON string, so its converter must accept one.
+	/// query value, or for a form value MVC marked as invariant, as <c>&lt;input asp-for&gt;</c> does for number and date
+	/// inputs. An enum must be a member name (ignoring case) or a member's number, as in <c>M.ParseEnum</c>. Any other type
+	/// is read from the value as a JSON string, so its converter must accept one.
 	/// </remarks>
 	/// <param name="provider">Value provider to read from.</param>
 	/// <param name="model">Model name.</param>
@@ -119,7 +121,7 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 
 		try
 		{
-			return Parse(value, GetCulture(result)) switch
+			return Parse(value, GetCulture(provider, model, result)) switch
 			{
 				TValue x =>
 					(result, ModelBindingResult.Success(Wrap(x))),
@@ -144,11 +146,35 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// Core gave it that culture, as it does for route and query values, otherwise <see cref="F.DisplayCulture"/>, as for
 	/// form values (#232).
 	/// </summary>
+	/// <remarks>
+	/// With <c>InvariantGlobalization</c> every form value has the invariant culture too, so the form is checked as well
+	/// (#305).
+	/// </remarks>
+	/// <param name="provider">Value provider <paramref name="result"/> came from.</param>
+	/// <param name="model">Model name.</param>
 	/// <param name="result">The value provider result.</param>
 	/// <returns>The culture to parse the value with.</returns>
-	internal static CultureInfo GetCulture(ValueProviderResult result) =>
+	internal static CultureInfo GetCulture(IValueProvider provider, string model, ValueProviderResult result) =>
 		// compared by reference, as ASP.NET Core passes CultureInfo.InvariantCulture itself
-		result.Culture == CultureInfo.InvariantCulture ? CultureInfo.InvariantCulture : F.DisplayCulture;
+		result.Culture == CultureInfo.InvariantCulture && !IsTypedInForm(provider, model, result)
+			? CultureInfo.InvariantCulture
+			: F.DisplayCulture;
+
+	/// <summary>
+	/// Check whether <paramref name="result"/> came from the form, and MVC did not mark it as invariant.
+	/// </summary>
+	/// <param name="provider">Value provider to read from.</param>
+	/// <param name="model">Model name.</param>
+	/// <param name="result">The value provider result.</param>
+	/// <returns><see langword="true"/> if the value is form text to read with <see cref="F.DisplayCulture"/>; <see langword="false"/> if it is not from the form, or MVC wrote it with the invariant culture.</returns>
+	private static bool IsTypedInForm(IValueProvider provider, string model, ValueProviderResult result) =>
+		provider is IBindingSourceValueProvider p
+			&& p.Filter(BindingSource.Form) is { } form
+			// the name is not enough: the query can hold a value with the same name, and MVC may have picked that one
+			&& form.GetValue(model) is var field
+			&& field.Culture == result.Culture
+			&& field.Values.Contains(result.FirstValue)
+			&& !form.GetValue(C.InvariantField).Values.Contains(model, StringComparer.OrdinalIgnoreCase);
 
 	/// <summary>
 	/// Return the result used when a value is present but cannot be parsed: binding fails.

@@ -16,4 +16,11 @@ internal static class C
 		internal const string Mvc =
 			"Wrap's MVC model binders use reflection and System.Text.Json without type information, so they don't support trimming or native AOT.";
 	}
+
+	/// <summary>
+	/// Name of the hidden form field in which MVC names the inputs it wrote with the invariant culture, such as
+	/// <c>type="number"</c>.
+	/// </summary>
+	internal const string InvariantField =
+		"__Invariant";
 }
