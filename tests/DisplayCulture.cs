@@ -13,7 +13,7 @@ namespace Wrap;
 public sealed class DisplayCultureCollection;
 
 /// <summary>
-/// Sets <see cref="F.DisplayCulture"/> to <see cref="Unusual"/> and puts the previous culture back when disposed.
+/// Sets <see cref="F.DisplayCulture"/> to <see cref="Unusual"/>, or the culture passed in, and puts the previous culture back when disposed.
 /// Use only in a class marked <c>[Collection(nameof(DisplayCultureCollection))]</c>.
 /// </summary>
 public sealed class DisplayCultureScope : IDisposable
@@ -29,8 +29,10 @@ public sealed class DisplayCultureScope : IDisposable
 	private readonly CultureInfo previous =
 		F.DisplayCulture;
 
-	public DisplayCultureScope() =>
-		F.DisplayCulture = Unusual;
+	public DisplayCultureScope() : this(Unusual) { }
+
+	public DisplayCultureScope(CultureInfo culture) =>
+		F.DisplayCulture = culture;
 
 	public void Dispose() =>
 		F.DisplayCulture = previous;

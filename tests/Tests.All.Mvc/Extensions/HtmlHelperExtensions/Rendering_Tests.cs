@@ -31,7 +31,7 @@ public class Rendering_Tests
 	private static string Render(string prefix, Func<IHtmlHelper<TestModel>, IHtmlContent> render) =>
 		Render(Model, prefix, render);
 
-	private static string Render<TModel>(TModel model, string prefix, Func<IHtmlHelper<TModel>, IHtmlContent> render)
+	internal static string Render<TModel>(TModel model, string prefix, Func<IHtmlHelper<TModel>, IHtmlContent> render)
 	{
 		var services = new ServiceCollection();
 		_ = services.AddLogging().AddMvcCore().AddViews();
