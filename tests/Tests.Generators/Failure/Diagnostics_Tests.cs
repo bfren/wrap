@@ -90,6 +90,7 @@ public class Diagnostics_Tests
 	[InlineData("""[Failure("Value {Value}")] public static partial Failure F(ref int value);""")]
 	[InlineData("""[Failure("Value {Value}")] public static partial Failure F(out int value);""")]
 	[InlineData("""[Failure("Value {Value}")] public static partial Failure F(ref readonly int value);""")]
+	[InlineData("""[Failure("Value {Value}")] public static partial Failure F(this int value);""")]
 	public void Unsupported_Method__Reports_WRAP005(string method)
 	{
 		// Arrange
