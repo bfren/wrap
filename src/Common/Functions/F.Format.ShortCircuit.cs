@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
+using System.Globalization;
 
 namespace Wrap;
 
@@ -43,7 +44,13 @@ public static partial class F
 				try
 				{
 					object?[] values = [.. arr];
-					return string.Format(DisplayCulture, formatString, Array.ConvertAll(values, GetDisplayValue));
+					for (var i = 0; i < values.Length; i++)
+					{
+						// string.Format writes null as nothing, so give it the placeholder to leave in the text
+						values[i] = GetDisplayValue(values[i]) ?? string.Create(CultureInfo.InvariantCulture, $"{{{i}}}");
+					}
+
+					return string.Format(DisplayCulture, formatString, values);
 				}
 				catch (Exception)
 				{

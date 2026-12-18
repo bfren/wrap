@@ -79,4 +79,4 @@ Values a machine reads back now always use the invariant culture, whatever you s
 
 The `replaceIfNullOrEmpty` parameter of `F.Format` is now `replaceIfNullOrWhiteSpace`, as it is also used when the format string is white space. Only a call that names the argument needs changing: the compiler gives CS1739 until you rename it.
 
-A list is now written as its items, such as `1, 2`, and `null` as `(null)`. This changes `Failure.ToString()` too, so check any test that compares its text.
+A list is now written as its items, such as `[1, 2]`, leaving out any that are `null`. A `null` value leaves a numbered placeholder such as `{0}` in the text, as it already did a named one. This changes `Failure.ToString()` too, so check any test that compares its text.

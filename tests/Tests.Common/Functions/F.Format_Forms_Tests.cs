@@ -22,16 +22,19 @@ public class Format_Forms_Tests
 	[InlineData("{@A} and {B}", "a and b", new object[] { "a", "b" })]
 	[InlineData("{A} and {B}", "a and {B}", new object[] { "a" })]
 	[InlineData("n={A:00}", "n=05", new object[] { 5 })]
-	// a null argument is written as (null), and never reads a property of the argument array
-	[InlineData("{A} has {Length}", "a has (null)", new object?[] { "a", null })]
-	[InlineData("{0} and {1}", "a and (null)", new object?[] { "a", null })]
-	[InlineData("{0} and {5}", "(null) and {5}", new object?[] { null })]
+	// a null argument leaves its placeholder, and never reads a property of the argument array
+	[InlineData("{A} has {Length}", "a has {Length}", new object?[] { "a", null })]
+	[InlineData("{0} and {1}", "a and {1}", new object?[] { "a", null })]
+	[InlineData("{0} and {5}", "{0} and {5}", new object?[] { null })]
+	[InlineData("{1:000} of {0:000}", "007 of {0}", new object?[] { null, 7 })]
 	// a list is written as its items
-	[InlineData("{A} and {B}", "1, 2 and b", new object?[] { new[] { 1, 2 }, "b" })]
-	[InlineData("{0} and {1}", "1, 2 and b", new object?[] { new[] { 1, 2 }, "b" })]
-	[InlineData("{0} and {5}", "1, 2 and {5}", new object?[] { new[] { 1, 2 } })]
-	[InlineData("{A}", "a, (null)", new object?[] { new[] { "a", null } })]
-	[InlineData("[{A}]", "[]", new object?[] { new int[0] })]
+	[InlineData("{A} and {B}", "[1, 2] and b", new object?[] { new[] { 1, 2 }, "b" })]
+	[InlineData("{0} and {1}", "[1, 2] and b", new object?[] { new[] { 1, 2 }, "b" })]
+	[InlineData("{0} and {5}", "[1, 2] and {5}", new object?[] { new[] { 1, 2 } })]
+	[InlineData("{A}", "[a, b]", new object?[] { new[] { "a", null, "b" } })]
+	[InlineData("{A} and {B}", "[] and b", new object?[] { new int[0], "b" })]
+	[InlineData("{0} and {1}", "[] and b", new object?[] { new int[0], "b" })]
+	[InlineData("{A}", "[]", new object?[] { new string?[] { null } })]
 	// escaped braces print one brace and take no argument
 	[InlineData("{{0}}", "{0}", new object[] { 42 })]
 	[InlineData("{{literal}} and {A}", "{literal} and 42", new object[] { 42 })]
@@ -94,7 +97,7 @@ public class Format_Forms_Tests
 	}
 
 	[Theory]
-	[InlineData("{Name} has {Counts}", "(null) has 1, 2")]
+	[InlineData("{Name} has {Counts}", "{Name} has [1, 2]")]
 	[InlineData("{Missing}", "{Missing}")]
 	public void Object_Source_With_Null_And_List(string format, string expected)
 	{
@@ -109,6 +112,22 @@ public class Format_Forms_Tests
 	}
 
 	[Fact]
+	public void Array_Source__Is_Not_Changed()
+	{
+		// Arrange
+		var list = new List<int> { 1, 2 };
+		var args = new object?[] { list, null };
+
+		// Act
+		var result = F.Format("{0} and {1}", args);
+
+		// Assert
+		Assert.Equal("[1, 2] and {1}", result);
+		Assert.Same(list, args[0]);
+		Assert.Null(args[1]);
+	}
+
+	[Fact]
 	public void List_Source()
 	{
 		// Arrange
@@ -118,7 +137,7 @@ public class Format_Forms_Tests
 		var result = F.Format("{0}", source);
 
 		// Assert
-		Assert.Equal("1, 2", result);
+		Assert.Equal("[1, 2]", result);
 	}
 
 	public sealed record class Thing(string Name, int Count)

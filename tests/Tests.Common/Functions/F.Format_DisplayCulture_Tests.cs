@@ -46,7 +46,7 @@ public class Format_DisplayCulture_Tests
 		var result = F.Format("{A}", new { A = new List<decimal> { 1.5m, 2.5m } });
 
 		// Assert
-		Assert.Equal("1,5, 2,5", result);
+		Assert.Equal("[1,5, 2,5]", result);
 	}
 }
 

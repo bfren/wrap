@@ -3,40 +3,38 @@
 
 using System;
 using System.Collections;
+using System.Linq;
 
 namespace Wrap;
 
 public static partial class F
 {
-	private const string NullText =
-		"(null)";
-
 	/// <summary>
-	/// Replace <see langword="null"/> and lists with text, as <c>Microsoft.Extensions.Logging</c> does.
+	/// Replace a list with its items as text, such as <c>[1, 2]</c>.
 	/// </summary>
 	/// <param name="value">Value for a placeholder.</param>
 	/// <returns>
-	/// <c>(null)</c> for <see langword="null"/>; the items of a list written with <see cref="DisplayCulture"/> and separated by
-	/// commas; or any other <paramref name="value"/> unchanged.
+	/// The text from <see cref="JoinItems"/> in square brackets for a list, or any other <paramref name="value"/> unchanged,
+	/// including <see langword="null"/>.
 	/// </returns>
-	private static object GetDisplayValue(object? value) =>
+	private static object? GetDisplayValue(object? value) =>
 		value switch
 		{
-			null =>
-				NullText,
-
 			string or IFormattable =>
 				value,
 
 			IEnumerable list =>
-				string.Join(", ", Array.ConvertAll([.. list], ConvertToString)),
+				string.Concat("[", JoinItems(list), "]"),
 
 			_ =>
 				value
 		};
 
-	private static string? ConvertToString(object? obj) =>
-		obj is null
-			? NullText
-			: Convert.ToString(obj, DisplayCulture);
+	/// <summary>
+	/// Filter <see langword="null"/> items from the list and join the remaining items with a comma and a space.
+	/// </summary>
+	/// <param name="list">List to join.</param>
+	/// <returns>The items written with <see cref="DisplayCulture"/>, or an empty string if there are none.</returns>
+	private static string JoinItems(IEnumerable list) =>
+		string.Join(", ", list.OfType<object>().Select(x => Convert.ToString(x, DisplayCulture)));
 }

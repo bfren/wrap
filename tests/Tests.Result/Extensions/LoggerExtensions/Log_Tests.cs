@@ -183,9 +183,9 @@ public class Log_Tests
 		}
 
 		[Theory]
-		[InlineData("{Ids} and {Name}")]
-		[InlineData("{0} and {1}")]
-		public void Logs_Lists_And_Nulls(string message)
+		[InlineData("{Ids} and {Name}", "[1, 2] and {Name}")]
+		[InlineData("{0} and {1}", "[1, 2] and {1}")]
+		public void Logs_Lists_And_Nulls(string message, string expected)
 		{
 			// Arrange
 			var logger = new TestLogger();
@@ -197,8 +197,8 @@ public class Log_Tests
 
 			// Assert
 			var entry = Assert.Single(logger.Entries);
-			Assert.Equal("1, 2 and (null)", failure.ToString());
-			Assert.Equal("1, 2 and (null)", entry.Message);
+			Assert.Equal(expected, failure.ToString());
+			Assert.Equal(expected, entry.Message);
 			Assert.Same(ids, entry.State[0].Value);
 			Assert.Null(entry.State[1].Value);
 		}

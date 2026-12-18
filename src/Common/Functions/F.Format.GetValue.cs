@@ -18,7 +18,8 @@ public static partial class F
 	/// <param name="numberedTemplates">Whether every placeholder in the format string is numbered.</param>
 	/// <param name="replaceIndex">Index of the next array item for a named placeholder, moved on when one is used.</param>
 	/// <returns>
-	/// The value from <see cref="GetDisplayValue"/>, or <see langword="null"/> if <paramref name="source"/> has none for this placeholder.
+	/// The value from <see cref="GetDisplayValue"/>, or <see langword="null"/> if it is <see langword="null"/> or <paramref name="source"/>
+	/// has none for this placeholder.
 	/// </returns>
 	private static object? GetValue<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(
 		T source, string template, int templateNumber, bool numberedTemplates, ref int replaceIndex
