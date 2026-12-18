@@ -161,7 +161,8 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// <summary>
 	/// Return the result used when a value is present but is empty or white space.
 	/// </summary>
-	/// <returns><see cref="ValueProviderResult.None"/> and a failed binding result.</returns>
+	/// <returns>A value provider result holding an empty string, and a failed binding result.</returns>
 	internal virtual (ValueProviderResult valueResult, ModelBindingResult bindingResult) Nothing() =>
-		(ValueProviderResult.None, ModelBindingResult.Failed());
+		// not ValueProviderResult.None, which means missing, so BindModelAsync would add no error
+		(new(string.Empty), ModelBindingResult.Failed());
 }
