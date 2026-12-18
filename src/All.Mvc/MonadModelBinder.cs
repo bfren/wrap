@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Wrap.Mvc;
@@ -13,7 +14,7 @@ namespace Wrap.Mvc;
 /// <typeparam name="TValue">Value type.</typeparam>
 [RequiresUnreferencedCode(C.Aot.Mvc)]
 [RequiresDynamicCode(C.Aot.Mvc)]
-public sealed class MonadModelBinder<TMonad, TValue> : WrapModelBinder<TValue>
+public sealed class MonadModelBinder<TMonad, TValue> : WrapModelBinder<TValue>, IMonadReader
 	where TMonad : IMonad<TMonad, TValue>, new()
 {
 	/// <summary>
@@ -42,4 +43,8 @@ public sealed class MonadModelBinder<TMonad, TValue> : WrapModelBinder<TValue>
 	/// <exception cref="Exceptions.NullMonadValueException"><paramref name="value"/> is <see langword="null"/> and <typeparamref name="TValue"/> is not a nullable value type.</exception>
 	public override object Wrap(TValue value) =>
 		F.Wrap<TMonad, TValue>(value);
+
+	/// <inheritdoc/>
+	object? IMonadReader.ReadMonad(string value, CultureInfo culture) =>
+		Read(value, culture) is TValue x ? Wrap(x) : null;
 }

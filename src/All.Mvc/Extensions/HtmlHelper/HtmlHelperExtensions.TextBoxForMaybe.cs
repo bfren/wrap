@@ -24,8 +24,8 @@ public static partial class HtmlHelperExtensions
 	/// written in the format HTML requires instead, such as <c>2026-04-03</c> or <c>42.5</c>, as a browser shows any other
 	/// as blank. A hidden <c>__Invariant</c> input after it tells the binder to read the value with the invariant culture,
 	/// as MVC's own inputs do. A <see cref="DateTimeOffset"/> needs a text input, as those types can't hold its offset.
-	/// A <see cref="Maybe{T}"/> of a nullable type, or of a monad other than a typed ID, is read as JSON, not with
-	/// <see cref="F.DisplayCulture"/>, so a date, <see cref="bool"/> or decimal number may not bind back.
+	/// A <see cref="Maybe{T}"/> of a nullable type is read as JSON, not with <see cref="F.DisplayCulture"/>, so a date,
+	/// <see cref="bool"/> or decimal number may not bind back.
 	/// The input is empty for <see cref="None"/> or when the view has no model, and an empty input binds back as
 	/// <see cref="None"/>. As with any MVC text box, a value in ModelState (after a failed POST) is shown instead.
 	/// </remarks>

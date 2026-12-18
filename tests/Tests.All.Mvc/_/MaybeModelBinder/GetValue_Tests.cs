@@ -1,6 +1,8 @@
 // Wrap: Unit Tests
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Primitives;
 
@@ -177,6 +179,91 @@ public class GetValue_Tests
 				// Assert
 				Assert.Equal(ModelBindingResult.Failed(), bindingResult);
 			}
+		}
+
+		// the wrapped value is read as MonadModelBinder reads it
+		public class Monad_Holding_Bool : MaybeModelBinder_Tests<Monad<bool>>
+		{
+			[Theory]
+			[InlineData("True")]
+			[InlineData("true")]
+			public void Returns_Model_Value(string input)
+			{
+				// Arrange
+				var (binder, v) = Setup(new());
+				v.Provider.GetValue(v.ModelName).Returns(new ValueProviderResult(input));
+
+				// Act
+				var (_, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
+
+				// Assert
+				Assert.True(Assert.IsType<Maybe<Monad<bool>>>(bindingResult.Model, false).AssertSome().Value);
+			}
+		}
+
+		public class Monad_Holding_Decimal : MaybeModelBinder_Tests<Monad<decimal>>
+		{
+			[Theory]
+			[InlineData("1e10")]
+			[InlineData("Invalid")]
+			public void Cannot_Be_Parsed__Fails(string input)
+			{
+				// Arrange
+				var (binder, v) = Setup(new());
+				v.Provider.GetValue(v.ModelName).Returns(new ValueProviderResult(input));
+
+				// Act
+				var (_, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
+
+				// Assert
+				Assert.Equal(ModelBindingResult.Failed(), bindingResult);
+			}
+		}
+
+		public class Monad_Holding_Type_With_Json_Converter : MaybeModelBinder_Tests<Monad<Reversed>>
+		{
+			[Fact]
+			public void Returns_Model_Value()
+			{
+				// Arrange
+				var (binder, v) = Setup(new());
+				v.Provider.GetValue(v.ModelName).Returns(new ValueProviderResult("abc"));
+
+				// Act
+				var (_, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
+
+				// Assert
+				Assert.Equal("cba", Assert.IsType<Maybe<Monad<Reversed>>>(bindingResult.Model, false).AssertSome().Value.Text);
+			}
+		}
+
+		public class Type_With_Json_Converter : MaybeModelBinder_Tests<Reversed>
+		{
+			[Fact]
+			public void Returns_Model_Value()
+			{
+				// Arrange
+				var (binder, v) = Setup(new(string.Empty));
+				v.Provider.GetValue(v.ModelName).Returns(new ValueProviderResult("abc"));
+
+				// Act
+				var (_, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
+
+				// Assert
+				Assert.IsType<Maybe<Reversed>>(bindingResult.Model, false).AssertSome(new("cba"));
+			}
+		}
+
+		[JsonConverter(typeof(ReversedJsonConverter))]
+		public sealed record class Reversed(string Text);
+
+		public sealed class ReversedJsonConverter : JsonConverter<Reversed>
+		{
+			public override Reversed Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+				new(string.Concat(reader.GetString()!.Reverse()));
+
+			public override void Write(Utf8JsonWriter writer, Reversed value, JsonSerializerOptions options) =>
+				writer.WriteStringValue(string.Concat(value.Text.Reverse()));
 		}
 
 		public class Nullable_Enum_Type : MaybeModelBinder_Tests<DayOfWeek?>

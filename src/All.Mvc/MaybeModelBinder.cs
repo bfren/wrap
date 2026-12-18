@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Wrap.Mvc;
@@ -19,6 +20,28 @@ namespace Wrap.Mvc;
 [RequiresDynamicCode(C.Aot.Mvc)]
 public sealed class MaybeModelBinder<T> : WrapModelBinder<T>
 {
+	/// <summary>
+	/// The binder for <typeparamref name="T"/> when it is a monad, otherwise <see langword="null"/>.
+	/// </summary>
+	private static readonly IMonadReader? Monad =
+		// typed IDs are left to JSON, which always reads them with the invariant culture (#232)
+		F.GetMonadTypes(typeof(T), typeof(IId<,>)) is (null, null)
+			? new MonadModelBinderProvider().GetBinder(typeof(T)) as IMonadReader
+			: null;
+
+	/// <summary>
+	/// Read <paramref name="value"/> as a <typeparamref name="T"/>: as <see cref="MonadModelBinder{TMonad, TValue}"/> does
+	/// if it is a monad other than a typed ID, so both give the same value (#299).
+	/// </summary>
+	/// <param name="value">Text to read.</param>
+	/// <param name="culture">Culture to parse numbers, dates and times with. JSON ignores it.</param>
+	/// <returns>The value, boxed, or <see langword="null"/> if it cannot be parsed or its JSON converter returns <see langword="null"/>.</returns>
+	/// <exception cref="System.Text.Json.JsonException">The value is read as JSON, and its converter cannot read the text.</exception>
+	internal override object? Read(string value, CultureInfo culture) =>
+		Monad is null
+			? base.Read(value, culture)
+			: Monad.ReadMonad(value, culture);
+
 	/// <summary>
 	/// Return the result used when a value is present but is empty or white space: binding succeeds with <see cref="None"/>.
 	/// </summary>
