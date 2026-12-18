@@ -73,6 +73,8 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - `SetValueAsync` on `IWrapCache` throws `ArgumentNullException` if the value factory returns `null`, as `SetValue` does for a `null` value, and keeps any existing entry. It used to store the `null`, so the next read said the entry was not found (#298).
 - In MVC, a list, array or dictionary of `Maybe<T>`, typed IDs or other `Monad` values binds. A list of `Maybe<T>` such as `Values[0]=1&Values[1]=2` threw an exception, and one of IDs made ModelState invalid (#305).
 - In MVC, a missing or empty value for an optional typed ID parameter, such as `UserId? id`, binds as `null`. It used to make ModelState invalid, so `[ApiController]` returned a 400 (#305).
+- In MVC, a typed ID with `[FromHeader]`, and a typed ID, other `Monad` or `Maybe<T>` with `[FromBody]`, is read by MVC's own binders. Wrap's binders took these over but never saw the value, so an ID was always invalid and a `Maybe<T>` was always `None` (#305).
+- In MVC, an empty value for a `Monad` that is a struct, or for your own binder based on `WrapModelBinder<TValue>`, is a ModelState error, as for `int`. A property or parameter used to be valid with its default value (#305).
 
 ## [2.0.0] - 2026-11-29
 
