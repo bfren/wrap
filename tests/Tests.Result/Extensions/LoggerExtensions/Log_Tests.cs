@@ -153,7 +153,7 @@ public class Log_Tests
 		}
 	}
 
-	public class Numbered_Placeholders
+	public class Placeholders
 	{
 		[Theory]
 		[InlineData("{0} then {1}", "a then b")]
@@ -165,6 +165,9 @@ public class Log_Tests
 		[InlineData("{{{1}}} {0}", "{b} a")]
 		[InlineData("{1,3}|{0,-3}|", "  b|a  |")]
 		[InlineData("{@1} then {@0}", "b then a")]
+		[InlineData("{0} then {2}", "a then {2}")]
+		[InlineData("{1} then {Name}", "a then b")]
+		[InlineData("{max=5} {0}", "{max=5} a")]
 		public void Logs_Same_Text_As_ToString(string message, string expected)
 		{
 			// Arrange
@@ -177,6 +180,53 @@ public class Log_Tests
 			// Assert
 			Assert.Equal(expected, failure.ToString());
 			Assert.Equal(expected, Assert.Single(logger.Entries).Message);
+		}
+
+		[Theory]
+		[InlineData("{Ids} and {Name}")]
+		[InlineData("{0} and {1}")]
+		public void Logs_Lists_And_Nulls(string message)
+		{
+			// Arrange
+			var logger = new TestLogger();
+			var ids = new List<int> { 1, 2 };
+			var failure = R.Fail(message, ids, null);
+
+			// Act
+			logger.Log(failure);
+
+			// Assert
+			var entry = Assert.Single(logger.Entries);
+			Assert.Equal("1, 2 and (null)", failure.ToString());
+			Assert.Equal("1, 2 and (null)", entry.Message);
+			Assert.Same(ids, entry.State[0].Value);
+			Assert.Null(entry.State[1].Value);
+		}
+
+		[Fact]
+		public void Too_Few_Args__Does_Not_Throw()
+		{
+			// Arrange
+			var logger = new TestLogger();
+
+			// Act
+			logger.Log(R.Fail("{0} {1}", "a"));
+
+			// Assert
+			Assert.Equal("a {1}", Assert.Single(logger.Entries).Message);
+		}
+
+		[Fact]
+		public void Default_Culture__Writes_Date_Day_First()
+		{
+			// Arrange
+			var logger = new TestLogger();
+
+			// Act
+			logger.Log(R.Fail("{Date}", new DateOnly(2026, 4, 3)));
+
+			// Assert
+			Assert.Equal("03/04/2026", Assert.Single(logger.Entries).Message);
 		}
 
 		[Fact]
@@ -209,21 +259,6 @@ public class Log_Tests
 			Assert.Contains(new("0", first), state);
 			Assert.Contains(new("1", second), state);
 			Assert.Contains(new("{OriginalFormat}", "{1} then {0}"), state);
-		}
-
-		[Theory]
-		[InlineData("{1} then {Name}")]
-		[InlineData("{2} then {0}")]
-		public void Passes_Args_As_They_Are_When_Not_All_Numbers_With_An_Arg(string message)
-		{
-			// Arrange
-			var logger = new TestLogger();
-
-			// Act
-			logger.Log(R.Fail(message, "a", "b"));
-
-			// Assert
-			Assert.Equal("a then b", Assert.Single(logger.Entries).Message);
 		}
 	}
 

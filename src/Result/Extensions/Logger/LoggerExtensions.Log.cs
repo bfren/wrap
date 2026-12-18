@@ -13,8 +13,8 @@ public static partial class LoggerExtensions
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// When every placeholder is a number that has an argument, such as <c>{1} then {0}</c>, the arguments are passed in the order
-	/// the placeholders use them, so the logged text has the same values in the same places as <see cref="Failure.ToString"/>.
+	/// The text is the same as <see cref="Failure.ToString"/>, so numbers and dates use <see cref="F.DisplayCulture"/>. The template
+	/// and the original values are passed with it for structured logging. A logger that builds its own text from those may write it differently.
 	/// </para>
 	/// <para>
 	/// Anything the logger throws is not caught: use <see cref="TryLog"/> to ignore it.
@@ -34,8 +34,6 @@ public static partial class LoggerExtensions
 			? @this.BeginScope(ctx)
 			: null;
 
-#pragma warning disable CA1848, CA2254 // template comes from the Failure, by design
-		@this.Log(level, failure.Exception, failure.Message, OrderArgs(failure));
-#pragma warning restore CA1848, CA2254
+		@this.Log(level, default, new LogState(failure), failure.Exception, static (state, _) => state.ToString());
 	}
 }
