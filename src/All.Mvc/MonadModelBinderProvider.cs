@@ -17,13 +17,21 @@ namespace Wrap.Mvc;
 public sealed class MonadModelBinderProvider : IModelBinderProvider
 {
 	/// <summary>
-	/// Create a model binder if the model type implements <see cref="IMonad{TMonad, TValue}"/> once.
+	/// Create a model binder if the model type implements <see cref="IMonad{TMonad, TValue}"/> once and is not read from
+	/// the request body or a header.
 	/// </summary>
+	/// <remarks>
+	/// MVC's own binders read the body, as JSON, and headers. They read a typed ID from a header, but not a monad that
+	/// cannot be parsed from a <c>string</c>.
+	/// </remarks>
 	/// <param name="context">Model binder provider context.</param>
-	/// <returns>A <see cref="MonadModelBinder{TMonad, TValue}"/>, or <see langword="null"/> if the model type is not a single-case monad, so MVC tries the next provider.</returns>
+	/// <returns>A <see cref="MonadModelBinder{TMonad, TValue}"/>, or <see langword="null"/> if the model type is not a single-case monad or is read from the body or a header, so MVC tries the next provider.</returns>
 	/// <exception cref="ModelBinderException">The binder could not be created.</exception>
 	public IModelBinder? GetBinder(ModelBinderProviderContext context) =>
-		GetBinder(context.Metadata.ModelType);
+		// Wrap's binders see only form, route and query values
+		context.BindingInfo?.BindingSource is { } x && (x == BindingSource.Body || x == BindingSource.Header)
+			? null
+			: GetBinder(context.Metadata.ModelType);
 
 	internal IModelBinder? GetBinder(Type modelType)
 	{

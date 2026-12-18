@@ -58,6 +58,7 @@ Now a `Maybe<T>` or a typed ID can be an action parameter or a model property:
 - A missing value isn't bound, as for `int?`: a parameter is `None` or `null`, and a property keeps its initial value.
 - An ID that isn't nullable (`UserId`, not `UserId?`) is required: an empty value is a ModelState error, and so is a missing one, unless the property has an initial value.
 - A value that doesn't parse is a ModelState error, so `[ApiController]` returns a 400.
+- MVC's own binders read `[FromBody]`, as JSON, and a typed ID with `[FromHeader]`. A `Maybe<T>` with `[FromHeader]` isn't supported: it is always `None`.
 - `Maybe<enum>` binds from a member name (`Monday`, `monday`) or a member's number. Any other number, or a list such as `Monday, Tuesday` on an enum without `[Flags]`, fails binding.
 - The binders don't support trimming or native AOT, as MVC itself doesn't.
 

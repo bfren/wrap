@@ -16,13 +16,20 @@ namespace Wrap.Mvc;
 public sealed class MaybeModelBinderProvider : IModelBinderProvider
 {
 	/// <summary>
-	/// Create a model binder if the model type is <see cref="Maybe{T}"/>.
+	/// Create a model binder if the model type is <see cref="Maybe{T}"/> and is not read from the request body, which MVC's
+	/// own binder reads as JSON.
 	/// </summary>
+	/// <remarks>
+	/// Reading a <see cref="Maybe{T}"/> from a header is not supported: it is always <see cref="None"/>.
+	/// </remarks>
 	/// <param name="context">Model binder provider context.</param>
-	/// <returns>A <see cref="MaybeModelBinder{T}"/>, or <see langword="null"/> if the model type is not <see cref="Maybe{T}"/>, so MVC tries the next provider.</returns>
+	/// <returns>A <see cref="MaybeModelBinder{T}"/>, or <see langword="null"/> if the model type is not <see cref="Maybe{T}"/> or is read from the body, so MVC tries the next provider.</returns>
 	/// <exception cref="ModelBinderException">The binder could not be created.</exception>
 	public IModelBinder? GetBinder(ModelBinderProviderContext context) =>
-		GetBinder(context.Metadata.ModelType);
+		// Wrap's binders see only form, route and query values
+		context.BindingInfo?.BindingSource == BindingSource.Body
+			? null
+			: GetBinder(context.Metadata.ModelType);
 
 	internal IModelBinder? GetBinder(Type modelType)
 	{
