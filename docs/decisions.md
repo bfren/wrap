@@ -87,5 +87,4 @@ No test or real use covers these yet.
 
 - The cache under load.
 - The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`).
-- The vendored JavaScript under `apps/AppMvc/wwwroot`.
 - Binary compatibility with the 2.0.0 betas, which only matters if anyone ships against them.
