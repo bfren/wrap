@@ -20,9 +20,8 @@ public class GetValue_Tests
 			var (valueResult, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
 
 			// Assert
-			Assert.Equal(string.Empty, valueResult.FirstValue);
-			Assert.True(bindingResult.IsModelSet);
-			Assert.IsType<Maybe<string>>(bindingResult.Model, false).AssertNone();
+			Assert.Equal(ValueProviderResult.None, valueResult);
+			Assert.False(bindingResult.IsModelSet);
 		}
 	}
 
@@ -40,9 +39,8 @@ public class GetValue_Tests
 			var (valueResult, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
 
 			// Assert
-			Assert.Equal(string.Empty, valueResult.FirstValue);
-			Assert.True(bindingResult.IsModelSet);
-			Assert.IsType<Maybe<string>>(bindingResult.Model, false).AssertNone();
+			Assert.Equal(ValueProviderResult.None, valueResult);
+			Assert.False(bindingResult.IsModelSet);
 		}
 	}
 

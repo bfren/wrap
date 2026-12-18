@@ -86,7 +86,6 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 No test or real use covers these yet.
 
 - The cache under load.
-- MVC binding with `[ApiController]`. It was checked in a scratch app (a bad value gives a 400), but there is no test for it in the repo.
 - The shared workflows in `bfren/dotnet` (`prepare.yml`, `test.yml`, `publish.yml` and `notify.yml`).
 - The vendored JavaScript under `apps/AppMvc/wwwroot`.
 - Binary compatibility with the 2.0.0 betas, which only matters if anyone ships against them.

@@ -10,20 +10,19 @@ public class BindModelAsync_Tests
 	public class With_None : MaybeModelBinder_Tests<string>
 	{
 		[Fact]
-		public async Task Returns_None()
+		public async Task Leaves_Result_And_ModelState_Unset()
 		{
 			// Arrange
 			var (binder, v) = Setup(null!);
-			var expected = ModelBindingResult.Success(default(Maybe<string>));
+			var expected = ModelBindingResult.Failed();
 
 			// Act
 			await binder.BindModelAsync(v.Context);
 
 			// Assert
 			Assert.Null(v.Context.Model);
-			Assert.Single(v.Context.ModelState.Values, x => x.AttemptedValue == string.Empty);
 			Assert.Equal(expected, v.Context.Result);
-			Assert.Equal(0, v.Context.ModelState.ErrorCount);
+			Assert.Empty(v.Context.ModelState);
 		}
 	}
 

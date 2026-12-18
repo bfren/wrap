@@ -68,6 +68,13 @@ The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)
 
 Values a machine reads back now always use the invariant culture, whatever you set: typed IDs (`Parse`, `TryParse` and ASP.NET Core binding), `Wrap.Id.Dapper` reading database text, and route and query values in the MVC binders. With the default culture nothing changes. If you set your own culture, such as `de-DE`, an ID in a URL or the database is no longer read with it, so `"42.5"` is rejected rather than read as 425.
 
+## MVC binding
+
+`Maybe<T>` and typed IDs now bind a missing or empty value as `int?` and `string` do. Check any model property that has an initial value:
+
+- A `Maybe<T>` property keeps its initial value when the field is missing. It used to become `None`.
+- A typed ID property becomes `null` when the field is empty, which is a ModelState error if it isn't nullable. It used to keep its initial value.
+
 ## F.Format
 
 The `replaceIfNullOrEmpty` parameter of `F.Format` is now `replaceIfNullOrWhiteSpace`, as it is also used when the format string is white space. Only a call that names the argument needs changing: the compiler gives CS1739 until you rename it.

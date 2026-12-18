@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Wrap.Mvc;
 
@@ -15,6 +16,24 @@ namespace Wrap.Mvc;
 public sealed class MonadModelBinder<TMonad, TValue> : WrapModelBinder<TValue>
 	where TMonad : IMonad<TMonad, TValue>, new()
 {
+	/// <summary>
+	/// Return the result used when a value is present but is empty or white space: binding succeeds with
+	/// <see langword="null"/>, as for <c>string</c>, or fails if <typeparamref name="TMonad"/> is a struct, as for
+	/// <c>int</c>.
+	/// </summary>
+	/// <remarks>
+	/// MVC then adds its own required error if the parameter or property does not allow <see langword="null"/>.
+	/// </remarks>
+	/// <returns>
+	/// A value provider result holding an empty string, and a successful binding result holding <see langword="null"/>, or a
+	/// failed one if <typeparamref name="TMonad"/> is a struct.
+	/// </returns>
+	internal override (ValueProviderResult valueResult, ModelBindingResult bindingResult) Nothing() =>
+		// null is a successful result, as MVC stops reading a list at the first item that isn't set
+		default(TMonad) is null
+			? (new(string.Empty), ModelBindingResult.Success(null))
+			: base.Nothing();
+
 	/// <summary>
 	/// Wrap a parsed value in a new <typeparamref name="TMonad"/>.
 	/// </summary>

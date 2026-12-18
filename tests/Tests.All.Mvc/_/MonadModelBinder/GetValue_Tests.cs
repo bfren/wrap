@@ -49,7 +49,7 @@ public class GetValue_Tests
 		[Theory]
 		[InlineData("")]
 		[InlineData(" ")]
-		public void Returns_None(string input)
+		public void Returns_Null(string input)
 		{
 			// Arrange
 			var (binder, v) = Setup(input);
@@ -58,8 +58,9 @@ public class GetValue_Tests
 			var (valueResult, bindingResult) = binder.GetValue(v.Provider, v.ModelName);
 
 			// Assert
-			Assert.Equal(ValueProviderResult.None, valueResult);
-			Assert.False(bindingResult.IsModelSet);
+			Assert.Equal(string.Empty, valueResult.FirstValue);
+			Assert.True(bindingResult.IsModelSet);
+			Assert.Null(bindingResult.Model);
 		}
 	}
 

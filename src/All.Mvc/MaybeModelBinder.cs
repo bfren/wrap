@@ -7,16 +7,20 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 namespace Wrap.Mvc;
 
 /// <summary>
-/// MVC model binder for <see cref="Maybe{T}"/>: a missing or empty value binds as <see cref="None"/>, and a value that
-/// cannot be parsed fails binding.
+/// MVC model binder for <see cref="Maybe{T}"/>: an empty value binds as <see cref="None"/>, and a value that cannot be
+/// parsed fails binding.
 /// </summary>
+/// <remarks>
+/// A missing value is not bound, as for <c>int?</c>: an action parameter is <see cref="None"/>, and a property keeps its
+/// initial value, which is <see cref="None"/> unless you set one.
+/// </remarks>
 /// <typeparam name="T">Some value type.</typeparam>
 [RequiresUnreferencedCode(C.Aot.Mvc)]
 [RequiresDynamicCode(C.Aot.Mvc)]
 public sealed class MaybeModelBinder<T> : WrapModelBinder<T>
 {
 	/// <summary>
-	/// Return the result used when there is no value: binding succeeds with <see cref="None"/>.
+	/// Return the result used when a value is present but is empty or white space: binding succeeds with <see cref="None"/>.
 	/// </summary>
 	/// <remarks>
 	/// The attempted value is empty, so a form shown again from ModelState leaves the field blank, and sending it
