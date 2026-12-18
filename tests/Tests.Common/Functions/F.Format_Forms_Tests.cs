@@ -22,9 +22,16 @@ public class Format_Forms_Tests
 	[InlineData("{@A} and {B}", "a and b", new object[] { "a", "b" })]
 	[InlineData("{A} and {B}", "a and {B}", new object[] { "a" })]
 	[InlineData("n={A:00}", "n=05", new object[] { 5 })]
-	// a null argument leaves its placeholder, and never reads a property of the argument array
-	[InlineData("{A} has {Length}", "a has {Length}", new object?[] { "a", null })]
-	[InlineData("{0} and {5}", "{0} and {5}", new object?[] { null })]
+	// a null argument is written as (null), and never reads a property of the argument array
+	[InlineData("{A} has {Length}", "a has (null)", new object?[] { "a", null })]
+	[InlineData("{0} and {1}", "a and (null)", new object?[] { "a", null })]
+	[InlineData("{0} and {5}", "(null) and {5}", new object?[] { null })]
+	// a list is written as its items
+	[InlineData("{A} and {B}", "1, 2 and b", new object?[] { new[] { 1, 2 }, "b" })]
+	[InlineData("{0} and {1}", "1, 2 and b", new object?[] { new[] { 1, 2 }, "b" })]
+	[InlineData("{0} and {5}", "1, 2 and {5}", new object?[] { new[] { 1, 2 } })]
+	[InlineData("{A}", "a, (null)", new object?[] { new[] { "a", null } })]
+	[InlineData("[{A}]", "[]", new object?[] { new int[0] })]
 	// escaped braces print one brace and take no argument
 	[InlineData("{{0}}", "{0}", new object[] { 42 })]
 	[InlineData("{{literal}} and {A}", "{literal} and 42", new object[] { 42 })]
@@ -84,6 +91,34 @@ public class Format_Forms_Tests
 
 		// Assert
 		Assert.Equal(expected, result);
+	}
+
+	[Theory]
+	[InlineData("{Name} has {Counts}", "(null) has 1, 2")]
+	[InlineData("{Missing}", "{Missing}")]
+	public void Object_Source_With_Null_And_List(string format, string expected)
+	{
+		// Arrange
+		var source = new { Name = (string?)null, Counts = new List<int> { 1, 2 } };
+
+		// Act
+		var result = F.Format(format, source);
+
+		// Assert
+		Assert.Equal(expected, result);
+	}
+
+	[Fact]
+	public void List_Source()
+	{
+		// Arrange
+		var source = new List<int> { 1, 2 };
+
+		// Act
+		var result = F.Format("{0}", source);
+
+		// Assert
+		Assert.Equal("1, 2", result);
 	}
 
 	public sealed record class Thing(string Name, int Count)

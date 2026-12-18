@@ -42,7 +42,8 @@ public static partial class F
 			{
 				try
 				{
-					return string.Format(DisplayCulture, formatString, [.. arr]);
+					object?[] values = [.. arr];
+					return string.Format(DisplayCulture, formatString, Array.ConvertAll(values, GetDisplayValue));
 				}
 				catch (Exception)
 				{

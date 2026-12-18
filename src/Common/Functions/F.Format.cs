@@ -24,6 +24,10 @@ public static partial class F
 	/// with that name (an exact match first, otherwise ignoring case), looked up on <typeparamref name="T"/> rather than the runtime type. A placeholder with no matching value is left in place.
 	/// </para>
 	/// <para>
+	/// A value that is <see langword="null"/> is written as <c>(null)</c>, and a list as its items, such as <c>1, 2</c>, ignoring any
+	/// format specifier.
+	/// </para>
+	/// <para>
 	/// Format specifiers (<c>{A:0.00}</c>) use <see cref="DisplayCulture"/>. Braces outside placeholders are kept as written,
 	/// and <c>{{name}}</c> is literal text. Alignment (<c>{A,3}</c>) and mixed numbered and named placeholders are not supported.
 	/// This method never throws: unsupported or invalid input, or a property getter that throws, returns <paramref name="formatString"/> unchanged.
