@@ -70,6 +70,8 @@ In views:
 @Html.CheckBoxForMaybe(m => m.Subscribed)
 ```
 
+For a date, time or number input, pass its type: `@Html.TextBoxForMaybe(m => m.Born, new { type = "date" })`. The value is then written as HTML requires, such as `2026-04-03`, and read back the same way, whatever the culture.
+
 A checkbox always posts a value, so `CheckBoxForMaybe` binds as `Some(true)` or `Some(false)`, never `None`.
 
 ## Caching
