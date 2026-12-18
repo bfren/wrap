@@ -21,8 +21,9 @@ public static partial class F
 	internal static IEnumerable<KeyValuePair<string, object?>> GetNamedValues(string formatString, object?[] args)
 	{
 		var numbered = HasOnlyNumberedTemplates(formatString);
-		return TemplateMatcherRegex().Matches(formatString)
-			.Where(IsPlaceholder)
+		return TemplateMatcherRegex()
+			.Matches(formatString)
+			.Where(m => IsPlaceholder(m.ValueSpan))
 			.Select((m, i) => (Name: m.Groups["template"].Value, Index: numbered ? GetNumber(m) : i))
 			.Where(x => x.Index < args.Length)
 			.Select(x => KeyValuePair.Create(x.Name, args[x.Index]));

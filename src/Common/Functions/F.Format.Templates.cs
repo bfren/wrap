@@ -1,25 +1,40 @@
 // Wrap: Functional Monads for .NET
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
+using System;
 using System.Globalization;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace Wrap;
 
 public static partial class F
 {
-	private static bool HasOnlyNumberedTemplates(string formatString) =>
-		TemplateMatcherRegex().Matches(formatString).All(m => !IsPlaceholder(m) || IsNumbered(m));
+	private static bool HasOnlyNumberedTemplates(string formatString)
+	{
+		// EnumerateMatches allocates nothing, where Matches builds an object and its groups for every placeholder
+		foreach (var m in TemplateMatcherRegex().EnumerateMatches(formatString))
+		{
+			var match = formatString.AsSpan(m.Index, m.Length);
+			if (IsPlaceholder(match) && !IsNumbered(match))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 
 	// Each pair of opening braces is one escaped brace, so an odd number leaves one to open a placeholder:
 	// '{name}' and '{{{name}}}' are placeholders, and '{{name}}' is text
-	private static bool IsPlaceholder(Match m) =>
-		m.Groups["template"].Success && m.Groups["start"].Captures.Count % 2 == 1;
+	private static bool IsPlaceholder(ReadOnlySpan<char> match) =>
+		(match.Length - match.TrimStart('{').Length) % 2 == 1;
 
 	// '@' marks an object format in Serilog, and is not part of the number
-	private static bool IsNumbered(Match m) =>
-		int.TryParse(m.Groups["template"].Value.TrimStart('@'), NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
+	private static bool IsNumbered(ReadOnlySpan<char> match)
+	{
+		var template = match.TrimStart('{').TrimStart('@');
+		return int.TryParse(template[..template.IndexOfAny(':', '}')], NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
+	}
 
 	/// <summary>
 	/// Match a placeholder with its surrounding braces, or failing that a doubled (escaped) brace.
