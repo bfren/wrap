@@ -10,7 +10,7 @@ public class BindModelAsync_Tests
 	public class With_None : MonadModelBinder_Tests<string>
 	{
 		[Fact]
-		public async Task Fails()
+		public async Task Leaves_Result_And_ModelState_Unset()
 		{
 			// Arrange
 			var (binder, v) = Setup(null!);
@@ -22,7 +22,7 @@ public class BindModelAsync_Tests
 			// Assert
 			Assert.Null(v.Context.Model);
 			Assert.Equal(expected, v.Context.Result);
-			Assert.Equal(0, v.Context.ModelState.ErrorCount);
+			Assert.Empty(v.Context.ModelState);
 		}
 	}
 

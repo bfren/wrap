@@ -54,18 +54,25 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// </summary>
 	/// <remarks>
 	/// If binding fails for a value that is present but cannot be parsed, a model state error is added, so
-	/// <c>[ApiController]</c> returns 400 Bad Request.
+	/// <c>[ApiController]</c> returns 400 Bad Request. If the value is missing, nothing is set, as in MVC's own binders,
+	/// so a property keeps its initial value.
 	/// </remarks>
-	/// <param name="bindingContext">Model binding context, updated with the model state value, binding result and any error.</param>
+	/// <param name="bindingContext">Model binding context, updated with the model state value, binding result and any error, unless the value is missing.</param>
 	/// <returns>A completed task: binding does no asynchronous work.</returns>
 	public virtual Task BindModelAsync(ModelBindingContext bindingContext)
 	{
 		var (valueResult, bindingResult) = GetValue(bindingContext.ValueProvider, bindingContext.ModelName);
 
+		// MVC never validates an entry for a missing value, so adding one would make ModelState invalid
+		if (valueResult == ValueProviderResult.None)
+		{
+			return Task.CompletedTask;
+		}
+
 		bindingContext.ModelState.SetModelValue(bindingContext.ModelName, valueResult);
 		bindingContext.Result = bindingResult;
 
-		if (!bindingResult.IsModelSet && valueResult != ValueProviderResult.None)
+		if (!bindingResult.IsModelSet)
 		{
 			_ = bindingContext.ModelState.TryAddModelError(
 				bindingContext.ModelName,
@@ -88,9 +95,10 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// <param name="provider">Value provider to read from.</param>
 	/// <param name="model">Model name.</param>
 	/// <returns>
-	/// The raw value provider result and a successful binding result holding the wrapped value; the result returned by
-	/// <see cref="Nothing"/> if the value is missing or empty; or the result returned by <see cref="Failed"/> if it
-	/// cannot be parsed.
+	/// The raw value provider result and a successful binding result holding the wrapped value;
+	/// <see cref="ValueProviderResult.None"/> and a failed binding result if the value is missing; the result returned by
+	/// <see cref="Nothing"/> if it is empty or white space; or the result returned by <see cref="Failed"/> if it cannot be
+	/// parsed.
 	/// </returns>
 	public (ValueProviderResult valueResult, ModelBindingResult bindingResult) GetValue(
 		IValueProvider provider,
@@ -100,10 +108,9 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 		var result = provider.GetValue(model);
 		if (result == ValueProviderResult.None)
 		{
-			return Nothing();
+			return (ValueProviderResult.None, ModelBindingResult.Failed());
 		}
 
-		// Empty or white space is treated as a missing value: see Nothing()
 		var value = result.FirstValue;
 		if (string.IsNullOrWhiteSpace(value))
 		{
@@ -152,7 +159,7 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 		(result, ModelBindingResult.Failed());
 
 	/// <summary>
-	/// Return the result used when there is no value.
+	/// Return the result used when a value is present but is empty or white space.
 	/// </summary>
 	/// <returns><see cref="ValueProviderResult.None"/> and a failed binding result.</returns>
 	internal virtual (ValueProviderResult valueResult, ModelBindingResult bindingResult) Nothing() =>
