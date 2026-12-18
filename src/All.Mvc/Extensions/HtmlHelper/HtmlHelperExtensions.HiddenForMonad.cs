@@ -21,7 +21,7 @@ public static partial class HtmlHelperExtensions
 	/// it in the query string, which they read with the invariant culture, as ASP.NET Core does (#232).
 	/// A date or time keeps only what its default format shows: a <see cref="TimeOnly"/> loses its seconds, and a
 	/// <see cref="DateTime"/> its fractions of a second.
-	/// A plain property expression (<c>x => x.Id</c>) is read by reflection; anything else is compiled on each call.
+	/// A plain property expression (<c>x => x.Id</c>) is read by reflection; anything else is interpreted, which is slower.
 	/// </remarks>
 	/// <typeparam name="TModel">Model type.</typeparam>
 	/// <typeparam name="TMonad">Monad type.</typeparam>
@@ -61,8 +61,9 @@ public static partial class HtmlHelperExtensions
 				name[prefix.Length..]
 		};
 
-	// read plain `x => x.Property` lambdas by reflection: compiling the expression on every render is slow
-	// a null property comes back as null, not through the compile path
+	// read plain `x => x.Property` lambdas by reflection, and interpret the rest: each is used once, and compiling one on
+	// every render takes about ten times as long
+	// a null property comes back as null, not through the interpreter
 	private static TMonad GetMonad<TModel, TMonad>(Expression<Func<TModel, TMonad>> expression, TModel model) =>
 		expression.Body switch
 		{
@@ -70,6 +71,6 @@ public static partial class HtmlHelperExtensions
 				(TMonad)property.GetValue(model)!,
 
 			_ =>
-				expression.Compile().Invoke(model)
+				expression.Compile(preferInterpretation: true).Invoke(model)
 		};
 }
