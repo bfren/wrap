@@ -80,14 +80,44 @@ public class Matches_Mvc_Tests(BindingApp app) : IClassFixture<BindingApp>
 	public Task Id_Binds_As_String(string shape, string form) =>
 		AssertSame("string", "id", shape, form);
 
-	private async Task AssertSame(string mvcType, string wrapType, string shape, string form)
+	[Theory]
+	[MemberData(nameof(Values))]
+	[MemberData(nameof(Invalid_Values))]
+	public Task Struct_Monad_Binds_As_Int(string shape, string form) =>
+		AssertSame("int", "struct", shape, form);
+
+	[Theory]
+	[MemberData(nameof(Values))]
+	[MemberData(nameof(Invalid_Values))]
+	public Task Custom_Binder_Binds_As_Int(string shape, string form) =>
+		AssertSame("int", "custom", shape, form);
+
+	[Theory]
+	[InlineData("7")]
+	[InlineData("bad")]
+	[InlineData(null)]
+	public Task Id_In_Header_Binds_As_Nullable(string? value) =>
+		AssertSame("nullable-int", "nullable-id", x => app.SendHeaderAsync(x, value));
+
+	[Theory]
+	[InlineData("nullable-id", "7")]
+	[InlineData("nullable-id", "null")]
+	[InlineData("maybe", "7")]
+	[InlineData("maybe", "null")]
+	public Task Json_Body_Binds_As_Nullable(string type, string json) =>
+		AssertSame("nullable-int", type, x => app.SendBodyAsync(x, json));
+
+	private Task AssertSame(string mvcType, string wrapType, string shape, string form) =>
+		AssertSame(mvcType, wrapType, x => app.SendAsync(x, shape, form));
+
+	private static async Task AssertSame(string mvcType, string wrapType, Func<string, Task<string>> send)
 	{
 		// Arrange
-		var expected = await app.SendAsync(mvcType, shape, form);
+		var expected = await send(mvcType);
 		Assert.StartsWith("200 ", expected, StringComparison.Ordinal); // two 404s would also be the same
 
 		// Act
-		var result = await app.SendAsync(wrapType, shape, form);
+		var result = await send(wrapType);
 
 		// Assert
 		Assert.Equal(expected, result);

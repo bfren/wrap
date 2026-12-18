@@ -62,6 +62,9 @@ public abstract class BindingController<T> : ControllerBase
 			IMonad x =>
 				Text(x.Value),
 
+			Custom x =>
+				Text(x.Value),
+
 			_ =>
 				Convert.ToString(value, CultureInfo.InvariantCulture)!
 		};
@@ -78,6 +81,14 @@ public class NullableIntController : BindingController<int?>
 
 	[HttpGet("query")]
 	public string Query([FromQuery] int? value) =>
+		Show(value);
+
+	[HttpGet("header")]
+	public string Header([FromHeader(Name = "X-Value")] int? value) =>
+		Show(value);
+
+	[HttpPost("body")]
+	public string Body([FromBody] int? value) =>
 		Show(value);
 
 	[HttpPost("initialised")]
@@ -112,6 +123,10 @@ public class MaybeController : BindingController<Maybe<int>>
 	public string Query([FromQuery] Maybe<int> value) =>
 		Show(value);
 
+	[HttpPost("body")]
+	public string Body([FromBody] Maybe<int> value) =>
+		Show(value);
+
 	[HttpPost("initialised")]
 	public string Initialised([FromForm] MaybeModel model) =>
 		Show(model.Value);
@@ -126,6 +141,14 @@ public class NullableIdController : BindingController<TestId?>
 
 	[HttpGet("query")]
 	public string Query([FromQuery] TestId? value) =>
+		Show(value);
+
+	[HttpGet("header")]
+	public string Header([FromHeader(Name = "X-Value")] TestId? value) =>
+		Show(value);
+
+	[HttpPost("body")]
+	public string Body([FromBody] TestId? value) =>
 		Show(value);
 
 	[HttpPost("initialised")]
@@ -146,6 +169,54 @@ public class IdController : BindingController<TestId>
 
 	[HttpPost("initialised")]
 	public string Initialised([FromForm] IdModel model) =>
+		Show(model.Value);
+}
+
+[Route("int")]
+public class IntController : BindingController<int>
+{
+	[HttpPost("parameter")]
+	public string Parameter([FromForm] int value) =>
+		Show(value);
+
+	[HttpGet("query")]
+	public string Query([FromQuery] int value) =>
+		Show(value);
+
+	[HttpPost("initialised")]
+	public string Initialised([FromForm] IntModel model) =>
+		Show(model.Value);
+}
+
+[Route("struct")]
+public class StructController : BindingController<TestStruct>
+{
+	[HttpPost("parameter")]
+	public string Parameter([FromForm] TestStruct value) =>
+		Show(value);
+
+	[HttpGet("query")]
+	public string Query([FromQuery] TestStruct value) =>
+		Show(value);
+
+	[HttpPost("initialised")]
+	public string Initialised([FromForm] StructModel model) =>
+		Show(model.Value);
+}
+
+[Route("custom")]
+public class CustomController : BindingController<Custom>
+{
+	[HttpPost("parameter")]
+	public string Parameter([FromForm] Custom value) =>
+		Show(value);
+
+	[HttpGet("query")]
+	public string Query([FromQuery] Custom value) =>
+		Show(value);
+
+	[HttpPost("initialised")]
+	public string Initialised([FromForm] CustomModel model) =>
 		Show(model.Value);
 }
 
@@ -170,6 +241,25 @@ public class ApiBindingController : ControllerBase
 }
 
 public sealed record class TestId : IntId<TestId>;
+
+public readonly record struct TestStruct(int Value) : IMonad<TestStruct, int>;
+
+public readonly record struct Custom(int Value);
+
+/// <summary>
+/// A binder of the app's own, which can't override the internal members of <see cref="WrapModelBinder{TValue}"/>.
+/// </summary>
+public sealed class CustomBinder : WrapModelBinder<int>
+{
+	public override object Wrap(int value) =>
+		new Custom(value);
+}
+
+public sealed class CustomBinderProvider : IModelBinderProvider
+{
+	public IModelBinder? GetBinder(ModelBinderProviderContext context) =>
+		context.Metadata.ModelType == typeof(Custom) ? new CustomBinder() : null;
+}
 
 // Other is posted when Value is missing, as MVC doesn't create a model that has no values at all
 
@@ -244,4 +334,28 @@ public class IdModel
 	public string? Other { get; set; }
 
 	public TestId Value { get; set; } = TestId.Wrap(5);
+}
+
+public class IntModel
+{
+	public string? Other { get; set; }
+
+	public int Value { get; set; } =
+		5;
+}
+
+public class StructModel
+{
+	public string? Other { get; set; }
+
+	public TestStruct Value { get; set; } =
+		new(5);
+}
+
+public class CustomModel
+{
+	public string? Other { get; set; }
+
+	public Custom Value { get; set; } =
+		new(5);
 }
