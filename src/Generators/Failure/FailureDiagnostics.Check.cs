@@ -11,12 +11,8 @@ namespace Wrap;
 
 internal static partial class FailureDiagnostics
 {
-	// Same pattern as F.Format's TemplateMatcherRegex (src/Common/Functions/F.Format.Templates.cs) - keep the two in step
 	private static readonly Regex TemplateMatcher =
-		new(
-			@"(?<start>\{)+(?<template>[\w\.\[\]@]+)(?<format>:[^}]+)?(?<end>\})+|\{\{|\}\}",
-			RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
-		);
+		new(TemplatePattern.Value, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
 	/// <summary>
 	/// Check a [Failure] method and its message.
