@@ -45,6 +45,7 @@ public class Format_Forms_Tests
 	[InlineData("a { b {A}", "a { b 42", new object[] { 42 })]
 	[InlineData("a } b {A}", "a } b 42", new object[] { 42 })]
 	[InlineData("{{ and }} around {A}", "{ and } around 42", new object[] { 42 })]
+	[InlineData("{A:x{}|", "a|", new object[] { "a" })]
 	// unsupported or invalid input returns the format string unchanged
 	[InlineData("{A,3}|", "{A,3}|", new object[] { 5 })]
 	[InlineData("n={A:Q}", "n={A:Q}", new object[] { 5 })]

@@ -4,6 +4,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Text;
 
 namespace Wrap;
 
@@ -60,48 +61,65 @@ public static partial class F
 		// brace this regex does not recognise, e.g. '{max=5}', and throw or use the wrong value
 		try
 		{
-			return TemplateMatcherRegex().Replace(formatString, m =>
+			// EnumerateMatches allocates nothing, where Replace builds an object and its groups for every placeholder
+			var text = new StringBuilder();
+			var position = 0;
+			foreach (var m in TemplateMatcherRegex().EnumerateMatches(formatString))
 			{
+				// Add the text between the last match and this one
+				_ = text.Append(formatString, position, m.Index - position);
+				position = m.Index + m.Length;
+
+				var match = formatString.AsSpan(m.Index, m.Length);
+				var withoutStart = match.TrimStart('{');
+				var inner = withoutStart.TrimEnd('}');
+
 				// A doubled brace outside a placeholder is an escaped brace, as in string.Format
-				if (!m.Groups["template"].Success)
+				if (inner.IsEmpty)
 				{
-					return m.Value[..1];
+					_ = text.Append(match[0]);
+					continue;
 				}
 
 				// Each pair of braces is one escaped brace, so '{{name}}' is text and '{{{name}}}' is a placeholder inside braces
-				var (start, end) = (m.Groups["start"].Captures.Count, m.Groups["end"].Captures.Count);
-				var (before, after) = (new string('{', start / 2), new string('}', end / 2));
+				var (start, end) = (match.Length - withoutStart.Length, withoutStart.Length - inner.Length);
 				if (start % 2 != end % 2)
 				{
 					throw new FormatException("Unbalanced braces.");
 				}
 
+				_ = text.Append('{', start / 2);
 				if (start % 2 == 0)
 				{
-					return before + m.Groups["template"].Value + m.Groups["format"].Value + after;
+					_ = text.Append(inner);
+				}
+				else
+				{
+					// Split the value inside the braces, e.g. "A:0.00", into its name or number and any format
+					// Remove any @ symbols from the start - used by Serilog to denote an object format but breaks the following
+					var colon = inner.IndexOf(':');
+					var template = (colon < 0 ? inner : inner[..colon]).TrimStart('@').ToString();
+					var format = colon < 0 ? null : inner[(colon + 1)..].ToString();
+					_ = int.TryParse(template, NumberStyles.Integer, CultureInfo.InvariantCulture, out var templateNumber);
+
+					// Apply any format the way string.Format would, or put the placeholder back
+					_ = GetValue(source, template, templateNumber, numberedTemplates, ref replaceIndex) switch
+					{
+						IFormattable x =>
+							text.Append(x.ToString(format, DisplayCulture)),
+
+						{ } x =>
+							text.Append(x.ToString()),
+
+						null =>
+							text.Append('{').Append(template).Append('}')
+					};
 				}
 
-				// This is the value inside the braces, e.g. "0" in "{0}" or "A" in "{A}"
-				// Remove any @ symbols from the start - used by Serilog to denote an object format but breaks the following
-				var template = m.Groups["template"].Value.TrimStart('@');
-				_ = int.TryParse(template, NumberStyles.Integer, CultureInfo.InvariantCulture, out var templateNumber);
+				_ = text.Append('}', end / 2);
+			}
 
-				var value = GetValue(source, template, templateNumber, numberedTemplates, ref replaceIndex);
-
-				// Apply any format (the text after ':') the way string.Format would, or put the placeholder back
-				var format = m.Groups["format"].Success ? m.Groups["format"].Value[1..] : null;
-				return before + value switch
-				{
-					IFormattable x =>
-						x.ToString(format, DisplayCulture),
-
-					{ } x =>
-						x.ToString(),
-
-					null =>
-						$"{{{template}}}"
-				} + after;
-			});
+			return text.Append(formatString, position, formatString.Length - position).ToString();
 		}
 		catch (Exception)
 		{
