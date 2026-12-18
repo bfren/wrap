@@ -91,8 +91,9 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// Supported primitive types are parsed as the <c>M.Parse</c> functions parse them, using
 	/// <see cref="F.DisplayCulture"/> for a form value and <see cref="CultureInfo.InvariantCulture"/> for a route or
 	/// query value, or for a form value MVC marked as invariant, as <c>&lt;input asp-for&gt;</c> does for number and date
-	/// inputs. An enum must be a member name (ignoring case) or a member's number, as in <c>M.ParseEnum</c>. Any other type
-	/// is read from the value as a JSON string, so its converter must accept one.
+	/// inputs. An enum must be a member name (ignoring case) or a member's number, as in <c>M.ParseEnum</c>. A
+	/// <see cref="Maybe{T}"/> of a monad other than a typed ID is read as the monad is. Any other type is read from the
+	/// value as a JSON string, so its converter must accept one.
 	/// </remarks>
 	/// <param name="provider">Value provider to read from.</param>
 	/// <param name="model">Model name.</param>
@@ -121,14 +122,9 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 
 		try
 		{
-			return Parse(value, GetCulture(provider, model, result)) switch
+			return Read(value, GetCulture(provider, model, result)) switch
 			{
 				TValue x =>
-					(result, ModelBindingResult.Success(Wrap(x))),
-
-				// serialise the raw text so quotes and backslashes are escaped, not interpreted
-				// enums skip this, as JsonStringEnumConverter accepts any number and ORs a list of names
-				_ when EnumType is null && !IsParsedType && JsonSerializer.Deserialize<TValue>(JsonSerializer.Serialize(value), WrapModelBinderHelpers.Options) is TValue x =>
 					(result, ModelBindingResult.Success(Wrap(x))),
 
 				_ =>
@@ -140,6 +136,29 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 			return Failed(result);
 		}
 	}
+
+	/// <summary>
+	/// Read <paramref name="value"/> as a <typeparamref name="TValue"/>: with <see cref="Parse"/> if it is a supported
+	/// primitive type or an enum, otherwise as a JSON string.
+	/// </summary>
+	/// <param name="value">Text to read.</param>
+	/// <param name="culture">Culture to parse numbers, dates and times with. JSON ignores it.</param>
+	/// <returns>The value, boxed, or <see langword="null"/> if it cannot be parsed or its JSON converter returns <see langword="null"/>.</returns>
+	/// <exception cref="JsonException">The JSON converter for <typeparamref name="TValue"/> cannot read the text.</exception>
+	internal virtual object? Read(string value, CultureInfo culture) =>
+		Parse(value, culture) switch
+		{
+			TValue x =>
+				x,
+
+			// serialise the raw text so quotes and backslashes are escaped, not interpreted
+			// enums skip this, as JsonStringEnumConverter accepts any number and ORs a list of names
+			_ when EnumType is null && !IsParsedType =>
+				JsonSerializer.Deserialize<TValue>(JsonSerializer.Serialize(value), WrapModelBinderHelpers.Options),
+
+			_ =>
+				null
+		};
 
 	/// <summary>
 	/// Choose the culture to read <paramref name="result"/> with: <see cref="CultureInfo.InvariantCulture"/> if ASP.NET
