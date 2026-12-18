@@ -149,6 +149,22 @@ public class ResultBenchmarks
 	[Benchmark]
 	public Task<bool> AsyncIsFalse() =>
 		R.False.AsTask().IsFalseAsync();
+
+	// F.Format checks every placeholder before it fills any in: the check should allocate nothing
+
+	private readonly Failure numbered =
+		R.Fail("{0} has {1} of {2}", "Pen", 5, "x");
+
+	private readonly Failure named =
+		R.Fail("{Name} has {Count} of {Other}", "Pen", 5, "x");
+
+	[Benchmark]
+	public string FailureToStringNumbered() =>
+		numbered.ToString();
+
+	[Benchmark]
+	public string FailureToStringNamed() =>
+		named.ToString();
 #endif
 
 	[Benchmark]

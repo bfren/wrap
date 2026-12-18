@@ -35,6 +35,19 @@ public class Format_DisplayCulture_Tests
 		// Assert
 		Assert.Equal("1,50", result);
 	}
+
+	[Fact]
+	public void List_Items__Use_DisplayCulture()
+	{
+		// Arrange
+		using var culture = new DisplayCultureScope();
+
+		// Act
+		var result = F.Format("{A}", new { A = new List<decimal> { 1.5m, 2.5m } });
+
+		// Assert
+		Assert.Equal("[1,5, 2,5]", result);
+	}
 }
 
 // Monad printing is text for people, so it follows the display culture the app sets (#232)

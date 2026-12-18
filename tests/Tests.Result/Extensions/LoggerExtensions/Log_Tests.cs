@@ -153,6 +153,132 @@ public class Log_Tests
 		}
 	}
 
+	public class Placeholders
+	{
+		[Theory]
+		[InlineData("{0} then {1}", "a then b")]
+		[InlineData("{1} then {0}", "b then a")]
+		[InlineData("{0} is not {0}", "a is not a")]
+		[InlineData("{1}, {0}, {1}", "b, a, b")]
+		[InlineData("only {1}", "only b")]
+		[InlineData("{{0}} {1}", "{0} b")]
+		[InlineData("{{{1}}} {0}", "{b} a")]
+		[InlineData("{1,3}|{0,-3}|", "  b|a  |")]
+		[InlineData("{@1} then {@0}", "b then a")]
+		[InlineData("{0} then {2}", "a then {2}")]
+		[InlineData("{1} then {Name}", "a then b")]
+		[InlineData("{max=5} {0}", "{max=5} a")]
+		public void Logs_Same_Text_As_ToString(string message, string expected)
+		{
+			// Arrange
+			var logger = new TestLogger();
+			var failure = R.Fail(message, "a", "b");
+
+			// Act
+			logger.Log(failure);
+
+			// Assert
+			Assert.Equal(expected, failure.ToString());
+			Assert.Equal(expected, Assert.Single(logger.Entries).Message);
+		}
+
+		[Theory]
+		[InlineData("{Ids} and {Name}", "[1, 2] and {Name}")]
+		[InlineData("{0} and {1}", "[1, 2] and {1}")]
+		public void Logs_Lists_And_Nulls(string message, string expected)
+		{
+			// Arrange
+			var logger = new TestLogger();
+			var ids = new List<int> { 1, 2 };
+			var failure = R.Fail(message, ids, null);
+
+			// Act
+			logger.Log(failure);
+
+			// Assert
+			var entry = Assert.Single(logger.Entries);
+			Assert.Equal(expected, failure.ToString());
+			Assert.Equal(expected, entry.Message);
+			Assert.Same(ids, entry.State[0].Value);
+			Assert.Null(entry.State[1].Value);
+		}
+
+		[Fact]
+		public void Too_Few_Args__Does_Not_Throw()
+		{
+			// Arrange
+			var logger = new TestLogger();
+
+			// Act
+			logger.Log(R.Fail("{0} {1}", "a"));
+
+			// Assert
+			Assert.Equal("a {1}", Assert.Single(logger.Entries).Message);
+		}
+
+		[Fact]
+		public void Default_Culture__Writes_Date_Day_First()
+		{
+			// Arrange
+			var logger = new TestLogger();
+
+			// Act
+			logger.Log(R.Fail("{Date}", new DateOnly(2026, 4, 3)));
+
+			// Assert
+			Assert.Equal("03/04/2026", Assert.Single(logger.Entries).Message);
+		}
+
+		[Fact]
+		public void Keeps_Format()
+		{
+			// Arrange
+			var logger = new TestLogger();
+			var failure = R.Fail("{1:0.00} of {0:000}", 7, 1.5);
+
+			// Act
+			logger.Log(failure);
+
+			// Assert
+			Assert.Equal("1.50 of 007", failure.ToString());
+			Assert.Equal("1.50 of 007", Assert.Single(logger.Entries).Message);
+		}
+
+		[Fact]
+		public void Passes_Args_Under_Their_Own_Numbers()
+		{
+			// Arrange
+			var logger = new TestLogger();
+			var (first, second) = (Rnd.Str, Rnd.Int);
+
+			// Act
+			logger.Log(R.Fail("{1} then {0}", first, second));
+
+			// Assert
+			var state = Assert.Single(logger.Entries).State;
+			Assert.Contains(new("0", first), state);
+			Assert.Contains(new("1", second), state);
+			Assert.Contains(new("{OriginalFormat}", "{1} then {0}"), state);
+		}
+	}
+
+	public class Default_Failure
+	{
+		[Fact]
+		public void Does_Not_Throw()
+		{
+			// Arrange
+			var logger = new TestLogger();
+
+			// Act
+			logger.Log(default(Failure));
+			logger.Log(default(Failure).WithArgs(Rnd.Str));
+
+			// Assert
+			Assert.Equal(2, logger.Entries.Count);
+		}
+	}
+
 	public class Exceptions
 	{
 		[Fact]

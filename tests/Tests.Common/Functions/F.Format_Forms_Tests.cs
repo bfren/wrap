@@ -24,7 +24,17 @@ public class Format_Forms_Tests
 	[InlineData("n={A:00}", "n=05", new object[] { 5 })]
 	// a null argument leaves its placeholder, and never reads a property of the argument array
 	[InlineData("{A} has {Length}", "a has {Length}", new object?[] { "a", null })]
+	[InlineData("{0} and {1}", "a and {1}", new object?[] { "a", null })]
 	[InlineData("{0} and {5}", "{0} and {5}", new object?[] { null })]
+	[InlineData("{1:000} of {0:000}", "007 of {0}", new object?[] { null, 7 })]
+	// a list is written as its items
+	[InlineData("{A} and {B}", "[1, 2] and b", new object?[] { new[] { 1, 2 }, "b" })]
+	[InlineData("{0} and {1}", "[1, 2] and b", new object?[] { new[] { 1, 2 }, "b" })]
+	[InlineData("{0} and {5}", "[1, 2] and {5}", new object?[] { new[] { 1, 2 } })]
+	[InlineData("{A}", "[a, b]", new object?[] { new[] { "a", null, "b" } })]
+	[InlineData("{A} and {B}", "[] and b", new object?[] { new int[0], "b" })]
+	[InlineData("{0} and {1}", "[] and b", new object?[] { new int[0], "b" })]
+	[InlineData("{A}", "[]", new object?[] { new string?[] { null } })]
 	// escaped braces print one brace and take no argument
 	[InlineData("{{0}}", "{0}", new object[] { 42 })]
 	[InlineData("{{literal}} and {A}", "{literal} and 42", new object[] { 42 })]
@@ -35,6 +45,7 @@ public class Format_Forms_Tests
 	[InlineData("a { b {A}", "a { b 42", new object[] { 42 })]
 	[InlineData("a } b {A}", "a } b 42", new object[] { 42 })]
 	[InlineData("{{ and }} around {A}", "{ and } around 42", new object[] { 42 })]
+	[InlineData("{A:x{}|", "a|", new object[] { "a" })]
 	// unsupported or invalid input returns the format string unchanged
 	[InlineData("{A,3}|", "{A,3}|", new object[] { 5 })]
 	[InlineData("n={A:Q}", "n={A:Q}", new object[] { 5 })]
@@ -84,6 +95,65 @@ public class Format_Forms_Tests
 
 		// Assert
 		Assert.Equal(expected, result);
+	}
+
+	[Theory]
+	[InlineData("{Name} has {Counts}", "{Name} has [1, 2]")]
+	[InlineData("{Missing}", "{Missing}")]
+	public void Object_Source_With_Null_And_List(string format, string expected)
+	{
+		// Arrange
+		var source = new { Name = (string?)null, Counts = new List<int> { 1, 2 } };
+
+		// Act
+		var result = F.Format(format, source);
+
+		// Assert
+		Assert.Equal(expected, result);
+	}
+
+	[Fact]
+	public void Array_Source__Is_Not_Changed()
+	{
+		// Arrange
+		var list = new List<int> { 1, 2 };
+		var args = new object?[] { list, null };
+
+		// Act
+		var result = F.Format("{0} and {1}", args);
+
+		// Assert
+		Assert.Equal("[1, 2] and {1}", result);
+		Assert.Same(list, args[0]);
+		Assert.Null(args[1]);
+	}
+
+	[Theory]
+	[InlineData("{0} is bad")]
+	[InlineData("{A} is bad")]
+	public void List_Throws_When_Read__Returns_Format_String(string format)
+	{
+		// Arrange
+		var list = Enumerable.Range(0, 1).Select<int, int>(_ => throw new InvalidOperationException());
+
+		// Act
+		var result = F.Format(format, new object[] { list });
+
+		// Assert
+		Assert.Equal(format, result);
+	}
+
+	[Fact]
+	public void List_Source()
+	{
+		// Arrange
+		var source = new List<int> { 1, 2 };
+
+		// Act
+		var result = F.Format("{0}", source);
+
+		// Assert
+		Assert.Equal("[1, 2]", result);
 	}
 
 	public sealed record class Thing(string Name, int Count)
