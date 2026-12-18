@@ -25,7 +25,7 @@ public abstract partial class WrapModelBinder<TValue> : IWrapModelBinder<TValue>
 	/// </summary>
 	private static readonly bool IsParsedType =
 		default(TValue) is bool or char or Guid or DateOnly or DateTime or DateTimeOffset or TimeOnly
-			or decimal or double or float
+			or decimal or double or float or Half
 			or byte or short or int or long or Int128 or nint or ushort or uint or ulong or UInt128 or nuint;
 
 	/// <summary>

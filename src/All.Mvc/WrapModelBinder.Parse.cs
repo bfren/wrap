@@ -34,7 +34,7 @@ public abstract partial class WrapModelBinder<TValue>
 			DateOnly or DateTime or DateTimeOffset or TimeOnly =>
 				ParseDate(value, culture),
 
-			decimal or double or float =>
+			decimal or double or float or Half =>
 				ParseFloat(value, culture),
 
 			byte or short or int or long or Int128 or nint or ushort or uint or ulong or UInt128 or nuint =>
@@ -96,6 +96,9 @@ public abstract partial class WrapModelBinder<TValue>
 
 			float =>
 				M.Parse<float>(value, culture).Match(FNone, FSome),
+
+			Half =>
+				M.Parse<Half>(value, culture).Match(FNone, FSome),
 
 			_ =>
 				null
