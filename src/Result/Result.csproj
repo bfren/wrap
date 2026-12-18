@@ -15,18 +15,9 @@
     <!-- NuGet only runs generators from analyzers/dotnet/cs -->
     <None Include="$(MSBuildThisFileDirectory)..\Generators\bin\$(Configuration)\netstandard2.0\Wrap.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
-  <ItemGroup Label="Test Internals">
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>DynamicProxyGenAssembly2</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>$(AssemblyName).Testing</_Parameter1>
-    </AssemblyAttribute>
+  <ItemGroup Label="Shared Internals">
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
       <_Parameter1>Wrap</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>Tests.$(AssemblyName).Testing</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
 </Project>
