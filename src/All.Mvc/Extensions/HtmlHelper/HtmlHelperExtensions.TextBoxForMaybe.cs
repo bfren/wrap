@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace Wrap.Mvc;
 
@@ -43,21 +42,21 @@ public static partial class HtmlHelperExtensions
 	)
 	{
 		var name = GetName(@this, expression);
-		var type = HtmlHelper.AnonymousObjectToHtmlAttributes(htmlAttributes).TryGetValue("type", out var t) ? t?.ToString() : null;
 
-		// Get the value, or an empty string for None
+		// a monad prints as its record (Postcode { Value = … }), so write its inner value, which the binder reads back
 		var value = @this.ViewData.Model switch
 		{
-			// a monad prints as its record (Postcode { Value = … }), so write its inner value, which the binder reads back
 			TModel model when GetMonad(expression, model) is Some<T>(var x) =>
-				GetText(x is IMonad m ? m.Value : x, type),
+				x is IMonad m ? m.Value : x,
 
 			_ =>
-				string.Empty
+				null
 		};
 
-		var input = @this.TextBox(name, value, null, htmlAttributes);
-		if (!HasHtmlFormat(type))
+		// read the type from the finished input: HtmlHelper.AnonymousObjectToHtmlAttributes isn't trim-safe, so a native AOT
+		// publish fails (IL2026)
+		var input = @this.TextBox(name, GetText(value, null), null, htmlAttributes);
+		if (input is not TagBuilder { Attributes: var attributes } || !attributes.TryGetValue("type", out var type) || !HasHtmlFormat(type))
 		{
 			return input;
 		}
@@ -66,14 +65,16 @@ public static partial class HtmlHelperExtensions
 		marker.Attributes["name"] = C.InvariantField;
 		marker.Attributes["type"] = "hidden";
 		marker.Attributes["value"] = @this.NameFor(expression);
-		return new HtmlContentBuilder().AppendHtml(input).AppendHtml(marker);
+		return new HtmlContentBuilder()
+			.AppendHtml(@this.TextBox(name, GetText(value, type), null, htmlAttributes))
+			.AppendHtml(marker);
 	}
 
 	// the input types that take one format whatever the culture: a browser shows anything else as blank
 	private static bool HasHtmlFormat(string? type) =>
 		type is "date" or "datetime-local" or "time" or "number" or "range";
 
-	private static string GetText<T>(T value, string? type) =>
+	private static string GetText(object? value, string? type) =>
 		(type, value) switch
 		{
 			("date", DateOnly x) =>
