@@ -1,8 +1,10 @@
 {
+  "Benchmarks.EnumerableBenchmarks.MaxByOrNone": 0,
   "Benchmarks.EnumerableBenchmarks.MaybeAsyncBind": 16952,
   "Benchmarks.EnumerableBenchmarks.MaybeAsyncMap": 16952,
   "Benchmarks.EnumerableBenchmarks.MaybeAsyncValues": 4640,
   "Benchmarks.EnumerableBenchmarks.MaybeMap": 112,
+  "Benchmarks.EnumerableBenchmarks.MinByOrNone": 0,
   "Benchmarks.EnumerableBenchmarks.ResultAsyncBind": 33320,
   "Benchmarks.EnumerableBenchmarks.ResultAsyncFailures": 49568,
   "Benchmarks.EnumerableBenchmarks.ResultAsyncMap": 33320,

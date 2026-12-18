@@ -34,8 +34,42 @@ public class MaxByOrNone_Tests
 		}
 	}
 
+	public class With_Null_List
+	{
+		[Fact]
+		public void Throws_ArgumentNullException()
+		{
+			// Arrange
+			IEnumerable<int> list = null!;
+
+			// Act
+			var result = Record.Exception(() => list.MaxByOrNone(x => x));
+
+			// Assert
+			Assert.IsType<ArgumentNullException>(result);
+		}
+	}
+
 	public class With_Values
 	{
+		[Fact]
+		public void Calls_F_Once_For_Each_Value()
+		{
+			// Arrange
+			var list = new[] { "pear", null, "fig", "banana", "kiwi" };
+			var calls = new List<string?>();
+
+			// Act
+			_ = list.MaxByOrNone(x =>
+			{
+				calls.Add(x);
+				return x!.Length;
+			});
+
+			// Assert
+			Assert.Equal(["pear", "fig", "banana", "kiwi"], calls);
+		}
+
 		[Fact]
 		public void Returns_Value_With_Largest_Key()
 		{

@@ -2,6 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.AspNetCore.Html;
@@ -21,7 +22,8 @@ public static partial class HtmlHelperExtensions
 	/// it in the query string, which they read with the invariant culture, as ASP.NET Core does (#232).
 	/// A date or time keeps only what its default format shows: a <see cref="TimeOnly"/> loses its seconds, and a
 	/// <see cref="DateTime"/> its fractions of a second.
-	/// A plain property expression (<c>x => x.Id</c>) is read by reflection; anything else is compiled on each call.
+	/// A plain property expression (<c>x => x.Id</c>) is read by reflection. A longer path (<c>x => x.Items[0].Id</c>) is
+	/// slower, and anything else, such as a method call, is slowest, as it is compiled on each call.
 	/// </remarks>
 	/// <typeparam name="TModel">Model type.</typeparam>
 	/// <typeparam name="TMonad">Monad type.</typeparam>
@@ -61,8 +63,9 @@ public static partial class HtmlHelperExtensions
 				name[prefix.Length..]
 		};
 
-	// read plain `x => x.Property` lambdas by reflection: compiling the expression on every render is slow
-	// a null property comes back as null, not through the compile path
+	// read plain `x => x.Property` lambdas by reflection, and interpret longer paths such as `x => x.Items[0].Id`: each is
+	// used once, and compiling one on every render takes about ten times as long
+	// a null property comes back as null, not through the interpreter
 	private static TMonad GetMonad<TModel, TMonad>(Expression<Func<TModel, TMonad>> expression, TModel model) =>
 		expression.Body switch
 		{
@@ -70,6 +73,26 @@ public static partial class HtmlHelperExtensions
 				(TMonad)property.GetValue(model)!,
 
 			_ =>
-				expression.Compile().Invoke(model)
+				expression.Compile(preferInterpretation: IsPath(expression.Body)).Invoke(model)
+		};
+
+	// the interpreter can't run a method that takes a span, such as Contains on an array, so compile anything but a plain path
+	private static bool IsPath(Expression? expression) =>
+		expression switch
+		{
+			null or ParameterExpression or ConstantExpression =>
+				true,
+
+			MemberExpression x =>
+				IsPath(x.Expression),
+
+			BinaryExpression { NodeType: ExpressionType.ArrayIndex } x =>
+				IsPath(x.Left) && IsPath(x.Right),
+
+			MethodCallExpression { Method: { IsSpecialName: true, Name: "get_Item" } } x =>
+				IsPath(x.Object) && x.Arguments.All(IsPath),
+
+			_ =>
+				false
 		};
 }

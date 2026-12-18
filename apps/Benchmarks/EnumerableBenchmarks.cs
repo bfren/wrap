@@ -15,6 +15,9 @@ public class EnumerableBenchmarks
 	private readonly List<Result<int>> results =
 		[.. Enumerable.Range(0, 1_000).Select(x => x % 2 == 0 ? R.Wrap(x) : R.Fail("Odd number."))];
 
+	private readonly List<int> numbers =
+		[.. Enumerable.Range(0, 1_000)];
+
 	[Benchmark]
 	public int MaybeMap() =>
 		maybes.Map(x => x + 1).Count();
@@ -58,5 +61,14 @@ public class EnumerableBenchmarks
 	[Benchmark]
 	public async Task<int> ResultAsyncPartition() =>
 		(await Task.FromResult<IEnumerable<Result<int>>>(results).PartitionAsync()).Values.Count();
+
+	// as loops these allocate at most the list's enumerator: a predicate that calls the key function boxed every key (#305)
+	[Benchmark]
+	public Maybe<int> MaxByOrNone() =>
+		numbers.MaxByOrNone(x => x);
+
+	[Benchmark]
+	public Maybe<int> MinByOrNone() =>
+		numbers.MinByOrNone(x => x);
 #endif
 }

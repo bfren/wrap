@@ -32,11 +32,15 @@ internal static partial class FailureDiagnostics
 			return [Diagnostic.Create(InvalidMethod, method.Locations.FirstOrDefault(), method.Name)];
 		}
 
-		// Generic methods would need every constraint copied exactly, and params would spread into the Failure args
+		// Generic methods would need every constraint copied exactly, the generated half of an extension method would need
+		// this as well, and params would spread into the Failure args
 		var unsupported = method switch
 		{
 			{ IsGenericMethod: true } =>
 				"type parameters",
+
+			{ IsExtensionMethod: true } =>
+				"a this parameter",
 
 			_ when method.Parameters.Any(p => p.IsParams) =>
 				"a params parameter",
