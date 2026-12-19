@@ -77,7 +77,7 @@ Wrap brings together projects I have been working on since 2019. It started with
 
 At the same time I was maintaining StrongId (v8.5 in November 2024) so entity IDs didn't have to be primitives. I realised how much `Result<T>`, `Maybe<T>` and `Id<T>` had in common and brought them together in one library: Wrap.
 
-Version 2 rebuilds the core types on the union types introduced in C# 15. Version 3 removes `Either`, which union types now cover, and the names marked obsolete in 2.x.
+Version 2 rebuilds the core types on the union types introduced in C# 15. Version 3 removes `Either`, which union types now cover, and renames or replaces many methods, mostly to match Rust.
 
 ## Licence
 
