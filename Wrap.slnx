@@ -49,7 +49,6 @@
     <File Path="docs/ids.md" />
     <File Path="docs/json-and-caching.md" />
     <File Path="docs/maybe-and-result.md" />
-    <File Path="docs/migration-v2.md" />
     <File Path="docs/migration-v3.md" />
     <File Path="docs/README.md" />
     <File Path="docs/testing.md" />

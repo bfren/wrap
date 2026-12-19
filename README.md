@@ -69,7 +69,7 @@ Wrap 2 and later target **.NET 11** and need C# 15, which comes with the .NET 11
 
 **On .NET 10, use Wrap 1.x.** Wrap 2 and later don't target .NET 10, because their union types need C# 15. Wrap 1.x supports .NET 8, 9, 10 and 11 without union types. It is in maintenance and gets fixes only.
 
-**Moving from Wrap 1.x?** Follow the [migration guide](https://github.com/bfren/wrap/blob/main/docs/migration-v2.md). **From 2.x to 3.0?** See [Moving from Wrap 2.x to 3.0](https://github.com/bfren/wrap/blob/main/docs/migration-v3.md).
+**Moving from Wrap 1.x?** Follow the [guide from the 2.0.0 release](https://github.com/bfren/wrap/blob/v2.0.0/docs/migration-v2.md) first, then the one for 3.0. **From 2.x to 3.0?** See [Moving from Wrap 2.x to 3.0](https://github.com/bfren/wrap/blob/main/docs/migration-v3.md).
 
 ## History
 
