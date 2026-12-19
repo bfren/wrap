@@ -1,6 +1,6 @@
 # Moving from Wrap 2.x to 3.0
 
-Wrap 3 removes every name marked `[Obsolete]` in 2.x, `Either`, `Iterate` and `MaybeJsonConverterFactory`, and renames `F.DefaultCulture` (see [Culture](#culture)). Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
+Wrap 3 removes every name marked `[Obsolete]` in 2.x, `Either`, `Iterate`, `MaybeJsonConverterFactory` and the `Wrap.Mvc` package, and renames `F.DefaultCulture` (see [Culture](#culture)). Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
 
 A library built against Wrap 2.x that calls one of these names must be rebuilt, or it throws `MissingMethodException` when the call runs.
 
@@ -26,7 +26,7 @@ A library built against Wrap 2.x that calls one of these names must be rebuilt, 
 | `Unsafe().Unwrap()` | `Unwrap()`, `Expect(message)` or `foreach` |
 | `Unsafe().UnwrapSingle(…)` | `Bind(x => x.SingleOrNone())` on a Maybe, or `Bind(x => x.SingleOrNone().ToResult(…))` on a Result, then `Unwrap()` |
 
-`M.ParseBool`, `M.ParseInt32` and the other parse functions for a single type are replaced by `M.Parse<T>`, so `M.ParseInt32(s)` becomes `M.Parse<int>(s)`. Each type now reads with its own default number styles, so `M.Parse<decimal>` and the MVC model binders accept a trailing sign such as `"1-"` and reject an exponent such as `"1e10"`. The date and time functions read as before, but now take a culture as a second argument, so CA1304 (Specify CultureInfo), which the `recommended` analysis level turns on, warns on each call that passes none. Pass `F.DisplayCulture` to keep reading as before, or turn the rule off with `dotnet_diagnostic.CA1304.severity = none`.
+`M.ParseBool`, `M.ParseInt32` and the other parse functions for a single type are replaced by `M.Parse<T>`, so `M.ParseInt32(s)` becomes `M.Parse<int>(s)`. Each type now reads with its own default number styles, so `M.Parse<decimal>` accepts a trailing sign such as `"1-"` and rejects an exponent such as `"1e10"`. The date and time functions read as before, but now take a culture as a second argument, so CA1304 (Specify CultureInfo), which the `recommended` analysis level turns on, warns on each call that passes none. Pass `F.DisplayCulture` to keep reading as before, or turn the rule off with `dotnet_diagnostic.CA1304.severity = none`.
 
 ## Either
 
@@ -66,16 +66,28 @@ The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)
 
 ## Culture
 
-`F.DefaultCulture` is now `F.DisplayCulture`, and it is only for text people read or type: `F.Format`, `ToString()`, `M.Parse…`, `TextBoxForMaybe`, `HiddenForMonad` and form values in the MVC binders. Rename it where you set it. There is no `[Obsolete]` alias in 2.x, so the compiler gives CS0117 rather than CS0618.
+`F.DefaultCulture` is now `F.DisplayCulture`, and it is only for text people read or type: `F.Format`, `ToString()` and `M.Parse…`. Rename it where you set it. There is no `[Obsolete]` alias in 2.x, so the compiler gives CS0117 rather than CS0618.
 
-Values a machine reads back now always use the invariant culture, whatever you set: typed IDs (`Parse`, `TryParse` and ASP.NET Core binding), `Wrap.Id.Dapper` reading database text, and route and query values in the MVC binders. With the default culture nothing changes. If you set your own culture, such as `de-DE`, an ID in a URL or the database is no longer read with it, so `"42.5"` is rejected rather than read as 425.
+Values a machine reads back now always use the invariant culture, whatever you set: typed IDs (`Parse`, `TryParse` and ASP.NET Core binding) and `Wrap.Id.Dapper` reading database text. With the default culture nothing changes. If you set your own culture, such as `de-DE`, an ID in a URL or the database is no longer read with it, so `"42.5"` is rejected rather than read as 425.
 
-## MVC binding
+## MVC
 
-`Maybe<T>` and typed IDs now bind a missing or empty value as `int?` and `string` do. Check any model property that has an initial value:
+The `Wrap.Mvc` package is removed. Remove any reference to it: `Wrap.Mvc` 2.x is built against Wrap 2.x, so it can fail at runtime with Wrap 3.0.
 
-- A `Maybe<T>` property keeps its initial value when the field is missing. It used to become `None`.
-- A typed ID property becomes `null` when the field is empty, which is a ModelState error if it isn't nullable. It used to keep its initial value.
+| `Wrap.Mvc` 2.x | Wrap 3.0 |
+|---|---|
+| `AddWrapModelBinders()`, for typed IDs | Delete it: MVC binds typed IDs itself |
+| Binding a `Maybe<T>` | Bind `int?`, `string?` and so on, then call `M.Wrap` |
+| Binding another `Monad` | Bind the value it holds, then wrap it: `Postcode.Wrap(value)` |
+| `HiddenForMonad(m => m.UserId)` | `Html.Hidden("UserId", Model.UserId.Value)` |
+| `TextBoxForMaybe`, `CheckBoxForMaybe` | MVC's own helpers, on the nullable property |
+| Your own binder based on `WrapModelBinder<TValue>` | Implement MVC's `IModelBinder` |
+
+**Find every `Maybe<T>` and `Monad` that isn't a typed ID in your action parameters and form models before you upgrade.** They still compile, but a `Maybe<T>` form property is always `None` and a `Monad` one is `null`, and ModelState stays valid, so the posted value is lost with no error. JSON bodies (`[FromBody]`) are not affected.
+
+Don't replace `HiddenForMonad` with `HiddenFor`: `HiddenFor(m => m.UserId)` writes `UserId { Value = 42 }`, and `HiddenFor(m => m.UserId.Value)` names the field `UserId.Value`. Neither binds back.
+
+A typed ID property is now `null` when its field is empty, which is a ModelState error if it isn't nullable. It used to keep its initial value.
 
 ## F.Format
 

@@ -14,7 +14,7 @@ string[] words = ["Ann", "Bobby", "1"];
 Result<int>[] results = [1, failure, 3];
 ```
 
-Hover over a method in your editor for the detail. JSON, MVC, caching and testing have their own pages, listed in the [README](README.md).
+Hover over a method in your editor for the detail. JSON, caching and testing have their own pages, listed in the [README](README.md).
 
 ## Creating values
 

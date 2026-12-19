@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- DocsExamples.cs uses WebApplication, as the MVC and JSON docs do -->
+    <!-- DocsExamples.cs uses WebApplication, as the ID and JSON docs do, and SmokeTests.cs runs an MVC app -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
@@ -17,7 +17,6 @@
     <PackageReference Include="Wrap" />
     <PackageReference Include="Wrap.Caching" />
     <PackageReference Include="Wrap.Id.Dapper" />
-    <PackageReference Include="Wrap.Mvc" />
     <PackageReference Include="Wrap.Testing" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>

@@ -1,4 +1,4 @@
-# JSON, MVC and caching
+# JSON and caching
 
 ## JSON
 
@@ -42,37 +42,7 @@ public sealed record class Product(ProductId Id, Maybe<string> Name);
 public partial class AppJsonContext : JsonSerializerContext;
 ```
 
-The rest of Wrap supports AOT too, apart from the MVC binders and the testing packages. `Wrap.Id.Dapper` needs Dapper.AOT (see [Using with Dapper.AOT](ids.md#using-with-dapperaot)).
-
-## MVC
-
-Add `Wrap.Mvc`, then register the model binders:
-
-```csharp
-builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.AddWrapModelBinders());
-```
-
-Now a `Maybe<T>` or a typed ID can be an action parameter or a model property:
-
-- An empty value binds as `None`, or as `null` for a typed ID.
-- A missing value isn't bound, as for `int?`: a parameter is `None` or `null`, and a property keeps its initial value.
-- An ID that isn't nullable (`UserId`, not `UserId?`) is required: an empty value is a ModelState error, and so is a missing one, unless the property has an initial value.
-- A value that doesn't parse is a ModelState error, so `[ApiController]` returns a 400.
-- MVC's own binders read `[FromBody]`, as JSON, and a typed ID with `[FromHeader]`. A `Maybe<T>` with `[FromHeader]` isn't supported: it is always `None`.
-- `Maybe<enum>` binds from a member name (`Monday`, `monday`) or a member's number. Any other number, or a list such as `Monday, Tuesday` on an enum without `[Flags]`, fails binding.
-- The binders don't support trimming or native AOT, as MVC itself doesn't.
-
-In views:
-
-```cshtml
-@Html.HiddenForMonad(m => m.UserId)
-@Html.TextBoxForMaybe(m => m.Nickname)
-@Html.CheckBoxForMaybe(m => m.Subscribed)
-```
-
-For a date, time or number input, pass its type: `@Html.TextBoxForMaybe(m => m.Born, new { type = "date" })`. The value is then written as HTML requires, such as `2026-04-03`, and read back the same way, whatever the culture.
-
-A checkbox always posts a value, so `CheckBoxForMaybe` binds as `Some(true)` or `Some(false)`, never `None`.
+The rest of Wrap supports AOT too, apart from the testing packages. `Wrap.Id.Dapper` needs Dapper.AOT (see [Using with Dapper.AOT](ids.md#using-with-dapperaot)).
 
 ## Caching
 

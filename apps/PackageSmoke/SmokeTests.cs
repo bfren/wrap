@@ -2,10 +2,15 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System.Globalization;
+using System.Net;
 using System.Text.Json;
 using Dapper;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Wrap;
 using Wrap.Caching;
@@ -24,6 +29,24 @@ namespace PackageSmoke;
 public sealed record class UserId : IntId<UserId>;
 
 public sealed record class User(UserId Id, string Name);
+
+public sealed record class BigId : ULongId<BigId>;
+
+[ApiController]
+public sealed class IdsController : ControllerBase
+{
+	[HttpGet("/route/{id}")]
+	public ulong Route(BigId id) =>
+		id.Value;
+
+	[HttpGet("/query")]
+	public int Query(UserId? id) =>
+		id?.Value ?? 0;
+
+	[HttpPost("/form")]
+	public int Form([FromForm] UserId id) =>
+		id.Value;
+}
 
 public static partial class Fails
 {
@@ -283,6 +306,29 @@ public class SmokeTests
 		Assert.True(UserId.TryParse("7", null, out var id));
 		Assert.Equal(7, id.Value);
 		Assert.False(UserId.TryParse("x", null, out _));
+	}
+
+	[Fact]
+	public async Task Mvc_Binds_Typed_Ids_With_No_Setup()
+	{
+		var token = TestContext.Current.CancellationToken;
+		var builder = WebApplication.CreateBuilder();
+		builder.Logging.ClearProviders();
+		builder.WebHost.UseUrls("http://127.0.0.1:0");
+		builder.Services.AddControllers();
+		await using var app = builder.Build();
+		app.MapControllers();
+		await app.StartAsync(token);
+		using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+
+		Assert.Equal("18446744073709551615", await client.GetStringAsync("/route/18446744073709551615", token));
+		Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/route/x", token)).StatusCode);
+		Assert.Equal("7", await client.GetStringAsync("/query?id=7", token));
+		Assert.Equal("0", await client.GetStringAsync("/query", token));
+
+		using var form = new FormUrlEncodedContent([KeyValuePair.Create("id", "7")]);
+		using var posted = await client.PostAsync("/form", form, token);
+		Assert.Equal("7", await posted.Content.ReadAsStringAsync(token));
 	}
 
 	[Fact]

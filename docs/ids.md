@@ -26,9 +26,11 @@ IDs implement `ISpanParsable`, so ASP.NET Core binds them from a route or query 
 app.MapGet("/users/{id}", (UserId id) => id.Value);
 ```
 
-- A value that doesn't parse gives a 400.
+- A value that doesn't parse gives a 400, or a ModelState error in an MVC controller without `[ApiController]`.
 - Declare the parameter as `UserId?` to make it optional: a missing value binds as `null`.
 - Values are read with the invariant culture, whatever culture ASP.NET Core passes in or the app sets in `F.DisplayCulture`.
+- MVC binds IDs in forms too, including in models and lists. In a view, write the ID's value under the ID's own name: `@Html.Hidden("UserId", Model.UserId.Value)`. `HiddenFor(m => m.UserId)` writes `UserId { Value = 42 }`, which doesn't bind back.
+- Only IDs bind this way. For a `Maybe<T>`, or another `Monad`, bind the value it holds, such as `int?`, then call `M.Wrap` or the type's own `Wrap`.
 - `UserId.Parse("42", null)` and `UserId.TryParse(input, null, out var id)` work anywhere else, and take a `string` or a `ReadOnlySpan<char>`.
 
 ## Dapper
@@ -65,6 +67,6 @@ var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users WHERE 
 
 ## JSON
 
-With the Wrap converters (see [JSON](json-mvc-caching.md#json)), an ID is written as its value, `42`, and can be a dictionary key.
+With the Wrap converters (see [JSON](json-and-caching.md#json)), an ID is written as its value, `42`, and can be a dictionary key.
 
-Next: [JSON, MVC and caching](json-mvc-caching.md).
+Next: [JSON and caching](json-and-caching.md).

@@ -45,7 +45,6 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 ## Culture and formatting
 
 - **`F.DisplayCulture` is only for text people read or type**: values a machine reads back use the invariant culture, so an app's locale can't turn the database text `"42.5"` into ID 425. The rule is in CLAUDE.md (#232).
-- **`HiddenForMonad` writes dates and times in the display culture's default format**, so it can drop seconds or fractions of a second, as MVC's own `HiddenFor` does for a `TimeOnly` (#232).
 - **The default culture is built by Wrap, not loaded from the operating system**: loading en-GB threw with `InvariantGlobalization`, and ICU's data changes between versions. `DisplayCulture_Tests` pins the formats (#175).
 - **`F.Format` looks up named placeholders on the static type `T`**, not the runtime type: that is what makes the lookup trim-safe without consumers registering types (#121).
 - **`F.Format` reads placeholder numbers with the invariant culture**: `{0}` is structure, not text people read (#277).
@@ -57,8 +56,9 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **`Maybe<T>` is marked `[JsonConverter(typeof(MaybeJsonConverter<>))]`**, so it needs no registration and works with native AOT: System.Text.Json's own union handling writes `{"Value":42}` and can't read it back. Typed IDs need `AddWrapConverters`, or a closed `MonadJsonConverter<TMonad, TValue>` for AOT (#164).
 - **The converters detect empty input by matching English exception text**: a reader passed in directly starts at `JsonTokenType.None` even when it holds valid JSON, so there is no cleaner test (#121).
 
-## MVC
+## ASP.NET Core
 
+- **`Wrap.Mvc` was removed in 3.0**: MVC binds typed IDs itself, and the rest of the package took more fixes than it was worth, as a binding mistake often gives a wrong value with no error. It stays in 1.x (#318).
 - **Typed IDs implement `ISpanParsable<TId>`**, so ASP.NET Core binds them from a route or query string in Minimal APIs, native AOT included, and MVC. They read with the invariant culture whatever the provider passed in (#186, #232).
 - **`Maybe<T>` doesn't implement `IParsable`**: under AOT it could only parse a fixed list of types, and Minimal APIs already bind `int?`, which `M.Wrap` turns into a `Maybe` (#186).
 
@@ -80,7 +80,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **`main`'s CHANGELOG lists every release, 1.x included.** After each 1.x release, copy its entry from the `v1` branch to `main` in a separate commit, in version order, with its compare link (#160).
 - **No PublicApiAnalyzers**: package validation against the last release catches breaking changes, and additions are reviewed in the source diff (#180).
 - **The packed packages are tested by the `Package smoke test` workflow** (`apps/PackageSmoke/run.sh`), which catches packaging mistakes and APIs that only work through `InternalsVisibleTo`. Its copy of the docs examples (`DocsExamples.cs`) is kept by hand: pulling them out of the Markdown would mean writing every example to compile on its own (#158).
-- **The same workflow publishes `apps/AotSmoke` with native AOT** against those packages, with warnings as errors and every `IsAotCompatible` assembly rooted, so ILC compiles every method, not only those the app calls: the analyzers can miss a warning, and a consumer's publish would name only the assembly. All eight assemblies are rooted in one app, `Wrap.Mvc` included: rooting a member marked `[RequiresUnreferencedCode]` gives no warning, only an unannotated caller does (#296).
+- **The same workflow publishes `apps/AotSmoke` with native AOT** against those packages, with warnings as errors and every `IsAotCompatible` assembly rooted, so ILC compiles every method, not only those the app calls: the analyzers can miss a warning, and a consumer's publish would name only the assembly. All seven assemblies are rooted in one app: rooting a member marked `[RequiresUnreferencedCode]` gives no warning, only an unannotated caller does (#296).
 
 ## Never checked
 

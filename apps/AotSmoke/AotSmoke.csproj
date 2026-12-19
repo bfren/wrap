@@ -10,10 +10,11 @@
   <ItemGroup>
     <!-- a concrete IDbDataParameter for the Id.Dapper check -->
     <PackageReference Include="Microsoft.Data.Sqlite" />
+    <!-- a concrete MemoryCache for the WrapCache check -->
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
     <PackageReference Include="Wrap" />
     <PackageReference Include="Wrap.Caching" />
     <PackageReference Include="Wrap.Id.Dapper" />
-    <PackageReference Include="Wrap.Mvc" />
   </ItemGroup>
 
   <!-- every packed assembly marked IsAotCompatible, so ILC compiles all their code, not only what Program.cs calls -->
@@ -24,7 +25,6 @@
     <TrimmerRootAssembly Include="Wrap.Id" />
     <TrimmerRootAssembly Include="Wrap.Id.Dapper" />
     <TrimmerRootAssembly Include="Wrap.Maybe" />
-    <TrimmerRootAssembly Include="Wrap.Mvc" />
     <TrimmerRootAssembly Include="Wrap.Result" />
   </ItemGroup>
 

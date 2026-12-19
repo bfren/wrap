@@ -8,7 +8,7 @@ Wrap 2 and later need .NET 11. Add the `Wrap` package, which has everything exce
 dotnet add package Wrap
 ```
 
-Add `Wrap.Mvc`, `Wrap.Caching`, `Wrap.Id.Dapper` or `Wrap.Testing` when you need them.
+Add `Wrap.Caching`, `Wrap.Id.Dapper` or `Wrap.Testing` when you need them.
 
 ## Usings
 
@@ -45,7 +45,7 @@ Wrap formats and parses text that people read or type with `F.DisplayCulture`, n
 F.DisplayCulture = CultureInfo.GetCultureInfo("en-US");
 ```
 
-In a web app, set ASP.NET Core's culture to match, so MVC's own fields read and write dates and numbers as Wrap's do:
+In a web app, set ASP.NET Core's culture to match, so MVC's fields read and write dates and numbers as Wrap does:
 
 ```csharp
 CultureInfo.DefaultThreadCurrentCulture = F.DisplayCulture;
@@ -53,6 +53,6 @@ CultureInfo.DefaultThreadCurrentCulture = F.DisplayCulture;
 
 This also changes any text your own code formats without naming a culture, such as a date in a CSV export. Request localization, if you use it, overrides it.
 
-Values a machine reads back, such as typed IDs, database text and route or query values, always use the invariant culture, whatever you set here.
+Values a machine reads back, such as typed IDs and database text, always use the invariant culture, whatever you set here.
 
 Next: [Maybe and Result](maybe-and-result.md).

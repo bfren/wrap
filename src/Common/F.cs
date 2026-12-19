@@ -17,14 +17,13 @@ public static partial class F
 	/// <remarks>
 	/// <para>
 	/// This is one setting for the whole process, not per request or per thread. Set it once at startup to the culture
-	/// your app expects: for example, the MVC model binders use it to parse dates and numbers in forms for every
+	/// your app expects: for example, the <c>M.Parse*</c> functions use it to parse dates and numbers for every
 	/// client, so with the default <c>03/04/2026</c> is read as 3 April.
 	/// </para>
 	/// <para>
-	/// It is used by <c>F.Format</c>, by <c>ToString()</c> on monads, <c>Some</c> and <c>Ok</c>, by the
-	/// <c>M.Parse*</c> functions, and in MVC by <c>TextBoxForMaybe</c>, <c>HiddenForMonad</c> and the model binders
-	/// for form values. Values a machine reads back always use <see cref="CultureInfo.InvariantCulture"/>, whatever
-	/// this is set to: typed IDs, database text read by <c>Wrap.Id.Dapper</c>, and route and query values (#232).
+	/// It is used by <c>F.Format</c>, by <c>ToString()</c> on monads, <c>Some</c> and <c>Ok</c>, and by the
+	/// <c>M.Parse*</c> functions. Values a machine reads back always use <see cref="CultureInfo.InvariantCulture"/>,
+	/// whatever this is set to: typed IDs, and database text read by <c>Wrap.Id.Dapper</c> (#232).
 	/// </para>
 	/// <para>
 	/// The default is not the operating system's en-GB (<c>CultureInfo.GetCultureInfo("en-GB")</c>): it is the
