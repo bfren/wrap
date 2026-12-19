@@ -47,7 +47,7 @@
     <File Path="docs/decisions.md" />
     <File Path="docs/getting-started.md" />
     <File Path="docs/ids.md" />
-    <File Path="docs/json-mvc-caching.md" />
+    <File Path="docs/json-and-caching.md" />
     <File Path="docs/maybe-and-result.md" />
     <File Path="docs/migration-v2.md" />
     <File Path="docs/migration-v3.md" />

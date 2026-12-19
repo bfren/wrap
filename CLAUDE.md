@@ -18,7 +18,7 @@ Wrap 2.x and later target **.NET 11 only** (`net11.0`), because it is built on C
 
 ### Culture
 
-`F.DisplayCulture` is for text people read or type: `F.Format`, monad `ToString()`, `M.Parse*`, the MVC HTML helpers and form values in the model binders. Values a machine reads back use `CultureInfo.InvariantCulture`: typed IDs, Id.Dapper reading database text, and route and query values, which the binders read with the culture ASP.NET Core gives each value (#232). HTML input values must read back the way the model binders read them. The `[Failure]` generator is the exception: it runs in the compiler, where `F` doesn't exist.
+`F.DisplayCulture` is for text people read or type: `F.Format`, monad `ToString()` and `M.Parse*`. Values a machine reads back use `CultureInfo.InvariantCulture`: typed IDs, including when ASP.NET Core binds them, and Id.Dapper reading database text (#232). The `[Failure]` generator is the exception: it runs in the compiler, where `F` doesn't exist.
 
 Assume apps set `CurrentCulture` to match `F.DisplayCulture`, as `docs/getting-started.md` recommends. A problem that only occurs when they don't match is not a finding. Nor is a placeholder form that `F.Format` documents as unsupported, such as alignment.
 

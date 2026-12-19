@@ -12,7 +12,7 @@ Wrap gives C# three types that make missing values and failures part of the type
 2. [Maybe and Result](maybe-and-result.md): creating values, reading them, and what a `Failure` holds.
 3. [Chaining](chaining.md): `Map`, `Bind`, `Filter`, `Match`, LINQ and async.
 4. [Typed IDs](ids.md): defining IDs, and using them with Dapper and JSON.
-5. [JSON, MVC and caching](json-mvc-caching.md).
+5. [JSON and caching](json-and-caching.md).
 6. [Testing](testing.md): assertions for xunit v3.
 7. [Cheat sheet](cheat-sheet.md): every method for `Maybe`, `Result` and typed IDs, each with an example.
 

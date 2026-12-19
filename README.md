@@ -47,7 +47,6 @@ Read the [documentation](https://github.com/bfren/wrap/blob/main/docs/README.md)
 | Package | Contents |
 |---|---|
 | [`Wrap`](https://www.nuget.org/packages/wrap/) | Everything: the types plus all extension methods (`Bind`, `Map`, `Match`, LINQ, async, JSON converters). Start here. |
-| `Wrap.Mvc` | ASP.NET Core MVC model binding for Wrap types. |
 | `Wrap.Caching` | Caching built on `IMemoryCache` that uses Wrap types. |
 | `Wrap.Id.Dapper` | Dapper type handlers for strongly typed IDs. |
 | `Wrap.Testing` | Helpers for unit tests (`AssertSome`, `AssertOk`, `AssertFailure`, value generators). |
