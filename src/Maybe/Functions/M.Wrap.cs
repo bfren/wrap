@@ -17,7 +17,7 @@ public static partial class M
 	/// <returns>
 	/// <see cref="Some{T}"/> holding <paramref name="value"/> if it is not <see langword="null"/>, otherwise <see cref="Wrap.None"/>.
 	/// </returns>
-	public static Maybe<T> Wrap<T>(T value) =>
+	public static Maybe<T> Wrap<T>(T? value) =>
 		value switch
 		{
 			T =>

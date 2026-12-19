@@ -14,7 +14,7 @@ public readonly partial struct Maybe<T>
 	/// </remarks>
 	/// <param name="value">Value to wrap.</param>
 	/// <returns><see cref="Some{T}"/> if <paramref name="value"/> is not <see langword="null"/>, otherwise <see cref="None"/>.</returns>
-	public static implicit operator Maybe<T>(T value) =>
+	public static implicit operator Maybe<T>(T? value) =>
 		M.Wrap(value);
 
 	/// <summary>
