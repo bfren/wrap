@@ -42,5 +42,6 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 ## Release and CI
 
 - **Wrap 2.x and later target .NET 11 only**, because they are built on C# 15 union types. 1.x lives on the `v1` branch and gets fixes only. Also targeting `net10.0` worked with PolySharp but was not merged: consumers would need the .NET 11 SDK and C# 15 on .NET 10, which Microsoft doesn't support, and both reach end of support in November 2028. Point .NET 10 users to 1.x (#142).
+- **2.x gets no more releases**: 3.0 replaces it, so the 3.0 guide says to upgrade and then fix the compiler errors, not to clear `[Obsolete]` warnings on a 2.1 first. The 1.x to 2.0 guide was removed rather than maintained: the READMEs link to the copy at the `v2.0.0` tag (#336).
 - **`main`'s CHANGELOG lists every release, 1.x included.** After each 1.x release, copy its entry from the `v1` branch to `main` in a separate commit, in version order, with its compare link (#160).
 - **No PublicApiAnalyzers**: package validation against the last release catches breaking changes, and additions are reviewed in the source diff (#180).
