@@ -128,6 +128,20 @@ public class Format_Forms_Tests
 		Assert.Null(args[1]);
 	}
 
+	// Array.CopyTo throws for an array with more than one dimension (#319)
+	[Fact]
+	public void Multi_Dimensional_Array_Source__Uses_Values_Row_By_Row()
+	{
+		// Arrange
+		var source = new[,] { { 1, 2 }, { 3, 4 } };
+
+		// Act
+		var result = F.Format("{0}, {1}, {2} and {3}", source);
+
+		// Assert
+		Assert.Equal("1, 2, 3 and 4", result);
+	}
+
 	[Theory]
 	[InlineData("{0} is bad")]
 	[InlineData("{A} is bad")]
