@@ -18,6 +18,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **No `Validation` type**: run rules that each return the same `Result<T>` and call `Failures()` or `Partition()`, rather than double the API for the rarer case (#181).
 - **No `Flatten()`, `Zip` or `ValueTask` forms**: `Bind(x => x)` and LINQ query syntax already do the first two, and `ValueTask` overloads would be ambiguous for `async` lambdas (#274).
 - **Async callbacks take no `CancellationToken`**: it would double every `…Async` family. Capture the token in the lambda (#274).
+- **Only `M.Wrap` and the implicit conversions turn a nullable value into a `Maybe` of the non-null type.** Every other method keeps the `T` it is given, so `Map(x => x.Nick)` on a `string?` gives a `Maybe<string?>`. Some could drop the `?`, but `MapAsync`, `GetValueOrNone` and others can't without warnings for callers that have no nulls, so you would have to remember which (#332).
 
 ## API names
 
