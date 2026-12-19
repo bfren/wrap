@@ -67,7 +67,7 @@
   "Benchmarks.ResultBenchmarks.Chain": 0,
   "Benchmarks.ResultBenchmarks.Fail": 64,
   "Benchmarks.ResultBenchmarks.FailureToStringNamed": 256,
-  "Benchmarks.ResultBenchmarks.FailureToStringNumbered": 136,
+  "Benchmarks.ResultBenchmarks.FailureToStringNumbered": 104,
   "Benchmarks.ResultBenchmarks.Linq": 0,
   "Benchmarks.ResultBenchmarks.Map": 0,
   "Benchmarks.ResultBenchmarks.MatchFailure": 0,
