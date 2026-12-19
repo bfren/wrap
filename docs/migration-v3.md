@@ -1,8 +1,12 @@
 # Moving from Wrap 2.x to 3.0
 
-Wrap 3 removes every name marked `[Obsolete]` in 2.x, `Either`, `Iterate`, `MaybeJsonConverterFactory` and the `Wrap.Mvc` package, and renames `F.DefaultCulture` (see [Culture](#culture)). Before you upgrade, build against Wrap 2.x and fix each CS0618 warning: the warning names the replacement, and the table below lists them all. Then upgrade every Wrap package to 3.0 together.
+Remove any reference to `Wrap.Either`, `Wrap.Either.Testing` and `Wrap.Mvc`, which 3.0 doesn't have, and upgrade every other Wrap package to 3.0 together. If you use `Wrap.Mvc`, read [MVC](#mvc) first: some of it needs doing before you upgrade.
 
-A library built against Wrap 2.x that calls one of these names must be rebuilt, or it throws `MissingMethodException` when the call runs.
+Then build. Each name that 3.0 removes or renames gives a compiler error, and the sections below say what to write instead. Wrap 2.x gives no warning about them and doesn't have many of the new names, so make these changes after you upgrade.
+
+Some changes compile but behave differently, so read [Async callbacks](#async-callbacks), [Lists](#lists-of-maybe-and-result), [JSON](#json), [Caching](#caching), [Culture](#culture), [MVC](#mvc) and [F.Format](#fformat) even when your build is clean.
+
+A library built against Wrap 2.x that calls one of the removed names must be rebuilt, or it throws `MissingMethodException` when the call runs.
 
 `Wrap.Id` no longer depends on `Wrap.Maybe`. If your project got `Wrap.Maybe` only through `Wrap.Id` or `Wrap.Id.Testing`, add a reference to it, or the compiler can't find `Maybe<T>`. Nothing changes if you use the `Wrap` package.
 
@@ -62,7 +66,7 @@ The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)
 
 `FilterMap(f)` with one callback is not removed: it runs `f`, which returns a `Maybe`, on any list.
 
-`Iterate` and `IterateAsync` are removed too. They were not marked `[Obsolete]` in 2.x, so the compiler gives CS1061 rather than CS0618. Loop over the values instead: `maybes.Iterate(f)` becomes `foreach (var x in maybes.Values()) f(x);`, and on a task, `foreach (var x in await task.ValuesAsync()) await f(x);`.
+`Iterate` and `IterateAsync` are removed too. Loop over the values instead: `maybes.Iterate(f)` becomes `foreach (var x in maybes.Values()) f(x);`, and on a task, `foreach (var x in await task.ValuesAsync()) await f(x);`.
 
 On a `Task` of a list, `MapAsync` and `BindAsync` with a sync callback now return a finished list: the callback runs once on every item before the task completes, where it used to run each time the list was read.
 
@@ -78,7 +82,7 @@ A `WrapCache` entry stored without options now expires one hour after it is stor
 
 ## Culture
 
-`F.DefaultCulture` is now `F.DisplayCulture`, and it is only for text people read or type: `F.Format`, `ToString()` and `M.Parse…`. Rename it where you set it. There is no `[Obsolete]` alias in 2.x, so the compiler gives CS0117 rather than CS0618.
+`F.DefaultCulture` is now `F.DisplayCulture`, and it is only for text people read or type: `F.Format`, `ToString()` and `M.Parse…`. Rename it where you set it: the compiler gives CS0117 until you do.
 
 Values a machine reads back now always use the invariant culture, whatever you set: typed IDs (`Parse`, `TryParse` and ASP.NET Core binding) and `Wrap.Id.Dapper` reading database text. With the default culture nothing changes. If you set your own culture, such as `de-DE`, an ID in a URL or the database is no longer read with it, so `"42.5"` is rejected rather than read as 425.
 

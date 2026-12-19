@@ -55,7 +55,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 
 ### Removed
 
-- **Breaking:** the names marked `[Obsolete]` in 2.x are removed. Fix the CS0618 warnings on 2.x before you upgrade, and rebuild any library that was built against 2.x: the [migration guide](docs/migration-v3.md) lists each replacement (#176, #182).
+- **Breaking:** `If`, `IfNot`, `MapIf`, `BindIf`, `MatchIf`, `IfSome`, `IfNone`, `IfOk`, `IfFailed`, `Unsafe()`, `Unwrap` with a fallback, and `Filter`, `FilterMap(fTest, f)` and `FilterBind` on lists are removed. Upgrade, then fix the compiler errors with the [migration guide](docs/migration-v3.md), which lists each replacement, and rebuild any library that was built against 2.x (#176, #182).
 - **Breaking:** `Either<TLeft, TRight>` and everything that came with it, including the `Wrap.Either` packages, are removed. Declare a C# union of your own two cases instead ([more](docs/migration-v3.md#either)) (#183).
 - **Breaking:** `M.ParseBool`, `M.ParseChar`, `M.ParseGuid` and the parse functions for each number type are removed. Use `M.Parse<T>`, so `M.ParseInt32(s)` becomes `M.Parse<int>(s)` (#247).
 - **Breaking:** `Iterate` and `IterateAsync` on lists of `Maybe` and `Result` are removed. Use `foreach (var x in list.Values()) f(x);` (#271).
