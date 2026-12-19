@@ -39,6 +39,7 @@ public interface IWrapCache<TKey>
 	/// <remarks>
 	/// Without options the entry expires one hour after it is stored, and has a <see cref="MemoryCacheEntryOptions.Size"/>
 	/// of 1, so a <c>MemoryCacheOptions.SizeLimit</c> on the <see cref="IMemoryCache"/> works as a maximum number of entries.
+	/// If that limit leaves no room for the entry, it is not stored and nothing is thrown.
 	/// </remarks>
 	/// <typeparam name="TValue">Value type.</typeparam>
 	/// <param name="key">Entry key.</param>
@@ -57,6 +58,7 @@ public interface IWrapCache<TKey>
 	/// <remarks>
 	/// Without options the entry expires one hour after it is stored, and has a <see cref="MemoryCacheEntryOptions.Size"/>
 	/// of 1, so a <c>MemoryCacheOptions.SizeLimit</c> on the <see cref="IMemoryCache"/> works as a maximum number of entries.
+	/// If that limit leaves no room for the entry, it is not stored and nothing is thrown.
 	/// </remarks>
 	/// <typeparam name="TValue">Value type.</typeparam>
 	/// <param name="key">Entry key.</param>
@@ -91,6 +93,8 @@ public interface IWrapCache<TKey>
 	/// <para>
 	/// Without options the entry expires one hour after it is stored, and has a <see cref="MemoryCacheEntryOptions.Size"/>
 	/// of 1, so a <c>MemoryCacheOptions.SizeLimit</c> on the <see cref="IMemoryCache"/> works as a maximum number of entries.
+	/// If that limit leaves no room for the entry, the value is returned but not stored, so the next call runs
+	/// <paramref name="valueFactory"/> again.
 	/// </para>
 	/// </remarks>
 	/// <typeparam name="TValue">Value type.</typeparam>
@@ -100,7 +104,7 @@ public interface IWrapCache<TKey>
 	/// <returns>
 	/// <see cref="Ok{T}"/> with the cached or created value, or a <see cref="Failure"/> if <paramref name="key"/> is
 	/// <see langword="null"/>, the entry is not a <typeparamref name="TValue"/>, <paramref name="valueFactory"/>
-	/// fails, throws or returns <see langword="null"/>, or the value cannot be stored (for example because
+	/// fails, throws or returns <see langword="null"/>, or storing the value throws (for example because
 	/// <paramref name="options"/> does not set a size the <see cref="IMemoryCache"/> requires).
 	/// </returns>
 	Result<TValue> GetOrCreate<TValue>(TKey key, Func<Result<TValue>> valueFactory, MemoryCacheEntryOptions options);
