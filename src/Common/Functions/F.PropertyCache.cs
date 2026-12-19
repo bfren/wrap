@@ -10,6 +10,8 @@ namespace Wrap;
 
 public static partial class F
 {
+	// reads the static type T, not the runtime type, so the trimmer keeps the properties without apps registering
+	// their types (#121)
 	private static class PropertyCache<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>
 	{
 		private static readonly ConcurrentDictionary<string, PropertyInfo?> Cache =

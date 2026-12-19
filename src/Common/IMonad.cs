@@ -31,6 +31,7 @@ public interface IMonad<T> : IMonad
 	/// <remarks>
 	/// Read through <see cref="IMonad"/>, a <see langword="null"/> value is returned as a new <see cref="object"/>.
 	/// </remarks>
+	// init, because generic code sets it through the interface: new TMonad { Value = … } (#146)
 	new T Value { get; init; }
 
 	object IMonad.Value =>

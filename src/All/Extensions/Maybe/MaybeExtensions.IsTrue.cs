@@ -12,6 +12,7 @@ public static partial class MaybeExtensions
 	/// </summary>
 	/// <param name="this">Maybe object.</param>
 	/// <returns><see langword="true"/> if <paramref name="this"/> holds <see langword="true"/>; <see langword="false"/> if it holds <see langword="false"/> or is <see cref="None"/>.</returns>
+	// kept, with IsFalse, because it reads better than IsSomeAnd(x => x) (#274)
 	public static bool IsTrue(this Maybe<bool> @this) =>
 		@this is Some<bool>(true);
 

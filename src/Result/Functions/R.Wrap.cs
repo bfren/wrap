@@ -9,6 +9,7 @@ public static partial class R
 	/// Return an <see cref="Ok{T}"/> result holding <see langword="true"/>.
 	/// </summary>
 	/// <returns>An <see cref="Ok{T}"/> result holding <see langword="true"/>.</returns>
+	// not a Result<Unit>: that would add a type, and break every caller (#146)
 	public static Result<bool> Ok() =>
 		Wrap(true);
 

@@ -29,7 +29,8 @@ public static partial class F
 	private static bool IsPlaceholder(ReadOnlySpan<char> match) =>
 		(match.Length - match.TrimStart('{').Length) % 2 == 1;
 
-	// '@' marks an object format in Serilog, and is not part of the number
+	// '@' marks an object format in Serilog, and is not part of the number. The number is read with the invariant
+	// culture, not DisplayCulture, because {0} is part of the template, not text people read (#277)
 	private static bool IsNumbered(ReadOnlySpan<char> match)
 	{
 		var template = match.TrimStart('{').TrimStart('@');

@@ -17,7 +17,11 @@
     <PackageReference Include="Wrap.Id.Dapper" />
   </ItemGroup>
 
-  <!-- every packed assembly marked IsAotCompatible, so ILC compiles all their code, not only what Program.cs calls -->
+  <!--
+    every packed assembly marked IsAotCompatible, so ILC compiles all their code, not only what Program.cs calls: the
+    analyzers can miss a warning. One app is enough, as rooting a member marked [RequiresUnreferencedCode] gives no
+    warning: only a caller without the attribute does (#296)
+  -->
   <ItemGroup>
     <TrimmerRootAssembly Include="Wrap" />
     <TrimmerRootAssembly Include="Wrap.Caching" />

@@ -65,7 +65,9 @@ public sealed class MaybeJsonConverter<T> : JsonConverter<Maybe<T>>
 		}
 		catch (Exception e)
 		{
-			// Empty input has no exception type of its own, so match the serialiser's message: it means no value, not invalid JSON
+			// Empty input has no exception type of its own, so match the serialiser's message: it means no value, not
+			// invalid JSON. Checking for JsonTokenType.None first wouldn't work, because a reader passed in directly
+			// starts there even when it holds valid JSON (#121)
 			if (e.Message.StartsWith("The input does not contain any JSON tokens.", StringComparison.OrdinalIgnoreCase))
 			{
 				throw new NullMaybeValueException();

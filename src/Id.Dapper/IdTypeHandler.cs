@@ -13,6 +13,8 @@ namespace Wrap.Dapper;
 /// </summary>
 /// <typeparam name="TId">ID implementation type.</typeparam>
 /// <typeparam name="TIdValue">ID value type.</typeparam>
+// works with Dapper.AOT as it is: a native DbValueHandler<T> would only save a box per value, for a second package and
+// a second copy of the parse rules (#196)
 public abstract class IdTypeHandler<TId, TIdValue> : SqlMapper.TypeHandler<TId>
 	where TId : Id<TId, TIdValue>, new()
 	where TIdValue : struct

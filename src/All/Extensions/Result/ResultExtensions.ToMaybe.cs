@@ -91,8 +91,8 @@ public static partial class ResultExtensions
 
 	#region Replacing the Failure
 
-	// only on Task<Result<T>>, as before this release: a T converts to Maybe<T>, so on a Result<string> a logging lambda that
-	// returns a string (f => Log(f), or async f => await LogAsync(f)) would pick a replacing overload and give Some, not None
+	// only on Task<Result<T>>: a T converts to Maybe<T>, so on a Result<string> a logging lambda that returns a string
+	// (f => Log(f), or async f => await LogAsync(f)) would pick a replacing overload and give Some, not None (#147)
 
 	/// <summary>
 	/// Convert a <see cref="Result{T}"/> to a <see cref="Maybe{T}"/>, using <paramref name="fFail"/> when it is a <see cref="Failure"/>.
