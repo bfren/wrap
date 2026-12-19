@@ -37,19 +37,35 @@ public class ImplicitOperator_Tests
 		}
 	}
 
-	public class With_Null
+	// these check the annotation as well as the result: if the operator stops accepting null, act() gives a
+	// nullability warning, which fails CI (#332)
+	public class With_Nullable_Reference
 	{
 		[Fact]
-		public void Returns_None()
+		public void Null_Returns_None()
 		{
 			// Arrange
-			static Maybe<string> act() => (string)null!;
+			static Maybe<string> act(string? value) => value;
 
 			// Act
-			var result = act();
+			var result = act(null);
 
 			// Assert
 			result.AssertNone();
+		}
+
+		[Fact]
+		public void Value_Returns_Some_With_Value()
+		{
+			// Arrange
+			static Maybe<string> act(string? value) => value;
+			var value = Rnd.Str;
+
+			// Act
+			var result = act(value);
+
+			// Assert
+			result.AssertSome(value);
 		}
 	}
 
