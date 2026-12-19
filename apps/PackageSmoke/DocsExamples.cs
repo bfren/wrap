@@ -2,7 +2,8 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 // A copy of every C# example in docs/*.md, pasted as written, so a change to the API that breaks an example fails CI.
-// When you change an example in docs/, change it here too. The members around them only give them something to call.
+// When you change an example in docs/, change it here too: reading them from the Markdown would mean writing every
+// example to compile on its own (#158). The members around them only give them something to call.
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -12,7 +13,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using PackageSmoke.Docs; // for the [module: TypeHandler] examples, which sit outside the namespace
-using Wrap;            // the types, and the M, R and E functions
+using Wrap;            // the types, and the M and R functions
 using Wrap.Caching;
 using Wrap.Dapper;
 using Wrap.Extensions; // Map, Bind, Match and the other methods

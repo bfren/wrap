@@ -34,6 +34,7 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	/// <summary>
 	/// The wrapped value - only meaningful when <see cref="isOk"/> is <see langword="true"/>.
 	/// </summary>
+	// read with '!', not marked [AllowNull]: that would let an Ok store null without a warning (#277)
 	private readonly T? okValue;
 
 	/// <summary>

@@ -31,6 +31,8 @@ namespace Wrap;
 /// </remarks>
 /// <typeparam name="T">Some value type.</typeparam>
 [Union]
+// on the type, so it needs no registration and works with native AOT: System.Text.Json's own union handling writes
+// {"Value":42}, and can't read it back (#164)
 [JsonConverter(typeof(MaybeJsonConverter<>))]
 public readonly partial struct Maybe<T> : IEquatable<Maybe<T>>
 {
@@ -47,6 +49,7 @@ public readonly partial struct Maybe<T> : IEquatable<Maybe<T>>
 	/// <summary>
 	/// The wrapped value - only meaningful when <see cref="isSome"/> is <see langword="true"/>.
 	/// </summary>
+	// read with '!', not marked [AllowNull]: that would let a Some store null without a warning (#277)
 	private readonly T? someValue;
 
 	/// <summary>
@@ -82,7 +85,7 @@ public readonly partial struct Maybe<T> : IEquatable<Maybe<T>>
 	public Maybe(Some<T> some)
 	{
 		// keep this null check as an if: in a branch the JIT drops the box for a struct T even in Tier-0 code,
-		// but as a bool value ('isSome = x is not null') Tier-0 code boxes T and allocates on every call
+		// but as a bool value ('isSome = x is not null') Tier-0 code boxes T and allocates on every call (#235)
 		if (some.Value is not null)
 		{
 			(someValue, isSome) = (some.Value, true);

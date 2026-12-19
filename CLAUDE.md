@@ -4,7 +4,7 @@
 
 **Wrap** is a functional monad library for .NET (`Maybe<T>`, `Result<T>`, typed IDs, caching), published on [NuGet](https://www.nuget.org/packages/wrap/).
 
-Work still to do is in GitHub issues, grouped by milestone. The design decisions to keep, and what has never been checked, are in `docs/decisions.md`. Read it before reopening a decision. When an issue settles a decision, add an entry there: the outcome, one sentence of why and the issue or PR link, which holds the rest of the reasoning.
+Work still to do is in GitHub issues, grouped by milestone. What was left out or removed on purpose, and choices across the whole project, are in `docs/decisions.md`, the design doc. Read it before reopening a decision.
 
 ## Shared rules
 

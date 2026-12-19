@@ -30,6 +30,8 @@ public static partial class ResultExtensions
 	/// <see cref="Failure"/> if the list is empty, has more than one item or does not hold <typeparamref name="TSingle"/>
 	/// items, or if the only item is <see langword="null"/>.
 	/// </returns>
+	// internal, as the public form is 'result.GetSingle(x => x.Value<int>())': it infers T, and checks at compile time
+	// that the list holds TSingle (#147)
 	internal static Result<TSingle> GetSingle<T, TSingle>(this Result<T> @this, R.ErrorHandler? onError)
 		where T : IEnumerable =>
 		@this switch

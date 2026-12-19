@@ -47,7 +47,7 @@ public sealed class MonadJsonConverter<TMonad, TValue> : JsonConverter<TMonad>
 		}
 		catch (Exception e)
 		{
-			// Empty input has no exception type of its own, so match the serialiser's message: it means no value, not invalid JSON
+			// Empty input has no exception type of its own, so match the serialiser's message (see MaybeJsonConverter)
 			if (e.Message.StartsWith("The input does not contain any JSON tokens.", StringComparison.OrdinalIgnoreCase))
 			{
 				throw new NullMonadValueException();

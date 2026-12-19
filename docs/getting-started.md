@@ -13,7 +13,7 @@ Add `Wrap.Caching`, `Wrap.Id.Dapper` or `Wrap.Testing` when you need them.
 ## Usings
 
 ```csharp
-using Wrap;            // the types, and the M, R and E functions
+using Wrap;            // the types, and the M and R functions
 using Wrap.Extensions; // Map, Bind, Match and the other methods
 using Wrap.Linq;       // only for LINQ query syntax (from … select …)
 ```

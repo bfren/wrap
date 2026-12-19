@@ -21,6 +21,7 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 		new()
 		{
 			Size = 1,
+			// not sliding, which would keep a key that is read every few minutes forever (#198)
 			AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1)
 		};
 
@@ -108,6 +109,7 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 		GetOrCreateAsync(key, valueFactory, DefaultOptions);
 
 	/// <inheritdoc/>
+	// nearly the same as GetOrCreate, because sharing one body would mean blocking on async code (#121)
 	public async Task<Result<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<Result<TValue>>> valueFactory, MemoryCacheEntryOptions options)
 	{
 		// Return the value if it exists, or the failure if the lookup failed
@@ -196,6 +198,8 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 	/// <param name="message">Failure message.</param>
 	/// <param name="args">Failure message arguments.</param>
 	/// <returns>Failure object.</returns>
+	// function is passed in, not a [CallerMemberName], which can't come after params and would give the name of a
+	// helper such as Find (#277)
 	private static Failure Fail(string function, string message, params object?[] args) =>
 		R.Fail(message, args).WithContext(nameof(WrapCache<>), function);
 }

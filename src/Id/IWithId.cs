@@ -26,6 +26,7 @@ public interface IWithId<TId, TValue> : IWithId
 	/// <summary>
 	/// Gets or initialises the strongly typed ID.
 	/// </summary>
+	// init, so generic code can set it in an initialiser, new T { Id = … }, though nothing in Wrap does (#146)
 	new TId Id { get; init; }
 
 	IMonad IWithId.Id =>

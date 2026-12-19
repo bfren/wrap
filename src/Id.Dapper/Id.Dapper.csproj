@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Wrap.Dapper</RootNamespace>
+    <!-- true of this package's own code: queries still need Dapper.AOT, as plain Dapper uses reflection (#296) -->
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>

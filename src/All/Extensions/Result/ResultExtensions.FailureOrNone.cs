@@ -19,6 +19,7 @@ public static partial class ResultExtensions
 	/// <returns><see cref="Some{T}"/> holding the <see cref="Failure"/>, or <see cref="None"/> if <paramref name="this"/>
 	/// is an <see cref="Ok{T}"/>. A <c>default</c> <see cref="Result{T}"/> gives <see cref="Some{T}"/> holding the failure
 	/// with the message <c>Uninitialised Failure</c>.</returns>
+	// not Failure(), which would read as the type (#250)
 	public static Maybe<Failure> FailureOrNone<T>(this Result<T> @this) =>
 		@this switch
 		{
