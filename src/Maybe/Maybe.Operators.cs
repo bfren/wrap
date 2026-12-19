@@ -24,7 +24,7 @@ public readonly partial struct Maybe<T>
 	/// <returns>
 	/// <see cref="Some{T}"/> holding the value of <paramref name="obj"/>, or <see cref="None"/> if <paramref name="obj"/> is <see langword="null"/>.
 	/// </returns>
-	public static implicit operator Maybe<T>(Monad<T> obj) =>
+	public static implicit operator Maybe<T>(Monad<T>? obj) =>
 		obj switch
 		{
 			Monad<T> =>

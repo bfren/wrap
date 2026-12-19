@@ -85,14 +85,15 @@ public class ImplicitOperator_Tests
 			result.AssertSome(value);
 		}
 
+		// checks the annotation too, as With_Nullable_Reference does (#332)
 		[Fact]
 		public void Null_Returns_None()
 		{
 			// Arrange
-			var monad = (Monad<int>)null!;
+			static Maybe<int> act(Monad<int>? monad) => monad;
 
 			// Act
-			Maybe<int> result = monad;
+			var result = act(null);
 
 			// Assert
 			result.AssertNone();
