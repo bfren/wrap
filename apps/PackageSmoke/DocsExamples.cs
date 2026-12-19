@@ -13,7 +13,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using PackageSmoke.Docs; // for the [module: TypeHandler] examples, which sit outside the namespace
-using Wrap;            // the types, and the M, R and E functions
+using Wrap;            // the types, and the M and R functions
 using Wrap.Caching;
 using Wrap.Dapper;
 using Wrap.Extensions; // Map, Bind, Match and the other methods
