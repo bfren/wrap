@@ -49,6 +49,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **The default culture is built by Wrap, not loaded from the operating system**: loading en-GB threw with `InvariantGlobalization`, and ICU's data changes between versions. `DisplayCulture_Tests` pins the formats (#175).
 - **`F.Format` looks up named placeholders on the static type `T`**, not the runtime type: that is what makes the lookup trim-safe without consumers registering types (#121).
 - **`F.Format` reads placeholder numbers with the invariant culture**: `{0}` is structure, not text people read (#277).
+- **No `Format` extension methods on `CultureInfo`**: Wrap can't use them in place of `Convert.ToString`, as lists, a `null` from `ToString()` and exceptions come out differently, and each call allocates about 128 B more (#309).
 - **`M.Parse<T>` and `R.Parse<T>` use each type's own default styles**, rather than Wrap's, so `decimal` allows a trailing sign but no exponent. IDs ignore the culture passed in and read with the invariant culture (#247).
 
 ## JSON
