@@ -8,7 +8,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Dapper;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +20,6 @@ using Wrap.Ids;
 using Wrap.Json;
 using Wrap.Linq;       // only for LINQ query syntax (from … select …)
 using Wrap.Logging;
-using Wrap.Mvc;
 using Wrap.Testing;
 using Xunit;
 
@@ -38,7 +36,6 @@ public sealed record class User(string Name)
 public sealed record class Basket(int Items);
 public sealed record class Order(User User, Basket Basket);
 public sealed record class Row(UserId Id, string Name);
-public sealed record class Model(UserId UserId, Maybe<string> Nickname, Maybe<bool> Subscribed);
 
 // ids.md
 public sealed record class UserId : IntId<UserId>;
@@ -47,7 +44,7 @@ public sealed record class OrderId : GuidId<OrderId>;
 // cheat-sheet.md
 public sealed record class Person : WithId<UserId, int>;
 
-// json-mvc-caching.md
+// json-and-caching.md
 [JsonConverter(typeof(MonadJsonConverter<ProductId, int>))]
 public sealed record class ProductId : IntId<ProductId>;
 
@@ -349,21 +346,15 @@ public static class Snippets
 		GC.KeepAlive(new object?[] { raw, user });
 	}
 
-	public static void JsonMvcCaching(IWrapCache<string> cache, IHtmlHelper<Model> html)
+	public static void JsonAndCaching(IWrapCache<string> cache)
 	{
-		// json-mvc-caching.md
+		// json-and-caching.md
 		var options = new JsonSerializerOptions();
 		options.Converters.AddWrapConverters();
 
 		var builder = WebApplication.CreateBuilder();
 		builder.Services.AddControllers()
 			.AddJsonOptions(o => o.JsonSerializerOptions.Converters.AddWrapConverters());
-		builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.AddWrapModelBinders());
-
-		// the three cshtml helpers, called as C# (@Html in a view)
-		_ = html.HiddenForMonad(m => m.UserId);
-		_ = html.TextBoxForMaybe(m => m.Nickname);
-		_ = html.CheckBoxForMaybe(m => m.Subscribed);
 
 		builder.Services.AddMemoryCache();
 		builder.Services.AddWrapCache<string>();
@@ -422,11 +413,11 @@ public class DocsTests
 		var options = new JsonSerializerOptions();
 		options.Converters.AddWrapConverters();
 
-		// ids.md and json-mvc-caching.md: an ID is written as its value, Some as the value, None as null
+		// ids.md and json-and-caching.md: an ID is written as its value, Some as the value, None as null
 		Assert.Equal("""{"Id":42,"Some":42,"None":null}""",
 			JsonSerializer.Serialize(new { Id = UserId.Wrap(42), Some = M.Wrap(42), None = default(Maybe<int>) }, options));
 
-		// json-mvc-caching.md: the Failure object's properties, never Exception
+		// json-and-caching.md: the Failure object's properties, never Exception
 		var json = JsonSerializer.Serialize(R.Fail(new InvalidOperationException("x")).WithMessage("m"), options);
 		Assert.DoesNotContain("Exception", json, StringComparison.Ordinal);
 		Console.WriteLine(json);

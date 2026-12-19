@@ -10,9 +10,5 @@
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
       <_Parameter1>Wrap</_Parameter1>
     </AssemblyAttribute>
-    <!-- Wrap.Mvc reads the M.Parse* number styles, which are constants so nothing is looked up across packages at runtime -->
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>Wrap.Mvc</_Parameter1>
-    </AssemblyAttribute>
   </ItemGroup>
 </Project>

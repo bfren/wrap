@@ -13,9 +13,6 @@
     <Project Path="apps/AppBenchmarkv2/AppBenchmarkv2.csproj" Id="a5e6ad72-3276-4074-9be1-171feebb58f4">
       <Build Solution="Release|*" Project="false" />
     </Project>
-    <Project Path="apps/AppMvc/AppMvc.csproj" Id="c6311ce6-256f-4930-abc1-f5065b03d288">
-      <Build Solution="Release|*" Project="false" />
-    </Project>
   </Folder>
   <Folder Name="/apps/Benchmarks/">
     <File Path="apps/Benchmarks/EnumerableBenchmarks.cs" />
@@ -78,7 +75,6 @@
     <File Path="src/.editorconfig" />
     <File Path="src/Directory.Build.props" />
     <File Path="src/Local.pack.props" />
-    <Project Path="src/All.Mvc/All.Mvc.csproj" />
     <Project Path="src/All.Testing/All.Testing.csproj" />
     <Project Path="src/All/All.csproj" />
     <Project Path="src/Caching/Caching.csproj" />
@@ -95,9 +91,6 @@
   <Folder Name="/tests/">
     <File Path="tests/.editorconfig" />
     <File Path="tests/Directory.Build.props" />
-    <Project Path="tests/Tests.All.Mvc/Tests.All.Mvc.csproj">
-      <Build Solution="Release|*" Project="false" />
-    </Project>
     <Project Path="tests/Tests.All/Tests.All.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>
