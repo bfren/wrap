@@ -43,9 +43,13 @@ public static partial class F
 			{
 				try
 				{
-					// CopyTo allocates only the new array, where [.. arr] also allocates an enumerator
-					var values = new object?[arr.Length];
-					arr.CopyTo(values, 0);
+					// CopyTo allocates only the new array, where [.. arr] also allocates an enumerator, but it throws if arr has more than one dimension
+					var values = arr.Rank == 1 ? new object?[arr.Length] : [.. arr];
+					if (arr.Rank == 1)
+					{
+						arr.CopyTo(values, 0);
+					}
+
 					for (var i = 0; i < values.Length; i++)
 					{
 						// string.Format writes null as nothing, so give it the placeholder to leave in the text
