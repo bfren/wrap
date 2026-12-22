@@ -50,6 +50,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - **Behaviour:** `MapAsync` and `BindAsync` on a task of a list of `Maybe` or `Result`, with a sync callback, run it once per item before the task completes, not each time the list is read (#176).
 - **Behaviour:** an async callback that throws before it returns a task now throws from the call to `BindAsync` or `MatchAsync`, not from the `await` ([more](docs/migration-v3.md#async-callbacks)) (#251, #254).
 - **Behaviour:** a date or time parse call that passes no culture can now give the warning CA1304. Pass `F.DisplayCulture` to keep reading as before (#272).
+- `M.Wrap` and the implicit conversions to `Maybe<T>` accept a nullable value without a warning, so a `string?` gives a `Maybe<string>`. Declaring a `Maybe<string?>` from `M.Wrap(text)` now gives a nullability warning: write `M.Wrap<string?>(text)` (#332).
 - `F.Format<T>` keeps the properties its placeholders read when an app is trimmed. A caller that passes on its own generic `T` may get IL2091, and needs the same `[DynamicallyAccessedMembers]` attribute on it (#164).
 - Faster, with fewer allocations, above all in Result `Map`, `ToResult` on `None`, `BindAsync`, `MatchAsync`, `F.Format`, `WrapCache` hits and reading a `GuidId` with Dapper (#194, #251, #254, #309, #341).
 - The `Wrap.Maybe.Testing`, `Wrap.Result.Testing` and `Wrap.Testing` packages need `xunit.v3` 4.0.4 or later: with an older version, restore fails with NU1107. `Wrap.Id.Testing` uses [`Rnd` 11.0.3](https://github.com/bfren/rnd/releases/tag/v11.0.3) (#223, #237, #310).
@@ -74,6 +75,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - The ID type handlers in `Wrap.Id.Dapper` read database text with the invariant culture, so an app's own culture can't make them read a different ID (#247).
 - A failed `Result<T>` has the hash code of its `Failure`. It used to be 0 for every failure, which made sets and dictionaries of failures very slow (#298).
 - `SetValueAsync` on `IWrapCache` throws `ArgumentNullException` if the value factory returns `null`, as `SetValue` does, and keeps any existing entry (#298).
+- `Message` and `Args` are empty in `default(Failure)`, where they used to be `null` (#342).
 - `[Failure]` on an extension method reports WRAP005, which says that it isn't supported, where it used to give an unclear compiler error (#305).
 
 ## [2.0.0] - 2026-11-29
