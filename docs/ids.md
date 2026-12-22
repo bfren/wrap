@@ -30,7 +30,7 @@ app.MapGet("/users/{id}", (UserId id) => id.Value);
 - Declare the parameter as `UserId?` to make it optional: a missing value binds as `null`.
 - Values are read with the invariant culture, whatever culture ASP.NET Core passes in or the app sets in `F.DisplayCulture`.
 - MVC binds IDs in forms too, including in models and lists. In a view, write the ID's value under the ID's own name: `@Html.Hidden("UserId", Model.UserId.Value)`. `HiddenFor(m => m.UserId)` writes `UserId { Value = 42 }`, which doesn't bind back.
-- Only IDs bind this way. For a `Maybe<T>`, or another `Monad`, bind the value it holds, such as `int?`, then call `M.Wrap` or the type's own `Wrap`.
+- Only IDs bind this way. For a `Maybe<T>`, or [another `Monad`](#other-monad-types), bind the value it holds, such as `int?`, then call `M.Wrap` or the type's own `Wrap`.
 - `UserId.Parse("42", null)` and `UserId.TryParse(input, null, out var id)` work anywhere else, and take a `string` or a `ReadOnlySpan<char>`.
 
 ## Dapper
@@ -68,5 +68,20 @@ var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users WHERE 
 ## JSON
 
 With the Wrap converters (see [JSON](json-and-caching.md#json)), an ID is written as its value, `42`, and can be a dictionary key.
+
+## Other Monad types
+
+An ID is a `Monad`: a record that holds one value, which can't be `null`. To give any other value its own type, inherit from `Monad` with your type and the type it holds:
+
+```csharp
+public sealed record class Postcode : Monad<Postcode, string>;
+```
+
+```csharp
+var postcode = Postcode.Wrap("AB1 2CD");
+var text = postcode.Value;           // "AB1 2CD"
+```
+
+Two with the same value are equal, and the Wrap converters write one to JSON as its value. Binding from a route, query string or form, and the Dapper handlers, work only for typed IDs.
 
 Next: [JSON and caching](json-and-caching.md).

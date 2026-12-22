@@ -37,6 +37,8 @@ Hover over a method in your editor for the detail. JSON, caching and testing hav
 | `R.Parse<T>` | `R.Parse<int>("abc")` | A `Failure`, or `Ok(42)` for `"42"` |
 | `R.ParseDateOnly`, `R.ParseTimeOnly`, `R.ParseDateTime`, `R.ParseDateTimeOffset` | `R.ParseDateOnly("2026-13-01")` | A `Failure`, or `Ok(2026-12-12)` for `"2026-12-12"` |
 | `R.ParseEnum<T>` | `R.ParseEnum<DayOfWeek>("Funday")` | A `Failure`, or `Ok(Monday)` for `"Monday"` |
+| `Wrap` on a value | `42.Wrap()` | A `Monad<int>` holding `42`, which converts to a `Maybe<int>` or a `Result<int>` |
+| `ToMaybe`, `ToResult` on a monad | `42.Wrap().ToMaybe()` | `Some(42)`. `ToResult` gives `Ok(42)`. Both work on an ID too |
 
 The parse functions read what people type, using `F.DisplayCulture`. For text a machine wrote, pass `CultureInfo.InvariantCulture` as the second argument to `Parse<T>` or a date and time function.
 
@@ -146,5 +148,6 @@ UserId userId = UserId.Wrap(42);
 | `==` | `userId == UserId.Wrap(42)` | `true`, as IDs are records |
 | `Parse`, `TryParse` | `UserId.TryParse("42", null, out var parsed)` | `true`, with `parsed` holding `42`. Both read with the invariant culture |
 | `WithId` | `public sealed record class Person : WithId<UserId, int>;` | A record with an `Id` property of type `UserId` |
+| `Monad` | `public sealed record class Postcode : Monad<Postcode, string>;` | A type holding any other value, made with `Postcode.Wrap("AB1 2CD")` |
 | `AddTypeHandler`, in `Wrap.Id.Dapper` | `SqlMapper.AddTypeHandler(new IntIdTypeHandler<UserId>())` | Dapper reads and writes a `UserId` as an `int` |
 | `IdGenerator`, in `Wrap.Testing` | `IdGenerator.IntId<UserId>()` | A `UserId` holding a random value, for tests |
