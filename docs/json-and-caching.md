@@ -2,7 +2,7 @@
 
 ## JSON
 
-A `Maybe<T>` needs no setup: it is marked with its converter. For typed IDs and other `Monad` types, add the Wrap converters to your `System.Text.Json` options:
+`Maybe<T>` and `Result<T>` need no setup. For typed IDs and other `Monad` types, add the Wrap converters to your `System.Text.Json` options:
 
 ```csharp
 var options = new JsonSerializerOptions();
@@ -20,15 +20,19 @@ builder.Services.AddControllers()
 |---|---|
 | `Some(42)` | `42` |
 | `None` | `null` |
+| `Ok(42)` | `{"Value":42}` |
 | A typed ID | its value, such as `42` |
 | A `Failure` | an object with `Message`, `Args`, `Context`, `Level` and `Kind`, but never `Exception` |
 
 - Invalid JSON for a `Maybe<T>` or an ID throws `JsonException`.
+- An object with a `Value` property reads as `Ok`, and any other object as a `Failure`. The name follows your options, so it is `value` with the web defaults.
+- A `Failure` read back has no `Exception`, and each of its `Args` is a `JsonElement`. It is not equal to the one written, and numbers and dates in its text may be formatted differently.
+- A failure without `Message` or `Level`, such as `{}`, throws `JsonException`. JSON `null` reads as `default(Result<T>)`, which is a `Failure`.
 - To leave `None` out, use `JsonIgnoreCondition.WhenWritingDefault`. `WhenWritingNull` doesn't skip it, because a `Maybe<T>` is a struct.
 
 ### Trimming and native AOT
 
-`AddWrapConverters` uses reflection, so it gives the trim and AOT warnings IL2026 and IL3050. Skip it, and mark each ID or other `Monad` type with its converter instead. List your types in a source-generated context as usual, with the value type of each `Maybe<T>` and ID:
+`AddWrapConverters` uses reflection, so it gives the trim and AOT warnings IL2026 and IL3050. Skip it, and mark each ID or other `Monad` type with its converter instead. List your types in a source-generated context as usual, with the value type of each `Maybe<T>` and ID. List a `Result<T>` as itself, plus the type of any argument its failures hold:
 
 ```csharp
 [JsonConverter(typeof(MonadJsonConverter<ProductId, int>))]

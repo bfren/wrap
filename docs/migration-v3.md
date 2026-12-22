@@ -76,6 +76,8 @@ On a `Task` of a list, `MapAsync` and `BindAsync` with a sync callback now retur
 
 Without the converters, a `Maybe<T>` used to be written as `{"Value":42}` or `{}`, so check anything that reads JSON your app wrote that way. `MaybeJsonConverter<T>` and `MonadJsonConverter<TMonad, TValue>` now read and write values through `options.GetTypeInfo<T>()`, so calling one directly needs options that have a type resolver, such as `JsonSerializerOptions.Default`.
 
+A `Result<T>` is written as before, with one exception: with `JsonIgnoreCondition.WhenWritingDefault`, `Ok(0)` or any other default value is now `{"Value":0}`, where it used to be `{}`. It can also be [read back](json-and-caching.md#json).
+
 ## Caching
 
 A `WrapCache` entry stored without options now expires one hour after it is stored, however often it is read. It used to stay until the app restarted. Options you pass are used as they are, so to keep an entry with no expiry, pass options that set only `Size`.
