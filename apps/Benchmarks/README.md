@@ -5,7 +5,7 @@ Compares Wrap 1.x with the local code using [BenchmarkDotNet](https://benchmarkd
 - `AppBenchmarkv1` runs against **Wrap 1.4.0 from NuGet**.
 - `AppBenchmarkv2` runs against the **local code** in `src/`.
 
-Both apps compile the same files from this folder, so every benchmark runs identical code against each version. Both target `net11.0`, so the runtime is the same too.
+Both apps compile the same files from this folder, so every benchmark runs identical code against each version. The exceptions are the caching and Dapper benchmarks in `apps/AppBenchmarkv2`, which run against the local code only. Both target `net11.0`, so the runtime is the same too.
 
 ## Running
 
