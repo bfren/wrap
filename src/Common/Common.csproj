@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>The base Monad type and shared functions used by the other Wrap packages. Most projects should install Wrap instead.</Description>
     <RootNamespace>Wrap</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
