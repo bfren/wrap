@@ -26,14 +26,14 @@ public readonly partial record struct Failure
 		&& Kind == other.Kind
 		&& Context == other.Context
 		&& Equals(Exception, other.Exception)
-		&& (Args ?? []).SequenceEqual(other.Args ?? []);
+		&& Args.SequenceEqual(other.Args);
 
 	/// <summary>
 	/// Get a hash code that is the same for equal failures - see <see cref="Equals(Failure)"/>.
 	/// </summary>
 	/// <returns>Hash code.</returns>
 	public override int GetHashCode() =>
-		(Args ?? []).Aggregate(
+		Args.Aggregate(
 			HashCode.Combine(Message, Level, Kind, Context, Exception),
 			(hash, arg) => HashCode.Combine(hash, arg)
 		);

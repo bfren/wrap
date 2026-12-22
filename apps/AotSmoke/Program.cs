@@ -23,6 +23,20 @@ using Wrap.Extensions;
 	("Failure serialises through a source-generated JSON context", () =>
 		JsonSerializer.Serialize(new Failure("Not found."), AotJsonContext.Default.Failure).Contains("\"Message\":\"Not found.\"", StringComparison.Ordinal)
 	),
+	("Result round trips through a source-generated JSON context", () =>
+	{
+		var ok = JsonSerializer.Serialize(R.Wrap(42), AotJsonContext.Default.ResultInt32);
+		var failure = JsonSerializer.Serialize(R.Fail<int>("Not found."), AotJsonContext.Default.ResultInt32);
+		return ok == """{"Value":42}"""
+			&& JsonSerializer.Deserialize(ok, AotJsonContext.Default.ResultInt32) is Ok<int>(42)
+			&& JsonSerializer.Deserialize(failure, AotJsonContext.Default.ResultInt32) is Failure { Message: "Not found." };
+	}),
+	("Failure read from JSON can be written again", () =>
+	{
+		var json = JsonSerializer.Serialize(R.Fail<int>("Order {Id}", 5), AotJsonContext.Default.ResultInt32);
+		var back = JsonSerializer.Deserialize(json, AotJsonContext.Default.ResultInt32);
+		return JsonSerializer.Serialize(back, AotJsonContext.Default.ResultInt32) == json;
+	}),
 	("Typed ID parses with the invariant culture", () =>
 		ProductId.Parse("42", null).Value == 42 && !ProductId.TryParse("4x", null, out _)
 	),

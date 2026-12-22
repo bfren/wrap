@@ -31,6 +31,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - `M.ParseEnum<T>` parses a member name or number, and returns `None` for anything that isn't a member, unlike `Enum.TryParse` (#176, #192).
 - `R.ParseEnum`, `R.ParseDateOnly`, `R.ParseDateTime`, `R.ParseDateTimeOffset` and `R.ParseTimeOnly` return a `Failure` where the `M` functions return `None`. The date and time functions on both now take a culture (#272).
 - ASP.NET Core binds typed IDs from a route or query string with no Wrap binder, as they implement `ISpanParsable<TId>` (#186, #232).
+- A `Result<T>` can be read back from JSON, with no setup: an object with a `Value` property is `Ok`, and any other object is a `Failure` ([more](docs/json-and-caching.md#json)) (#342).
 - Every package except the `….Testing` packages supports trimming and native AOT. `AddWrapConverters` doesn't: [JSON and caching](docs/json-and-caching.md#trimming-and-native-aot) shows what to use instead (#164).
 - The `Wrap.Id.Dapper` handlers [work with Dapper.AOT](docs/ids.md#using-with-dapperaot) (#196).
 - `logger.Log(failure)` logs a `Failure` to your own `ILogger`, and `logger.TryLog(failure)` does the same but ignores anything the logger throws (#239, #241, #305).
@@ -42,6 +43,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - **Breaking:** `Wrap.Id` no longer depends on `Wrap.Maybe`. If your project got `Wrap.Maybe` only through `Wrap.Id` or `Wrap.Id.Testing`, add a reference to it (#305).
 - **Behaviour:** the default `F.DisplayCulture` is now Wrap's own fixed en-GB culture, not the operating system's, so some dates and numbers are written differently. [Culture](docs/migration-v3.md#culture) lists the differences, and how to keep the old output (#175).
 - **Behaviour:** `Maybe<T>` is written to JSON as its value or `null` without `AddWrapConverters`, where it used to be written as `{"Value":42}` or `{}` ([more](docs/migration-v3.md#json)) (#164).
+- **Behaviour:** an `Ok` holding a default value, such as `Ok(0)`, is written to JSON with its `Value` when you use `JsonIgnoreCondition.WhenWritingDefault`, where it used to be written as `{}` ([more](docs/migration-v3.md#json)) (#342).
 - **Behaviour:** `WrapCache` entries stored without options expire after one hour, where they used to stay until the app restarted. To keep an entry with no expiry, pass options that set only `Size` (#198).
 - **Behaviour:** `M.Parse<decimal>` accepts a trailing sign such as `"1-"` and rejects an exponent such as `"1e10"`, the opposite of `M.ParseDecimal` before. Other number types read as before (#247).
 - **Behaviour:** `F.Format`, and so `Failure.ToString()`, writes a list as its items, such as `[1, 2]`, and leaves `{0}` in the text when its value is `null`. Check any test that compares this text (#305).

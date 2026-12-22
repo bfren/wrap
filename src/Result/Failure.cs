@@ -3,6 +3,7 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Wrap.Logging;
@@ -48,8 +49,12 @@ public readonly partial record struct Failure
 	/// <summary>
 	/// Gets the arguments used to fill the placeholders in <see cref="Message"/> (empty if there are none).
 	/// </summary>
-	public readonly object?[] Args { get; init; } =
-		[];
+	/// <remarks>
+	/// Each argument read back from JSON is a <see cref="JsonElement"/>, so the failure is not equal to the one written, and
+	/// numbers and dates in its text can be formatted differently.
+	/// </remarks>
+	// never null: default(Failure) and JSON with no Args skip an initialiser (#342)
+	public readonly object?[] Args { get => field ?? []; init; }
 
 	/// <summary>
 	/// Gets the context of the failure, usually the calling type or method, or <see langword="null"/> if none was set.
@@ -61,7 +66,7 @@ public readonly partial record struct Failure
 	/// </summary>
 	/// <remarks>
 	/// Left out of JSON: <c>System.Text.Json</c> cannot write an exception that has been thrown, and its details should not
-	/// reach clients. <see cref="Result{T}"/> can be written to JSON but not read back.
+	/// reach clients. A failure read back from JSON therefore has no exception.
 	/// </remarks>
 	[JsonIgnore]
 	public readonly Exception? Exception { get; init; }
@@ -76,12 +81,15 @@ public readonly partial record struct Failure
 	/// Gets the log level of the failure: <see cref="LogLevel.Warning"/> by default, or <see cref="LogLevel.Error"/>
 	/// when it was created from an exception.
 	/// </summary>
+	// always written: it is required, so a failure with no level (0) couldn't be read back with WhenWritingDefault (#342)
+	[JsonIgnore(Condition = JsonIgnoreCondition.Never)]
 	public readonly required LogLevel Level { get; init; }
 
 	/// <summary>
 	/// Gets the failure message, which may contain placeholders filled from <see cref="Args"/>.
 	/// </summary>
-	public readonly required string Message { get; init; }
+	// never null, even in default(Failure): it is required, and JSON options can leave out or reject a null (#342)
+	public readonly required string Message { get => field ?? string.Empty; init; }
 
 	/// <summary>
 	/// Create a <see cref="Failure"/> from a message, with the <see cref="LogLevel.Warning"/> log level.

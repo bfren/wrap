@@ -3,6 +3,7 @@
 
 using System;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace Wrap;
 
@@ -16,7 +17,13 @@ namespace Wrap;
 /// </remarks>
 /// <typeparam name="T">Ok value type.</typeparam>
 /// <param name="Value">Ok value.</param>
-public readonly record struct Ok<T>(T Value) : IMonad<T>
+// JsonConstructor: without it, source-generated code sets Value through its init accessor, which throws
+// AmbiguousMatchException. JsonIgnore: a default value such as 0 must be written even with WhenWritingDefault, because an
+// object with no Value reads as a Failure (#342)
+[method: JsonConstructor]
+public readonly record struct Ok<T>(
+	[property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] T Value
+) : IMonad<T>
 {
 	// print the value using F.DisplayCulture, not the current culture, as it is text for people
 	private bool PrintMembers(StringBuilder builder)

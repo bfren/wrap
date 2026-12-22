@@ -349,6 +349,16 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public void Json_Round_Trips_Result()
+	{
+		var json = JsonSerializer.Serialize(new[] { R.Wrap(42), Fails.UserNotFound(1) }, JsonSerializerOptions.Web);
+
+		var back = JsonSerializer.Deserialize<Result<int>[]>(json, JsonSerializerOptions.Web)!;
+		back[0].AssertOk(42);
+		Assert.Equal(FailureKind.NotFound, back[1].AssertFailure().Kind);
+	}
+
+	[Fact]
 	public void Dapper_Handler_Writes_And_Reads_Ids()
 	{
 		SqlMapper.AddTypeHandler(new IntIdTypeHandler<UserId>());
