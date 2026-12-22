@@ -81,13 +81,15 @@ public readonly partial record struct Failure
 	/// Gets the log level of the failure: <see cref="LogLevel.Warning"/> by default, or <see cref="LogLevel.Error"/>
 	/// when it was created from an exception.
 	/// </summary>
-	// always written: it is required, so a failure with no level (0) couldn't be read back with WhenWritingDefault (#342)
+	// Level and Message are always written: they are required, so a failure couldn't be read back with WhenWritingDefault
+	// when either held its default value (#342)
 	[JsonIgnore(Condition = JsonIgnoreCondition.Never)]
 	public readonly required LogLevel Level { get; init; }
 
 	/// <summary>
 	/// Gets the failure message, which may contain placeholders filled from <see cref="Args"/>.
 	/// </summary>
+	[JsonIgnore(Condition = JsonIgnoreCondition.Never)]
 	public readonly required string Message { get; init; }
 
 	/// <summary>

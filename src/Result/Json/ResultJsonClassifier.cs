@@ -81,7 +81,9 @@ public sealed class ResultJsonClassifier : JsonTypeClassifierFactory
 				return true;
 			}
 
-			reader.Skip();
+			// not Skip, which throws when reading a stream that has more JSON to come. The serialiser has already buffered
+			// the whole object, so this always succeeds
+			_ = reader.TrySkip();
 		}
 
 		return false;

@@ -79,6 +79,20 @@ public partial class Deserialize_Tests
 	}
 
 	[Theory]
+	[MemberData(nameof(All_Options), DisableDiscoveryEnumeration = true)]
+	public void Default_Failure__Round_Trips(JsonSerializerOptions options)
+	{
+		// Arrange
+		Result<int> input = default(Failure);
+
+		// Act
+		var result = RoundTrip(input, options);
+
+		// Assert
+		Assert.Equal(input, result);
+	}
+
+	[Theory]
 	[InlineData("""{"Message":"m","Level":8}""")]
 	[InlineData("""{"Message":"m","Level":8,"Args":null}""")]
 	public void Failure_With_Missing_Or_Null_Args__Args_Is_Empty(string json)
@@ -184,6 +198,22 @@ public partial class Deserialize_Tests
 
 		// Assert
 		Assert.Equal(R.Wrap(42), result);
+	}
+
+	// the classifier's reader is not on its last block while more JSON is still to come, and Skip() throws then
+	[Fact]
+	public async Task Stream_With_More_Json_After_Result__Reads_Every_Result()
+	{
+		// Arrange
+		Result<int>[] input = [.. Enumerable.Range(0, 1_000).Select(i => i % 2 == 0 ? R.Wrap(i) : R.Fail(Rnd.Str))];
+		using var stream = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(input));
+		var options = new JsonSerializerOptions { DefaultBufferSize = 16 };
+
+		// Act
+		var result = await JsonSerializer.DeserializeAsync<Result<int>[]>(stream, options, TestContext.Current.CancellationToken);
+
+		// Assert
+		Assert.Equal(input, result);
 	}
 
 	[Theory]

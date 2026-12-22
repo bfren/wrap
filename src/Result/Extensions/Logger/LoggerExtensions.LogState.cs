@@ -26,7 +26,7 @@ public static partial class LoggerExtensions
 		{
 			text = failure.ToString();
 
-			// Message and Args are null in default(Failure)
+			// Message is null in default(Failure)
 			AddRange(F.GetNamedValues(failure.Message ?? string.Empty, failure.Args));
 
 			// The name loggers look for to find the template
