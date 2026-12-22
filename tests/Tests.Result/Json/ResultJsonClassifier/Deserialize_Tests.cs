@@ -15,6 +15,8 @@ public partial class Deserialize_Tests
 			new JsonSerializerOptions(JsonSerializerDefaults.Web),
 			new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseUpper },
 			new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault },
+			new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull },
+			new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault, RespectNullableAnnotations = true },
 			new JsonSerializerOptions { TypeInfoResolver = Context.Default },
 			new JsonSerializerOptions(JsonSerializerDefaults.Web) { TypeInfoResolver = Context.Default }
 		];
