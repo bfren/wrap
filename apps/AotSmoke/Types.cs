@@ -17,6 +17,7 @@ public sealed record class Price(string Name, int Cost);
 
 [JsonSerializable(typeof(Product))]
 [JsonSerializable(typeof(Failure))]
+[JsonSerializable(typeof(Result<int>))]
 [JsonSerializable(typeof(int))]
 [JsonSerializable(typeof(string))]
 public partial class AotJsonContext : JsonSerializerContext;
