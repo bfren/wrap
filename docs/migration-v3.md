@@ -76,7 +76,7 @@ On a `Task` of a list, `MapAsync` and `BindAsync` with a sync callback now retur
 
 Without the converters, a `Maybe<T>` used to be written as `{"Value":42}` or `{}`, so check anything that reads JSON your app wrote that way. `MaybeJsonConverter<T>` and `MonadJsonConverter<TMonad, TValue>` now read and write values through `options.GetTypeInfo<T>()`, so calling one directly needs options that have a type resolver, such as `JsonSerializerOptions.Default`.
 
-A `Result<T>` is written as before, with one exception: with `JsonIgnoreCondition.WhenWritingDefault`, `Ok(0)` or any other default value is now `{"Value":0}`, where it used to be `{}`. It can also be [read back](json-and-caching.md#json).
+A `Result<T>` is written as before, unless you use `JsonIgnoreCondition.WhenWritingDefault`. `Ok(0)` or any other default value is then `{"Value":0}`, where it used to be `{}`, and a failure always has its `Level`. It can also be [read back](json-and-caching.md#json).
 
 ## Caching
 
