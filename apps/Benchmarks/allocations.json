@@ -1,4 +1,10 @@
 {
+  "Benchmarks.CacheBenchmarks.AsyncGetOrCreateResult": 88,
+  "Benchmarks.CacheBenchmarks.AsyncGetOrCreateValue": 88,
+  "Benchmarks.CacheBenchmarks.GetOrCreateResult": 0,
+  "Benchmarks.CacheBenchmarks.GetOrCreateResultWithOptions": 0,
+  "Benchmarks.CacheBenchmarks.GetOrCreateValue": 0,
+  "Benchmarks.CacheBenchmarks.GetOrCreateValueWithOptions": 0,
   "Benchmarks.EnumerableBenchmarks.MaxByOrNone": 0,
   "Benchmarks.EnumerableBenchmarks.MaybeAsyncBind": 16952,
   "Benchmarks.EnumerableBenchmarks.MaybeAsyncMap": 16952,
@@ -11,6 +17,7 @@
   "Benchmarks.EnumerableBenchmarks.ResultAsyncPartition": 16480,
   "Benchmarks.EnumerableBenchmarks.ResultAsyncValues": 4648,
   "Benchmarks.EnumerableBenchmarks.ResultMap": 128,
+  "Benchmarks.IdTypeHandlerBenchmarks.ParseGuid": 32,
   "Benchmarks.MaybeBenchmarks.AsyncAudit": 144,
   "Benchmarks.MaybeBenchmarks.AsyncBind": 144,
   "Benchmarks.MaybeBenchmarks.AsyncBindOnValue": 0,

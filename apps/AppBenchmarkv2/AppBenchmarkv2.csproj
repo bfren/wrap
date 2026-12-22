@@ -1,10 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Benchmarks the local 2.x code (referenced by apps/Directory.Build.props). The code is shared with AppBenchmarkv1 so results compare like for like. -->
+  <!-- Benchmarks the local 2.x code (referenced by apps/Directory.Build.props). The code is shared with AppBenchmarkv1 so results compare like for like, except the benchmarks in this folder, which cover packages that AppBenchmarkv1 does not reference. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
     <Compile Include="..\Benchmarks\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Caching\Caching.csproj" />
+    <ProjectReference Include="..\..\src\Id.Dapper\Id.Dapper.csproj" />
   </ItemGroup>
 </Project>
