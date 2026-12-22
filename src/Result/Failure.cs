@@ -53,8 +53,8 @@ public readonly partial record struct Failure
 	/// Each argument read back from JSON is a <see cref="JsonElement"/>, so the failure is not equal to the one written, and
 	/// numbers and dates in its text can be formatted differently.
 	/// </remarks>
-	public readonly object?[] Args { get; init; } =
-		[];
+	// never null: default(Failure) and JSON with no Args skip an initialiser (#342)
+	public readonly object?[] Args { get => field ?? []; init; }
 
 	/// <summary>
 	/// Gets the context of the failure, usually the calling type or method, or <see langword="null"/> if none was set.
@@ -81,6 +81,8 @@ public readonly partial record struct Failure
 	/// Gets the log level of the failure: <see cref="LogLevel.Warning"/> by default, or <see cref="LogLevel.Error"/>
 	/// when it was created from an exception.
 	/// </summary>
+	// always written: it is required, so a failure with no level (0) couldn't be read back with WhenWritingDefault (#342)
+	[JsonIgnore(Condition = JsonIgnoreCondition.Never)]
 	public readonly required LogLevel Level { get; init; }
 
 	/// <summary>

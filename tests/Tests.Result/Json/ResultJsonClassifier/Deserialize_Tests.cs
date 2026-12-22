@@ -64,6 +64,34 @@ public partial class Deserialize_Tests
 		Assert.Equal(input, result);
 	}
 
+	[Theory]
+	[MemberData(nameof(All_Options), DisableDiscoveryEnumeration = true)]
+	public void Failure_With_Default_Level__Round_Trips(JsonSerializerOptions options)
+	{
+		// Arrange
+		Result<int> input = R.Fail(Rnd.Str).WithLevel(Logging.LogLevel.Unknown);
+
+		// Act
+		var result = RoundTrip(input, options);
+
+		// Assert
+		Assert.Equal(input, result);
+	}
+
+	[Theory]
+	[InlineData("""{"Message":"m","Level":8}""")]
+	[InlineData("""{"Message":"m","Level":8,"Args":null}""")]
+	public void Failure_With_Missing_Or_Null_Args__Args_Is_Empty(string json)
+	{
+		// Arrange
+
+		// Act
+		var result = JsonSerializer.Deserialize<Result<int>>(json);
+
+		// Assert
+		Assert.Empty(Assert.IsType<Failure>(result.Value).Args);
+	}
+
 	[Fact]
 	public void Failure_With_Args__Args_Are_JsonElement()
 	{
