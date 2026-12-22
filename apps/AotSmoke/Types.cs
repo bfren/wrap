@@ -1,6 +1,7 @@
 // Wrap: Test Apps
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Wrap;
 using Wrap.Ids;
@@ -18,6 +19,7 @@ public sealed record class Price(string Name, int Cost);
 [JsonSerializable(typeof(Product))]
 [JsonSerializable(typeof(Failure))]
 [JsonSerializable(typeof(Result<int>))]
+[JsonSerializable(typeof(JsonElement))]
 [JsonSerializable(typeof(int))]
 [JsonSerializable(typeof(string))]
 public partial class AotJsonContext : JsonSerializerContext;

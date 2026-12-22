@@ -26,13 +26,13 @@ builder.Services.AddControllers()
 
 - Invalid JSON for a `Maybe<T>` or an ID throws `JsonException`.
 - An object with a `Value` property reads as `Ok`, and any other object as a `Failure`. The name follows your options, so it is `value` with the web defaults.
-- A `Failure` read back has no `Exception`, and each of its `Args` is a `JsonElement`. It is not equal to the one written, and numbers and dates in its text may be formatted differently.
+- A `Failure` read back has no `Exception`, and each of its `Args` is a `JsonElement`. If it had either, it is not equal to the one written, and numbers and dates in its text may be formatted differently.
 - A failure without `Message` or `Level`, such as `{}`, throws `JsonException`. JSON `null` reads as `default(Result<T>)`, which is a `Failure`.
 - To leave `None` out, use `JsonIgnoreCondition.WhenWritingDefault`. `WhenWritingNull` doesn't skip it, because a `Maybe<T>` is a struct.
 
 ### Trimming and native AOT
 
-`AddWrapConverters` uses reflection, so it gives the trim and AOT warnings IL2026 and IL3050. Skip it, and mark each ID or other `Monad` type with its converter instead. List your types in a source-generated context as usual, with the value type of each `Maybe<T>` and ID. List a `Result<T>` as itself, plus the type of any argument its failures hold:
+`AddWrapConverters` uses reflection, so it gives the trim and AOT warnings IL2026 and IL3050. Skip it, and mark each ID or other `Monad` type with its converter instead. List your types in a source-generated context as usual, with the value type of each `Maybe<T>` and ID. List a `Result<T>` as itself, plus the type of any argument its failures hold, and `JsonElement` if you write a failure that was read from JSON:
 
 ```csharp
 [JsonConverter(typeof(MonadJsonConverter<ProductId, int>))]
