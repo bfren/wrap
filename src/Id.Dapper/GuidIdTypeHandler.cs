@@ -19,8 +19,9 @@ public sealed class GuidIdTypeHandler<T>() : IdTypeHandler<T, Guid>(DbType.Guid)
 	/// Parse a database value and create a new <typeparamref name="T"/>.
 	/// </summary>
 	/// <remarks>
-	/// A 16-byte array (returned by some providers, for example Microsoft.Data.Sqlite) is read in
-	/// <see cref="Guid.ToByteArray()"/> order; anything else is parsed from its string form.
+	/// A <see cref="Guid"/> is used as it is. A 16-byte array (returned by some providers, for example
+	/// Microsoft.Data.Sqlite) is read in <see cref="Guid.ToByteArray()"/> order. Anything else is parsed
+	/// from its string form.
 	/// </remarks>
 	/// <param name="value">Database value.</param>
 	/// <returns>A new <typeparamref name="T"/> holding the parsed value, or the default value if <paramref name="value"/> is <see langword="null"/> or cannot be parsed.</returns>
@@ -30,6 +31,9 @@ public sealed class GuidIdTypeHandler<T>() : IdTypeHandler<T, Guid>(DbType.Guid)
 		{
 			Value = value switch
 			{
+				Guid x =>
+					x,
+
 				// some providers (e.g. Microsoft.Data.Sqlite) return Guid columns as raw bytes, which have no string form to parse
 				// shortcut: assumes Guid.ToByteArray() byte order - RFC 4122-ordered bytes (MySQL UUID_TO_BIN, Oracle SYS_GUID) read as a different Guid
 				byte[] { Length: 16 } bytes =>
