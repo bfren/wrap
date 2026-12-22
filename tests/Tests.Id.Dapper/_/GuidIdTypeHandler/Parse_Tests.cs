@@ -51,5 +51,47 @@ public class Parse_Tests : Abstracts.Parse_Tests<Parse_Tests.TestGuidId, Guid, G
 		Assert.IsType<OverflowException>(result);
 	}
 
+	[Fact]
+	public void Test04_Guid__Returns_Id()
+	{
+		// Arrange
+		var handler = new GuidIdTypeHandler<TestGuidId>();
+		var value = Rnd.Guid;
+
+		// Act
+		var r0 = handler.Parse(value);
+		var r1 = handler.Parse(Guid.Empty);
+
+		// Assert
+		Assert.Equal(value, r0.Value);
+		Assert.Equal(Guid.Empty, r1.Value);
+	}
+
+	[Fact]
+	public void Test05_Guid__Allocates_Only_The_Id()
+	{
+		// Arrange
+		var handler = new GuidIdTypeHandler<TestGuidId>();
+		var value = Rnd.Guid;
+		object boxed = value;
+
+		// Act
+		var expected = Measure(() => new TestGuidId { Value = value });
+		var result = Measure(() => handler.Parse(boxed));
+
+		// Assert - the handler runs once for every row, so it must not go through text (#341)
+		Assert.Equal(expected, result);
+
+		static long Measure(Func<TestGuidId> act)
+		{
+			// the first call allocates one-off objects
+			_ = act();
+
+			var before = GC.GetAllocatedBytesForCurrentThread();
+			_ = act();
+			return GC.GetAllocatedBytesForCurrentThread() - before;
+		}
+	}
+
 	public sealed record class TestGuidId : GuidId<TestGuidId>;
 }
