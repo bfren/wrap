@@ -3,6 +3,7 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Wrap.Logging;
@@ -48,6 +49,10 @@ public readonly partial record struct Failure
 	/// <summary>
 	/// Gets the arguments used to fill the placeholders in <see cref="Message"/> (empty if there are none).
 	/// </summary>
+	/// <remarks>
+	/// Each argument read back from JSON is a <see cref="JsonElement"/>, so the failure is not equal to the one written, and
+	/// numbers and dates in its text can be formatted differently.
+	/// </remarks>
 	public readonly object?[] Args { get; init; } =
 		[];
 
@@ -61,7 +66,7 @@ public readonly partial record struct Failure
 	/// </summary>
 	/// <remarks>
 	/// Left out of JSON: <c>System.Text.Json</c> cannot write an exception that has been thrown, and its details should not
-	/// reach clients. <see cref="Result{T}"/> can be written to JSON but not read back.
+	/// reach clients. A failure read back from JSON therefore has no exception.
 	/// </remarks>
 	[JsonIgnore]
 	public readonly Exception? Exception { get; init; }

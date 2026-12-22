@@ -4,7 +4,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using Wrap.Json;
 
 namespace Wrap;
 
@@ -29,6 +31,8 @@ namespace Wrap;
 /// </remarks>
 /// <typeparam name="T">Ok value type.</typeparam>
 [Union]
+// both cases are JSON objects, so System.Text.Json can't tell them apart when reading without this (#342)
+[JsonUnion(TypeClassifier = typeof(ResultJsonClassifier))]
 public readonly partial struct Result<T> : IEquatable<Result<T>>
 {
 	/// <summary>
