@@ -17,7 +17,9 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 	internal IMemoryCache Cache { get; private init; } =
 		cache;
 
-	private MemoryCacheEntryOptions DefaultOptions =>
+	// one shared instance, as the overloads without options read it on every call, hits included; safe to share because
+	// it is never given out or changed, and each entry copies its values (#341)
+	private static readonly MemoryCacheEntryOptions DefaultOptions =
 		new()
 		{
 			Size = 1,
@@ -67,66 +69,35 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 
 	/// <inheritdoc/>
 	public Result<TValue> GetOrCreate<TValue>(TKey key, Func<TValue> valueFactory) =>
-		GetOrCreate(key, () => R.Wrap(valueFactory()), DefaultOptions);
+		GetOrCreate(key, valueFactory, DefaultOptions);
 
 	/// <inheritdoc/>
 	public Result<TValue> GetOrCreate<TValue>(TKey key, Func<TValue> valueFactory, MemoryCacheEntryOptions options) =>
-		GetOrCreate(key, () => R.Wrap(valueFactory()), options);
+		FindOrCreate(key, valueFactory, static f => R.Wrap(f()), options);
 
 	/// <inheritdoc/>
 	public Result<TValue> GetOrCreate<TValue>(TKey key, Func<Result<TValue>> valueFactory) =>
 		GetOrCreate(key, valueFactory, DefaultOptions);
 
 	/// <inheritdoc/>
-	public Result<TValue> GetOrCreate<TValue>(TKey key, Func<Result<TValue>> valueFactory, MemoryCacheEntryOptions options)
-	{
-		// Return the value if it exists, or the failure if the lookup failed
-		if (Find<TValue>(key, nameof(GetOrCreate)) is Some<Result<TValue>>(var existing))
-		{
-			return existing;
-		}
-
-		try
-		{
-			return Store(key, valueFactory(), options);
-		}
-		catch (Exception ex)
-		{
-			return R.Fail(ex).WithMessage("Error creating cache value.").WithContext(nameof(WrapCache<>), nameof(GetOrCreate));
-		}
-	}
+	public Result<TValue> GetOrCreate<TValue>(TKey key, Func<Result<TValue>> valueFactory, MemoryCacheEntryOptions options) =>
+		FindOrCreate(key, valueFactory, static f => f(), options);
 
 	/// <inheritdoc/>
 	public Task<Result<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<TValue>> valueFactory) =>
-		GetOrCreateAsync(key, async () => R.Wrap(await valueFactory()), DefaultOptions);
+		GetOrCreateAsync(key, valueFactory, DefaultOptions);
 
 	/// <inheritdoc/>
 	public Task<Result<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<TValue>> valueFactory, MemoryCacheEntryOptions options) =>
-		GetOrCreateAsync(key, async () => R.Wrap(await valueFactory()), options);
+		FindOrCreateAsync(key, valueFactory, static async f => R.Wrap(await f()), options);
 
 	/// <inheritdoc/>
 	public Task<Result<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<Result<TValue>>> valueFactory) =>
 		GetOrCreateAsync(key, valueFactory, DefaultOptions);
 
 	/// <inheritdoc/>
-	// nearly the same as GetOrCreate, because sharing one body would mean blocking on async code (#121)
-	public async Task<Result<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<Result<TValue>>> valueFactory, MemoryCacheEntryOptions options)
-	{
-		// Return the value if it exists, or the failure if the lookup failed
-		if (Find<TValue>(key, nameof(GetOrCreateAsync)) is Some<Result<TValue>>(var existing))
-		{
-			return existing;
-		}
-
-		try
-		{
-			return Store(key, await valueFactory(), options);
-		}
-		catch (Exception ex)
-		{
-			return R.Fail(ex).WithMessage("Error creating cache value.").WithContext(nameof(WrapCache<>), nameof(GetOrCreateAsync));
-		}
-	}
+	public Task<Result<TValue>> GetOrCreateAsync<TValue>(TKey key, Func<Task<Result<TValue>>> valueFactory, MemoryCacheEntryOptions options) =>
+		FindOrCreateAsync(key, valueFactory, static f => f(), options);
 
 	/// <inheritdoc/>
 	public void RemoveValue(TKey key)
@@ -170,6 +141,63 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 					key, value.GetType().Name, typeof(TValue).Name
 				))
 		};
+	}
+
+	/// <summary>
+	/// Get a cache entry, or create it by running a value factory if there isn't one.
+	/// </summary>
+	/// <typeparam name="TValue">Value type.</typeparam>
+	/// <typeparam name="TFactory">Value factory type.</typeparam>
+	/// <param name="key">Entry key.</param>
+	/// <param name="valueFactory">Entry value factory, given to <paramref name="run"/>.</param>
+	/// <param name="run">Runs <paramref name="valueFactory"/> and returns a <see cref="Result{T}"/>.</param>
+	/// <param name="options">Entry options.</param>
+	/// <returns>
+	/// <see cref="Ok{T}"/> with the cached or created value, or a <see cref="Failure"/> if the lookup fails,
+	/// <paramref name="valueFactory"/> fails, throws or returns <see langword="null"/>, or storing the value throws.
+	/// </returns>
+	// the factory is passed separately so that run can be static: a lambda that captures it allocates a closure on
+	// every call, hits included (#341)
+	private Result<TValue> FindOrCreate<TValue, TFactory>(
+		TKey key, TFactory valueFactory, Func<TFactory, Result<TValue>> run, MemoryCacheEntryOptions options
+	)
+	{
+		// Return the value if it exists, or the failure if the lookup failed
+		if (Find<TValue>(key, nameof(GetOrCreate)) is Some<Result<TValue>>(var existing))
+		{
+			return existing;
+		}
+
+		try
+		{
+			return Store(key, run(valueFactory), options);
+		}
+		catch (Exception ex)
+		{
+			return R.Fail(ex).WithMessage("Error creating cache value.").WithContext(nameof(WrapCache<>), nameof(GetOrCreate));
+		}
+	}
+
+	/// <inheritdoc cref="FindOrCreate{TValue, TFactory}(TKey, TFactory, Func{TFactory, Result{TValue}}, MemoryCacheEntryOptions)"/>
+	// nearly the same as FindOrCreate, because sharing one body would mean blocking on async code (#121)
+	private async Task<Result<TValue>> FindOrCreateAsync<TValue, TFactory>(
+		TKey key, TFactory valueFactory, Func<TFactory, Task<Result<TValue>>> run, MemoryCacheEntryOptions options
+	)
+	{
+		// Return the value if it exists, or the failure if the lookup failed
+		if (Find<TValue>(key, nameof(GetOrCreateAsync)) is Some<Result<TValue>>(var existing))
+		{
+			return existing;
+		}
+
+		try
+		{
+			return Store(key, await run(valueFactory), options);
+		}
+		catch (Exception ex)
+		{
+			return R.Fail(ex).WithMessage("Error creating cache value.").WithContext(nameof(WrapCache<>), nameof(GetOrCreateAsync));
+		}
 	}
 
 	/// <summary>
