@@ -75,11 +75,10 @@
     <Company>bfren.dev</Company>
     <Copyright>Copyright © bfren.dev 2019-$([System.DateTime]::Now.ToString(yyyy))</Copyright>
     <DebugType>embedded</DebugType>
-    <Description>$(MSBuildProjectName) library</Description>
     <PackageIcon>$(LogoFile)</PackageIcon>
     <PackageId>Wrap.$(MSBuildProjectName)</PackageId>
     <PackageLicenseFile>$(LicenceFile)</PackageLicenseFile>
-    <PackageProjectUrl>https://github.com/bfren/wrap/wiki</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/bfren/wrap/blob/main/docs/README.md</PackageProjectUrl>
     <PackageReadmeFile>$(ReadmeFile)</PackageReadmeFile>
     <PackageTags>async;C#;Exception Handling;LINQ;Maybe Type;Monad;None;null;Option Type;Result Type;Some;ID;Strong ID</PackageTags>
     <RepositoryUrl>https://github.com/bfren/wrap</RepositoryUrl>
@@ -92,7 +91,7 @@
     Create Local Packages
     Use 'DispatchToInnerBuilds' target to run after builds are completed for all frameworks
       1. Import local repo
-      2. Package validation (off: 3.0 breaks the 2.0.0 baseline on purpose)
+      2. Package validation (off: 3.0 breaks the 2.0.0 baseline on purpose, #345)
       3. Create package
       4. Publish package to local repository
       5. Cleanup

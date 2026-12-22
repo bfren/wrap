@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>The Result type from Wrap: a value or the reason it failed, instead of an exception. For the chaining and LINQ methods, install Wrap.</Description>
     <RootNamespace>Wrap</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>

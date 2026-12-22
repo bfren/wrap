@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>Random strongly typed IDs for testing code that uses Wrap, with any test framework.</Description>
     <RootNamespace>Wrap.Testing</RootNamespace>
   </PropertyGroup>
   <ItemGroup>

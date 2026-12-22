@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>The Maybe type from Wrap: a value or nothing, instead of null. For the chaining and LINQ methods, install Wrap.</Description>
     <RootNamespace>Wrap</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>

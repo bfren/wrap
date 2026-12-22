@@ -53,6 +53,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - `F.Format<T>` keeps the properties its placeholders read when an app is trimmed. A caller that passes on its own generic `T` may get IL2091, and needs the same `[DynamicallyAccessedMembers]` attribute on it (#164).
 - Faster, with fewer allocations, above all in Result `Map`, `ToResult` on `None`, `BindAsync`, `MatchAsync`, `F.Format`, `WrapCache` hits and reading a `GuidId` with Dapper (#194, #251, #254, #309, #341).
 - The `Wrap.Maybe.Testing`, `Wrap.Result.Testing` and `Wrap.Testing` packages need `xunit.v3` 4.0.4 or later: with an older version, restore fails with NU1107. `Wrap.Id.Testing` uses [`Rnd` 11.0.3](https://github.com/bfren/rnd/releases/tag/v11.0.3) (#223, #237, #310).
+- Each package has its own description on NuGet, and its project link goes to [the documentation](docs/README.md) instead of the wiki (#340).
 - For contributors only: the `Package smoke test` workflow also publishes and runs an app with native AOT (#296).
 
 ### Removed

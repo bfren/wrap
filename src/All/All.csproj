@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>Functional monads for .NET: Maybe, Result and strongly typed IDs, with chaining, LINQ, async and JSON support.</Description>
     <PackageId>Wrap</PackageId>
     <RootNamespace>Wrap</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>

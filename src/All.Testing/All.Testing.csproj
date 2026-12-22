@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>Helpers for testing code that uses Wrap: xunit v3 assertions for Maybe and Result, and random typed IDs.</Description>
     <PackageId>Wrap.Testing</PackageId>
     <RootNamespace>Wrap.Testing</RootNamespace>
     <AssemblyName>Wrap.Testing</AssemblyName>

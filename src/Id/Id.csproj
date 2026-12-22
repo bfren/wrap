@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>Strongly typed IDs from Wrap, backed by int, uint, long, ulong or Guid.</Description>
     <RootNamespace>Wrap</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>

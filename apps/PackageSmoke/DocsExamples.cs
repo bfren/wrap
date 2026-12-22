@@ -41,6 +41,7 @@ public sealed record class Row(UserId Id, string Name);
 // ids.md
 public sealed record class UserId : IntId<UserId>;
 public sealed record class OrderId : GuidId<OrderId>;
+public sealed record class Postcode : Monad<Postcode, string>;
 
 // cheat-sheet.md
 public sealed record class Person : WithId<UserId, int>;
@@ -115,6 +116,8 @@ public static class Snippets
 		var fromNullable = M.Wrap(Lookup("x"));   // a null value becomes None
 		var age = M.Parse<int>("42");             // Some(42); "abc" gives None
 		_ = M.ParseEnum<DayOfWeek>("Monday");
+		_ = M.ParseEnum<FileAccess>("Read, Write");
+		_ = M.ParseEnum<FileAttributes>("ReadOnly, Hidden");
 
 		Result<int> ok = 42;                                         // Ok(42)
 		Result<int> failed = R.Fail("Age {Age} is too high", 200);   // a Failure
@@ -247,6 +250,8 @@ public static class Snippets
 		_ = R.Parse<int>("abc");
 		_ = R.ParseDateOnly("2026-13-01");
 		_ = R.ParseEnum<DayOfWeek>("Funday");
+		_ = 42.Wrap();
+		_ = 42.Wrap().ToMaybe();
 
 		// Reading values
 		_ = name switch { Some<string>(var x) => x, None => "?" };
@@ -344,7 +349,10 @@ public static class Snippets
 
 		var user = db.QuerySingle<Row>("SELECT id AS Id, name AS Name FROM users WHERE id = @Id", new { Id = userId });
 
-		GC.KeepAlive(new object?[] { raw, user });
+		var postcode = Postcode.Wrap("AB1 2CD");
+		var text = postcode.Value;           // "AB1 2CD"
+
+		GC.KeepAlive(new object?[] { raw, user, text });
 	}
 
 	public static void JsonAndCaching(IWrapCache<string> cache)
@@ -418,6 +426,10 @@ public class DocsTests
 		Assert.Equal("""{"Id":42,"Some":42,"None":null}""",
 			JsonSerializer.Serialize(new { Id = UserId.Wrap(42), Some = M.Wrap(42), None = default(Maybe<int>) }, options));
 
+		// ids.md: another Monad is written as its value, and is equal to one with the same value
+		Assert.Equal("\"AB1 2CD\"", JsonSerializer.Serialize(Postcode.Wrap("AB1 2CD"), options));
+		Assert.Equal(Postcode.Wrap("AB1 2CD"), Postcode.Wrap("AB1 2CD"));
+
 		// json-and-caching.md: the Failure object's properties, never Exception
 		var json = JsonSerializer.Serialize(R.Fail(new InvalidOperationException("x")).WithMessage("m"), options);
 		Assert.DoesNotContain("Exception", json, StringComparison.Ordinal);
@@ -432,6 +444,10 @@ public class DocsTests
 		// maybe-and-result.md: context and level set by the generator
 		Assert.Equal("Fail.UserNotFound()", Fail.UserNotFound(1).Context);
 		Assert.Equal(LogLevel.Error, Fail.Unreadable(new IOException(), "p").Level);
+
+		// maybe-and-result.md: a [Flags] list is read only when the combined value is a named member
+		M.ParseEnum<FileAccess>("Read, Write").AssertSome(FileAccess.ReadWrite);
+		M.ParseEnum<FileAttributes>("ReadOnly, Hidden").AssertNone();
 
 		// maybe-and-result.md: default Result is a failure, R.Ok() is true
 		_ = default(Result<int>).AssertFailure();
@@ -465,6 +481,13 @@ public class DocsTests
 		R.ParseDateOnly("2026-12-12").AssertOk(new DateOnly(2026, 12, 12));
 		_ = R.ParseEnum<DayOfWeek>("Funday").AssertFailure();
 		R.ParseEnum<DayOfWeek>("Monday").AssertOk(DayOfWeek.Monday);
+		Maybe<int> fromMonad = 42.Wrap();
+		fromMonad.AssertSome(42);
+		Result<int> okFromMonad = 42.Wrap();
+		okFromMonad.AssertOk(42);
+		42.Wrap().ToMaybe().AssertSome(42);
+		42.Wrap().ToResult().AssertOk(42);
+		UserId.Wrap(42).ToMaybe().AssertSome(42);
 
 		// Reading values
 		Assert.True(failed.IsFailureAnd(f => f.Level == LogLevel.Warning));

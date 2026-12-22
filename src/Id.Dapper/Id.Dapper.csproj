@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>Dapper type handlers for Wrap's strongly typed IDs.</Description>
     <RootNamespace>Wrap.Dapper</RootNamespace>
     <!-- true of this package's own code: queries still need Dapper.AOT, as plain Dapper uses reflection (#296) -->
     <IsAotCompatible>true</IsAotCompatible>

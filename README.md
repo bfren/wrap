@@ -51,7 +51,7 @@ Read the [documentation](https://github.com/bfren/wrap/blob/main/docs/README.md)
 | `Wrap.Id.Dapper` | Dapper type handlers for strongly typed IDs. |
 | `Wrap.Testing` | Helpers for unit tests (`AssertSome`, `AssertOk`, `AssertFailure`, value generators). |
 
-The core types are also published on their own: `Wrap.Common`, `Wrap.Maybe`, `Wrap.Result` and `Wrap.Id`, each with a matching `.Testing` package.
+The core types are also published on their own: `Wrap.Common`, `Wrap.Maybe`, `Wrap.Result` and `Wrap.Id`. The last three each have a matching `.Testing` package.
 
 The Testing packages are for [xunit v3](https://xunit.net) test projects only. They depend on `xunit.v3.assert` 4.0.4, so your test project needs xunit v3 4.0.4 or later: an older version fails at restore. `Wrap.Id.Testing` only generates values, and works with any test framework.
 

@@ -2,7 +2,7 @@
 
 ## JSON
 
-`Maybe<T>` and `Result<T>` need no setup. For typed IDs and other `Monad` types, add the Wrap converters to your `System.Text.Json` options:
+`Maybe<T>` and `Result<T>` need no setup. For typed IDs and [other `Monad` types](ids.md#other-monad-types), add the Wrap converters to your `System.Text.Json` options:
 
 ```csharp
 var options = new JsonSerializerOptions();
