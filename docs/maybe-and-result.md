@@ -11,7 +11,7 @@ var fromNullable = M.Wrap(Lookup("x"));   // a null value becomes None
 var age = M.Parse<int>("42");             // Some(42); "abc" gives None
 ```
 
-`M.Parse<T>` reads any type that implements `IParsable<T>`, such as the number types, `bool`, `char` and `Guid`, and gives `None` if it can't. It uses `F.DisplayCulture`, as it reads what people type: for text a machine wrote, pass `CultureInfo.InvariantCulture` as the second argument. `M.ParseDateTime`, `M.ParseDateTimeOffset`, `M.ParseDateOnly` and `M.ParseTimeOnly` read dates and times, and take a culture in the same way. `M.ParseEnum<DayOfWeek>("Monday")` reads a member name, which is case-sensitive, or its number, and gives `None` for anything that isn't a member. A list such as `"Read, Write"` is read only for a `[Flags]` enum. Each has an `R` form, such as `R.Parse<T>` and `R.ParseDateOnly`, which gives a `Failure` instead of `None`.
+`M.Parse<T>` reads any type that implements `IParsable<T>`, such as the number types, `bool`, `char` and `Guid`, and gives `None` if it can't. It uses `F.DisplayCulture`, as it reads what people type: for text a machine wrote, pass `CultureInfo.InvariantCulture` as the second argument. `M.ParseDateTime`, `M.ParseDateTimeOffset`, `M.ParseDateOnly` and `M.ParseTimeOnly` read dates and times, and take a culture in the same way. `M.ParseEnum<DayOfWeek>("Monday")` reads a member name, which is case-sensitive, or its number, and gives `None` for anything that isn't a member. A list such as `"Read, Write"` is read only for a `[Flags]` enum, and only when the combined value is itself a named member: `M.ParseEnum<FileAccess>("Read, Write")` gives `ReadWrite`, but `M.ParseEnum<FileAttributes>("ReadOnly, Hidden")` gives `None`. Each has an `R` form, such as `R.Parse<T>` and `R.ParseDateOnly`, which gives a `Failure` instead of `None`.
 
 ## Result
 
@@ -106,7 +106,7 @@ To log it another way, `failure.Level.ToMsLevel()` converts its level for `Micro
 
 ## Writing failures with [Failure]
 
-Put `[Failure]` on a `static partial` method, and Wrap writes the body when you build. The placeholders must match the parameter names:
+Put `[Failure]` on a `static partial` method, and Wrap writes the body when you build. Placeholders are filled in parameter order, so give each one the name of its parameter:
 
 ```csharp
 public static partial class Fail
@@ -122,6 +122,6 @@ public static partial class Fail
 - The context is set for you, to `Fail.UserNotFound()`.
 - The message ends with one full stop: `"User {UserId} was not found."`. A message ending with `?` or `!` is kept as it is.
 - An `Exception` parameter is stored in the failure rather than used in the message, and makes the level `Error`.
-- Mistakes are build errors, `WRAP001` to `WRAP007`, such as a placeholder with no matching parameter.
+- Mistakes are build errors, `WRAP001` to `WRAP007`, such as a different number of placeholders and parameters. The exception is `WRAP004`, a placeholder whose name differs from its parameter's, which is a warning.
 
 Next: [Chaining](chaining.md).
