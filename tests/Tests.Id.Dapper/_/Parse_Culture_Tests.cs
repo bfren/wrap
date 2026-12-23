@@ -45,31 +45,31 @@ public class Parse_Culture_Tests
 	}
 
 	[Fact]
-	public void Text_In_DisplayCulture__Int__Returns_Default()
+	public void Text_In_DisplayCulture__Int__Throws_FormatException()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
 		var handler = new IntIdTypeHandler<TestIntId>();
 
 		// Act
-		var result = handler.Parse("~42");
+		var result = Record.Exception(() => handler.Parse("~42"));
 
 		// Assert
-		Assert.Equal(0, result.Value);
+		Assert.IsType<FormatException>(result);
 	}
 
 	[Fact]
-	public void Text_In_DisplayCulture__Long__Returns_Default()
+	public void Text_In_DisplayCulture__Long__Throws_FormatException()
 	{
 		// Arrange
 		using var culture = new DisplayCultureScope();
 		var handler = new LongIdTypeHandler<TestLongId>();
 
 		// Act
-		var result = handler.Parse("~42");
+		var result = Record.Exception(() => handler.Parse("~42"));
 
 		// Assert
-		Assert.Equal(0L, result.Value);
+		Assert.IsType<FormatException>(result);
 	}
 
 	[Fact]
