@@ -62,6 +62,30 @@ public class Parse_Tests
 		}
 	}
 
+	public class Named_Argument
+	{
+		// callers can name the argument, so renaming it is a breaking change - #353
+		[Fact]
+		public void Is_Called_Input()
+		{
+			// Arrange
+			var value = Rnd.Int;
+			var text = value.ToString(F.DisplayCulture);
+
+			// Act
+			var r0 = R.Parse<int>(input: text.AsSpan());
+			var r1 = R.Parse<int>(input: text);
+			var r2 = R.Parse<int>(input: text.AsSpan(), culture: F.DisplayCulture);
+			var r3 = R.Parse<int>(input: text, culture: F.DisplayCulture);
+
+			// Assert
+			r0.AssertOk(value);
+			r1.AssertOk(value);
+			r2.AssertOk(value);
+			r3.AssertOk(value);
+		}
+	}
+
 	public class With_Culture
 	{
 		[Fact]
