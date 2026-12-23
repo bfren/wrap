@@ -26,6 +26,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - `FilterMap(f)` on any list runs `f`, which returns a `Maybe`, and keeps the values. It replaces the two-callback `FilterMap(fTest, f)` (#176, #182).
 - `FirstOrNone`, `LastOrNone` and `SingleOrNone` take a test, as LINQ's `First`, `Last` and `Single` do (#265).
 - `MaxOrNone`, `MinOrNone`, `MaxByOrNone`, `MinByOrNone` and `AggregateOrNone` return `None` for an empty list, where LINQ can throw (#248).
+- `ToMaybeAsync` and `ToResultAsync` work straight after `WrapAsync`, as in `await 42.WrapAsync().ToMaybeAsync()` (#354).
 - `GetValueOrNone` works on an `IReadOnlyDictionary<TKey, TValue>` as well as an `IDictionary<TKey, TValue>` (#266).
 - `M.Parse<T>` and `R.Parse<T>` parse any `IParsable<T>` or `ISpanParsable<T>` type, using `F.DisplayCulture` or the culture you pass (#247).
 - `M.ParseEnum<T>` parses a member name or number, and returns `None` for anything that isn't a member, unlike `Enum.TryParse` (#176, #192).
