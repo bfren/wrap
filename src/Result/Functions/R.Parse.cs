@@ -9,64 +9,64 @@ namespace Wrap;
 public static partial class R
 {
 	/// <summary>
-	/// Attempt to parse <paramref name="value"/> as <typeparamref name="T"/>, using <see cref="F.DisplayCulture"/>.
+	/// Attempt to parse <paramref name="input"/> as <typeparamref name="T"/>, using <see cref="F.DisplayCulture"/>.
 	/// </summary>
 	/// <remarks>
 	/// Uses the default styles of <typeparamref name="T"/>'s own <c>TryParse</c>: for example <see cref="decimal"/>
 	/// accepts thousands separators and a trailing sign but no exponent, and integers accept neither.
 	/// </remarks>
 	/// <typeparam name="T">Parsed value type.</typeparam>
-	/// <param name="value">Input value.</param>
-	/// <returns>The parsed value as an <see cref="Ok{T}"/>, or a <see cref="Failure"/> with the message <c>'{Value}' is not a valid {Type}.</c> if <paramref name="value"/> cannot be parsed.</returns>
-	public static Result<T> Parse<T>(ReadOnlySpan<char> value)
+	/// <param name="input">Input value.</param>
+	/// <returns>The parsed value as an <see cref="Ok{T}"/>, or a <see cref="Failure"/> with the message <c>'{Value}' is not a valid {Type}.</c> if <paramref name="input"/> cannot be parsed.</returns>
+	public static Result<T> Parse<T>(ReadOnlySpan<char> input)
 		where T : ISpanParsable<T> =>
-		Parse<T>(value, F.DisplayCulture);
+		Parse<T>(input, F.DisplayCulture);
 
 	/// <summary>
-	/// Attempt to parse <paramref name="value"/> as <typeparamref name="T"/>, using <paramref name="culture"/>.
+	/// Attempt to parse <paramref name="input"/> as <typeparamref name="T"/>, using <paramref name="culture"/>.
 	/// </summary>
 	/// <remarks>
 	/// Uses the default styles of <typeparamref name="T"/>'s own <c>TryParse</c>: for example <see cref="decimal"/>
 	/// accepts thousands separators and a trailing sign but no exponent, and integers accept neither.
 	/// </remarks>
 	/// <typeparam name="T">Parsed value type.</typeparam>
-	/// <param name="value">Input value.</param>
+	/// <param name="input">Input value.</param>
 	/// <param name="culture">Culture used to read numbers, dates and times.</param>
-	/// <returns>The parsed value as an <see cref="Ok{T}"/>, or a <see cref="Failure"/> with the message <c>'{Value}' is not a valid {Type}.</c> if <paramref name="value"/> cannot be parsed.</returns>
-	public static Result<T> Parse<T>(ReadOnlySpan<char> value, CultureInfo culture)
+	/// <returns>The parsed value as an <see cref="Ok{T}"/>, or a <see cref="Failure"/> with the message <c>'{Value}' is not a valid {Type}.</c> if <paramref name="input"/> cannot be parsed.</returns>
+	public static Result<T> Parse<T>(ReadOnlySpan<char> input, CultureInfo culture)
 		where T : ISpanParsable<T> =>
-		T.TryParse(value, culture, out var result) switch
+		T.TryParse(input, culture, out var result) switch
 		{
 			true =>
 				result,
 
 			false =>
-				ParseFail<T>(value.ToString())
+				ParseFail<T>(input.ToString())
 		};
 
 	/// <inheritdoc cref="Parse{T}(ReadOnlySpan{char})"/>
 	/// <returns>
 	/// The parsed value as an <see cref="Ok{T}"/>, or a <see cref="Failure"/> with the message
-	/// <c>'{Value}' is not a valid {Type}.</c> if <paramref name="value"/> is <see langword="null"/> or cannot be parsed.
+	/// <c>'{Value}' is not a valid {Type}.</c> if <paramref name="input"/> is <see langword="null"/> or cannot be parsed.
 	/// </returns>
-	public static Result<T> Parse<T>(string? value)
+	public static Result<T> Parse<T>(string? input)
 		where T : IParsable<T> =>
-		Parse<T>(value, F.DisplayCulture);
+		Parse<T>(input, F.DisplayCulture);
 
 	/// <inheritdoc cref="Parse{T}(ReadOnlySpan{char}, CultureInfo)"/>
 	/// <returns>
 	/// The parsed value as an <see cref="Ok{T}"/>, or a <see cref="Failure"/> with the message
-	/// <c>'{Value}' is not a valid {Type}.</c> if <paramref name="value"/> is <see langword="null"/> or cannot be parsed.
+	/// <c>'{Value}' is not a valid {Type}.</c> if <paramref name="input"/> is <see langword="null"/> or cannot be parsed.
 	/// </returns>
-	public static Result<T> Parse<T>(string? value, CultureInfo culture)
+	public static Result<T> Parse<T>(string? input, CultureInfo culture)
 		where T : IParsable<T> =>
-		T.TryParse(value, culture, out var result) switch
+		T.TryParse(input, culture, out var result) switch
 		{
 			true =>
 				result,
 
 			false =>
-				ParseFail<T>(value)
+				ParseFail<T>(input)
 		};
 
 	// the type's name, not the Type: System.Text.Json won't write a Type, so the failure couldn't be serialised
