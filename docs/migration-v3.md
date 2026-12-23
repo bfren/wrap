@@ -104,7 +104,7 @@ To keep the operating system's, set `F.DisplayCulture = CultureInfo.GetCultureIn
 
 ## Dapper
 
-The `Wrap.Id.Dapper` handlers now throw `FormatException` for a database value that isn't an ID, such as the text `abc`, or bytes for a `GuidId` that aren't 16 long. They used to return the default ID (`0` or `Guid.Empty`) with no error. Plain Dapper wraps the exception in a `DataException`.
+The `Wrap.Id.Dapper` handlers now throw `FormatException` for a database value that isn't an ID, such as the text `abc`, or bytes for a `GuidId` that aren't 16 long. They used to return the default ID (`0` or `Guid.Empty`) with no error. Plain Dapper wraps the exception in a `DataException` when the ID is a property or constructor parameter of the type you read.
 
 One such value now fails the whole query, and no compiler error points to it, so check any ID column stored as text or bytes before you upgrade. Empty text, or text that is only spaces, still reads as the default ID, and a number that doesn't fit still throws `OverflowException`.
 

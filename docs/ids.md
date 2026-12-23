@@ -65,7 +65,7 @@ var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users WHERE 
 ```
 
 - Use the non-generic `TypeHandler`: the generic `TypeHandler<TValue, THandler>` is obsolete and doesn't accept these handlers.
-- A value that isn't an ID throws `OverflowException` or `FormatException` directly. Plain Dapper wraps it in a `DataException`.
+- A value that isn't an ID always throws `OverflowException` or `FormatException` directly. Plain Dapper wraps it in a `DataException` when the ID is a property or constructor parameter of the type you read, but not when you read the ID itself, as in `QuerySingle<UserId>`.
 
 ## JSON
 
