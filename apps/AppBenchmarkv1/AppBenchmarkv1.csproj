@@ -6,7 +6,7 @@
     <DefineConstants>$(DefineConstants);WRAP_V1</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <!-- apps/Directory.Build.props references the local 2.x code, which must not be used here -->
+    <!-- apps/Directory.Build.props references the local code, which must not be used here -->
     <ProjectReference Remove="..\..\src\All\All.csproj" />
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="Wrap" VersionOverride="[1.4.0]" />

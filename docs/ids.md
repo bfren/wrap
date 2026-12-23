@@ -52,6 +52,7 @@ var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users WHERE 
 - With SQL Server, use `IntId` or `LongId`, not `UIntId` or `ULongId`: it has no unsigned integer types, so `SqlParameter` throws `ArgumentException`.
 - A number that doesn't fit the ID type throws `OverflowException`, even when it is stored as text.
 - Text that isn't a number reads as the default ID (`0` or `Guid.Empty`).
+- A `GuidId` stored as 16 bytes is read in `Guid.ToByteArray()` order. Bytes in RFC 4122 order, such as MySQL's `UUID_TO_BIN` writes, read as a different ID with no error: return them as text from the query instead, for example with `BIN_TO_UUID`.
 
 ### Using with Dapper.AOT
 

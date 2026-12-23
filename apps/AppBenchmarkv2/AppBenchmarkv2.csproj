@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Benchmarks the local 2.x code (referenced by apps/Directory.Build.props). The code is shared with AppBenchmarkv1 so results compare like for like, except the benchmarks in this folder, which cover packages that AppBenchmarkv1 does not reference. -->
+  <!-- Benchmarks the local code (referenced by apps/Directory.Build.props). The code is shared with AppBenchmarkv1 so results compare like for like, except the benchmarks in this folder, which cover packages that AppBenchmarkv1 does not reference. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
