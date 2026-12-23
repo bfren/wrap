@@ -8,8 +8,8 @@ namespace Wrap.Dapper.IntIdTypeHandler_Tests;
 public class Parse_Tests : Abstracts.IntegerParse_Tests<Parse_Tests.TestIntId, int, IntIdTypeHandler<Parse_Tests.TestIntId>>
 {
 	[Theory]
-	[MemberData(nameof(Null_Or_Empty_Or_Invalid_Data))]
-	public override void Test00_Null_Or_Empty_Or_Invalid_Input__Returns_Default(object input) =>
+	[MemberData(nameof(Null_Or_Empty_Data))]
+	public override void Test00_Null_Or_Empty_Input__Returns_Default(object input) =>
 		Test00(input, 0);
 
 	[Theory]

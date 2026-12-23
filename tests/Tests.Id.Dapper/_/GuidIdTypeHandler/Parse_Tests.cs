@@ -8,8 +8,8 @@ namespace Wrap.Dapper.GuidIdTypeHandler_Tests;
 public class Parse_Tests : Abstracts.Parse_Tests<Parse_Tests.TestGuidId, Guid, GuidIdTypeHandler<Parse_Tests.TestGuidId>>
 {
 	[Theory]
-	[MemberData(nameof(Null_Or_Empty_Or_Invalid_Data))]
-	public override void Test00_Null_Or_Empty_Or_Invalid_Input__Returns_Default(object input) =>
+	[MemberData(nameof(Null_Or_Empty_Data))]
+	public override void Test00_Null_Or_Empty_Input__Returns_Default(object input) =>
 		Test00(input, Guid.Empty);
 
 	[Theory]
