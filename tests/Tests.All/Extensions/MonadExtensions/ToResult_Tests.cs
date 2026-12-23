@@ -36,6 +36,34 @@ public class ToResult_Tests
 			r0.AssertOk(value);
 			r1.AssertOk(value);
 		}
+
+		[Fact]
+		public async Task Async__After_WrapAsync__Returns_Ok_With_Value()
+		{
+			// Arrange
+			var value = Rnd.Int;
+
+			// Act
+			var r0 = await value.WrapAsync().ToResultAsync();
+			var r1 = await Task.FromResult(value).WrapAsync().ToResultAsync();
+
+			// Assert
+			r0.AssertOk(value);
+			r1.AssertOk(value);
+		}
+
+		[Fact]
+		public async Task Async__After_WrapAsync_On_List__Returns_Ok_With_Whole_List()
+		{
+			// Arrange
+			IEnumerable<int> list = [Rnd.Int, Rnd.Int];
+
+			// Act
+			var result = await list.WrapAsync().ToResultAsync();
+
+			// Assert
+			Assert.Same(list, result.AssertOk());
+		}
 	}
 
 	public class Enumerable

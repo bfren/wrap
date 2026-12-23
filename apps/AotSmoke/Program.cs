@@ -43,6 +43,10 @@ using Wrap.Extensions;
 	("Result chains with Bind and Map", () =>
 		R.Wrap(20).Bind(x => R.Wrap(x + 1)).Map(x => x * 2) is Ok<int>(42)
 	),
+	("WrapAsync chains to a Maybe and a Result", () =>
+		42.WrapAsync().ToMaybeAsync().GetAwaiter().GetResult() is Some<int>(42)
+			&& 42.WrapAsync().ToResultAsync().GetAwaiter().GetResult() is Ok<int>(42)
+	),
 	("F.Format reads named properties", () =>
 		F.Format("{Name} costs {Cost}", new Price("Pen", 2)) == "Pen costs 2"
 	),

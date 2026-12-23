@@ -203,6 +203,13 @@ public class SmokeTests
 	}
 
 	[Fact]
+	public async Task WrapAsync_Chains_To_Maybe_And_Result()
+	{
+		(await 42.WrapAsync().ToMaybeAsync()).AssertSome(42);
+		(await 42.WrapAsync().ToResultAsync()).AssertOk(42);
+	}
+
+	[Fact]
 	public void GetValueOrNone_Works_On_Read_Only_And_Writable_Dictionaries()
 	{
 		var dictionary = new Dictionary<string, int> { ["a"] = 1 };

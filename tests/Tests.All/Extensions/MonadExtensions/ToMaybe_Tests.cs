@@ -36,6 +36,34 @@ public class ToMaybe_Tests
 			r0.AssertSome(value);
 			r1.AssertSome(value);
 		}
+
+		[Fact]
+		public async Task Async__After_WrapAsync__Returns_Some_With_Value()
+		{
+			// Arrange
+			var value = Rnd.Int;
+
+			// Act
+			var r0 = await value.WrapAsync().ToMaybeAsync();
+			var r1 = await Task.FromResult(value).WrapAsync().ToMaybeAsync();
+
+			// Assert
+			r0.AssertSome(value);
+			r1.AssertSome(value);
+		}
+
+		[Fact]
+		public async Task Async__After_WrapAsync_On_List__Returns_Some_With_Whole_List()
+		{
+			// Arrange
+			IEnumerable<int> list = [Rnd.Int, Rnd.Int];
+
+			// Act
+			var result = await list.WrapAsync().ToMaybeAsync();
+
+			// Assert
+			Assert.Same(list, result.AssertSome());
+		}
 	}
 
 	public class Enumerable
