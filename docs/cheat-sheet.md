@@ -39,6 +39,7 @@ Hover over a method in your editor for the detail. JSON, caching and testing hav
 | `R.ParseEnum<T>` | `R.ParseEnum<DayOfWeek>("Funday")` | A `Failure`, or `Ok(Monday)` for `"Monday"` |
 | `Wrap` on a value | `42.Wrap()` | A `Monad<int>` holding `42`, which converts to a `Maybe<int>` or a `Result<int>` |
 | `ToMaybe`, `ToResult` on a monad | `42.Wrap().ToMaybe()` | `Some(42)`. `ToResult` gives `Ok(42)`. Both work on an ID too |
+| `ToMaybeAsync`, `ToResultAsync` after `WrapAsync` | `await 42.WrapAsync().ToMaybeAsync()` | `Some(42)`. `ToResultAsync` gives `Ok(42)`. For a task of an ID, use `(await task).ToMaybe()` |
 
 The parse functions read what people type, using `F.DisplayCulture`. For text a machine wrote, pass `CultureInfo.InvariantCulture` as the second argument to `Parse<T>` or a date and time function.
 

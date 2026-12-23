@@ -252,6 +252,7 @@ public static class Snippets
 		_ = R.ParseEnum<DayOfWeek>("Funday");
 		_ = 42.Wrap();
 		_ = 42.Wrap().ToMaybe();
+		_ = await 42.WrapAsync().ToMaybeAsync();
 
 		// Reading values
 		_ = name switch { Some<string>(var x) => x, None => "?" };

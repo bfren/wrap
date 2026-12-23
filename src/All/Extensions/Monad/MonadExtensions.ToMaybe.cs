@@ -26,6 +26,11 @@ public static partial class MonadExtensions
 		(await @this).ToMaybe();
 
 	/// <inheritdoc cref="ToMaybe{T}(IMonad{T})"/>
+	// Task<T> is invariant, so the Task<Monad<T>> that WrapAsync returns needs its own form (#354)
+	public static async Task<Maybe<T>> ToMaybeAsync<T>(this Task<Monad<T>> @this) =>
+		(await @this).ToMaybe();
+
+	/// <inheritdoc cref="ToMaybe{T}(IMonad{T})"/>
 	/// <returns>One <see cref="Maybe{T}"/> for each monad in <paramref name="this"/> that is not <see langword="null"/>.</returns>
 	public static IEnumerable<Maybe<T>> ToMaybe<T>(this IEnumerable<IMonad<T>> @this)
 	{
