@@ -51,7 +51,8 @@ var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users WHERE 
 - A `null` ID is written as `DBNull`.
 - With SQL Server, use `IntId` or `LongId`, not `UIntId` or `ULongId`: it has no unsigned integer types, so `SqlParameter` throws `ArgumentException`.
 - A number that doesn't fit the ID type throws `OverflowException`, even when it is stored as text.
-- Text that isn't a number reads as the default ID (`0` or `Guid.Empty`).
+- Any other value that isn't an ID throws `FormatException`, such as the text `abc`, or bytes for a `GuidId` that aren't 16 long.
+- Empty text, or text that is only spaces, reads as the default ID (`0` or `Guid.Empty`).
 - A `GuidId` stored as 16 bytes is read in `Guid.ToByteArray()` order. Bytes in RFC 4122 order, such as MySQL's `UUID_TO_BIN` writes, read as a different ID with no error: return them as text from the query instead, for example with `BIN_TO_UUID`.
 
 ### Using with Dapper.AOT
@@ -64,7 +65,7 @@ var user = db.QuerySingle<User>("SELECT id AS Id, name AS Name FROM users WHERE 
 ```
 
 - Use the non-generic `TypeHandler`: the generic `TypeHandler<TValue, THandler>` is obsolete and doesn't accept these handlers.
-- A number that doesn't fit throws `OverflowException` directly. Plain Dapper wraps it in a `DataException`.
+- A value that isn't an ID throws `OverflowException` or `FormatException` directly. Plain Dapper wraps it in a `DataException`.
 
 ## JSON
 

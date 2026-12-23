@@ -4,7 +4,7 @@ Remove any reference to `Wrap.Either`, `Wrap.Either.Testing` and `Wrap.Mvc`, whi
 
 Then build. Each name that 3.0 removes or renames gives a compiler error, and the sections below say what to write instead. Wrap 2.x gives no warning about them and doesn't have many of the new names, so make these changes after you upgrade.
 
-Some changes compile but behave differently, so read [Async callbacks](#async-callbacks), [Lists](#lists-of-maybe-and-result), [JSON](#json), [Caching](#caching), [Culture](#culture), [MVC](#mvc) and [F.Format](#fformat) even when your build is clean.
+Some changes compile but behave differently, so read [Async callbacks](#async-callbacks), [Lists](#lists-of-maybe-and-result), [JSON](#json), [Caching](#caching), [Culture](#culture), [Dapper](#dapper), [MVC](#mvc) and [F.Format](#fformat) even when your build is clean.
 
 A library built against Wrap 2.x that calls one of the removed names must be rebuilt, or it throws `MissingMethodException` when the call runs.
 
@@ -101,6 +101,12 @@ The default is now Wrap's own fixed en-GB culture rather than the operating syst
 | `Name` | `en-GB` | empty |
 
 To keep the operating system's, set `F.DisplayCulture = CultureInfo.GetCultureInfo("en-GB")` at startup.
+
+## Dapper
+
+The `Wrap.Id.Dapper` handlers now throw `FormatException` for a database value that isn't an ID, such as the text `abc`, or bytes for a `GuidId` that aren't 16 long. They used to return the default ID (`0` or `Guid.Empty`) with no error. Plain Dapper wraps the exception in a `DataException`.
+
+One such value now fails the whole query, and no compiler error points to it, so check any ID column stored as text or bytes before you upgrade. Empty text, or text that is only spaces, still reads as the default ID, and a number that doesn't fit still throws `OverflowException`.
 
 ## MVC
 

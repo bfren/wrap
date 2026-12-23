@@ -50,6 +50,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - **Behaviour:** `MapAsync` and `BindAsync` on a task of a list of `Maybe` or `Result`, with a sync callback, run it once per item before the task completes, not each time the list is read (#176).
 - **Behaviour:** an async callback that throws before it returns a task now throws from the call to `BindAsync` or `MatchAsync`, not from the `await` ([more](docs/migration-v3.md#async-callbacks)) (#251, #254).
 - **Behaviour:** a date or time parse call that passes no culture can now give the warning CA1304. Pass `F.DisplayCulture` to keep reading as before (#272).
+- **Behaviour:** the `Wrap.Id.Dapper` handlers throw `FormatException` for a database value that isn't an ID, such as the text `abc`, where they used to return the default ID ([more](docs/migration-v3.md#dapper)) (#351).
 - `M.Wrap` and the implicit conversions to `Maybe<T>` accept a nullable value without a warning, so a `string?` gives a `Maybe<string>`. Declaring a `Maybe<string?>` from `M.Wrap(text)` now gives a nullability warning: write `M.Wrap<string?>(text)` (#332).
 - `F.Format<T>` keeps the properties its placeholders read when an app is trimmed. A caller that passes on its own generic `T` may get IL2091, and needs the same `[DynamicallyAccessedMembers]` attribute on it (#164).
 - Faster, with fewer allocations, above all in Result `Map`, `ToResult` on `None`, `BindAsync`, `MatchAsync`, `F.Format`, `WrapCache` hits and reading a `GuidId` with Dapper (#194, #251, #254, #309, #341).
