@@ -407,6 +407,12 @@ public static class Snippets
 			User u => u.Name
 		};
 		Assert.Equal("Ann", name);
+
+		IEnumerable<string?> items = ["a", null];
+		IEnumerable<Monad<string?>> each = items.Select(x => x.Wrap());
+		IEnumerable<Monad<string>> notNull = items.OfType<string>().Select(x => x.Wrap());
+
+		GC.KeepAlive(new object[] { each, notNull });
 	}
 }
 
