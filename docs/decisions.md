@@ -18,6 +18,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **No `Validation` type**: run rules that each return the same `Result<T>` and call `Failures()` or `Partition()`, rather than double the API for the rarer case (#181).
 - **No `Flatten()`, `Zip` or `ValueTask` forms**: `Bind(x => x)` and LINQ query syntax already do the first two, and `ValueTask` overloads would be ambiguous for `async` lambdas (#274).
 - **`Collect` and `Partition` return `IEnumerable<T>`, though the lists they return are finished**: `Result<T>` and `Maybe<T>` are structs and can't be covariant, so a `Result<IReadOnlyList<T>>` would not convert to the `Result<IEnumerable<T>>` that most signatures use (#357).
+- **`Wrap()` has no form for a list**: one that wrapped each item made the result depend on whether a variable was declared as `IEnumerable<T>` or `List<T>`, and dropped `null` items with no sign. `list.Select(x => x.Wrap())` says what it does (#352).
 - **Async callbacks take no `CancellationToken`**: it would double every `…Async` family. Capture the token in the lambda (#274).
 - **Only `M.Wrap` and the implicit conversions turn a nullable value into a `Maybe` of the non-null type.** Every other method keeps the `T` it is given, so `Map(x => x.Nick)` on a `string?` gives a `Maybe<string?>`. Some could drop the `?`, but `MapAsync`, `GetValueOrNone` and others can't without warnings for callers that have no nulls, so you would have to remember which (#332).
 

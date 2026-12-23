@@ -64,6 +64,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - **Breaking:** `Either<TLeft, TRight>` and everything that came with it, including the `Wrap.Either` packages, are removed. Declare a C# union of your own two cases instead ([more](docs/migration-v3.md#either)) (#183).
 - **Breaking:** `M.ParseBool`, `M.ParseChar`, `M.ParseGuid` and the parse functions for each number type are removed. Use `M.Parse<T>`, so `M.ParseInt32(s)` becomes `M.Parse<int>(s)` (#247).
 - **Breaking:** `Iterate` and `IterateAsync` on lists of `Maybe` and `Result` are removed. Use `foreach (var x in list.Values()) f(x);` (#271).
+- **Breaking:** `Wrap()` and `WrapAsync()` no longer wrap each item of an `IEnumerable<T>`: they always wrap the whole value. Use `list.Select(x => x.Wrap())`, and look for old calls yourself, as some still compile ([more](docs/migration-v3.md#wrap-on-a-list)) (#352).
 - **Breaking:** `MaybeJsonConverterFactory` is removed, as `Maybe<T>` no longer needs it. Delete any line that adds it (#270).
 - **Breaking:** the `Wrap.Mvc` package is removed, as MVC binds typed IDs itself. A `Maybe<T>` or other `Monad` in a form model still compiles but loses its value with no error, so [find and replace those first](docs/migration-v3.md#mvc) (#318).
 

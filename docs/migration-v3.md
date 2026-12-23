@@ -4,7 +4,7 @@ Remove any reference to `Wrap.Either`, `Wrap.Either.Testing` and `Wrap.Mvc`, whi
 
 Then build. Each name that 3.0 removes or renames gives a compiler error, and the sections below say what to write instead. Wrap 2.x gives no warning about them and doesn't have many of the new names, so make these changes after you upgrade.
 
-Some changes compile but behave differently, so read [Async callbacks](#async-callbacks), [Lists](#lists-of-maybe-and-result), [JSON](#json), [Caching](#caching), [Culture](#culture), [Dapper](#dapper), [MVC](#mvc) and [F.Format](#fformat) even when your build is clean.
+Some changes compile but behave differently, so read [Async callbacks](#async-callbacks), [Lists](#lists-of-maybe-and-result), [Wrap on a list](#wrap-on-a-list), [JSON](#json), [Caching](#caching), [Culture](#culture), [Dapper](#dapper), [MVC](#mvc) and [F.Format](#fformat) even when your build is clean.
 
 A library built against Wrap 2.x that calls one of the removed names must be rebuilt, or it throws `MissingMethodException` when the call runs.
 
@@ -69,6 +69,18 @@ The public `UnsafeUnwrapException(left)` and `UnsafeUnwrapException(left, inner)
 `Iterate` and `IterateAsync` are removed too. Loop over the values instead: `maybes.Iterate(f)` becomes `foreach (var x in maybes.Values()) f(x);`, and on a task, `foreach (var x in await task.ValuesAsync()) await f(x);`.
 
 On a `Task` of a list, `MapAsync` and `BindAsync` with a sync callback now return a finished list: the callback runs once on every item before the task completes, where it used to run each time the list was read.
+
+## Wrap on a list
+
+`Wrap()` and `WrapAsync()` now always wrap the whole value in one `Monad<T>`. On a variable declared as `IEnumerable<T>`, or a task of one, they used to wrap each item and skip any that were `null`.
+
+| Wrap 2.x | Wrap 3.0 |
+|---|---|
+| `items.Wrap()`, no `null` items | `items.Select(x => x.Wrap())` |
+| `items.Wrap()`, skipping `null` items | `items.OfType<string>().Select(x => x.Wrap())`, with your own item type |
+| `await task.WrapAsync()` | `(await task).Select(x => x.Wrap())` |
+
+The compiler doesn't find every call: `var x = items.Wrap();` still compiles, but gives one `Monad<IEnumerable<T>>`. Search for `.Wrap()` and `.WrapAsync()` on an `IEnumerable<T>`. Calls on other types, such as `List<T>` and arrays, are not affected.
 
 ## JSON
 
