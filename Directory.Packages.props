@@ -18,7 +18,7 @@
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" />
     <PackageVersion Include="Rnd" Version="11.0.3" />
-    <!-- latest 1.x release, used only by apps/AppBenchmarkv1 to compare against the local 2.x code -->
+    <!-- used only by apps/AppBenchmarkv1, to compare 1.x against the local code. Kept at 1.4.0, not the latest 1.x: the results in apps/Benchmarks/README.md were measured against it (#349) -->
     <PackageVersion Include="Wrap" Version="1.4.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
