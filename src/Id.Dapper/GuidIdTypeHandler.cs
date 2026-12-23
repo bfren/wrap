@@ -24,8 +24,9 @@ public sealed class GuidIdTypeHandler<T>() : IdTypeHandler<T, Guid>(DbType.Guid)
 	/// from its string form.
 	/// </remarks>
 	/// <param name="value">Database value.</param>
-	/// <returns>A new <typeparamref name="T"/> holding the parsed value, or the default value if <paramref name="value"/> is <see langword="null"/> or cannot be parsed.</returns>
-	/// <exception cref="OverflowException"><paramref name="value"/> is a number that cannot be stored in the ID value type.</exception>
+	/// <returns>A new <typeparamref name="T"/> holding the parsed value, or the default value if <paramref name="value"/> is <see langword="null"/>, <see cref="DBNull"/>, or empty or white-space text.</returns>
+	/// <exception cref="OverflowException"><paramref name="value"/> is a number, or text that holds one, that cannot be stored in the ID value type.</exception>
+	/// <exception cref="FormatException"><paramref name="value"/> is anything else that is not an ID, such as other text or a byte array that is not 16 bytes long.</exception>
 	public override T Parse(object value) =>
 		new()
 		{

@@ -50,20 +50,33 @@ public abstract class IdTypeHandler<TId, TIdValue> : SqlMapper.TypeHandler<TId>
 	}
 
 	/// <summary>
-	/// Return the default ID value for a database value that could not be parsed, unless it is a number.
+	/// Return the default ID value for a database value that holds nothing, or throw for one that is not an ID.
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// The default ID would hide a mapping mistake, such as a name column mapped to an ID property (#351).
+	/// </para>
+	/// <para>
 	/// A number that could not be parsed is not a whole number that fits in <typeparamref name="TIdValue"/> (for
-	/// example a bigint mapped to an int ID, or <c>5.5</c>), so it throws rather than letting real IDs silently become 0.
+	/// example a bigint mapped to an int ID, or <c>5.5</c>), so it throws <see cref="OverflowException"/>.
 	/// This includes a number stored as text, such as <c>"3000000000"</c> or <c>"5.5"</c>, read using the
 	/// invariant culture whatever the app sets in <see cref="F.DisplayCulture"/>, so <c>"5.5"</c> is never read as 55.
+	/// </para>
 	/// </remarks>
 	/// <param name="value">Database value that could not be parsed.</param>
-	/// <returns>The default value of <typeparamref name="TIdValue"/>, for <see langword="null"/>, empty or non-numeric input.</returns>
+	/// <returns>The default value of <typeparamref name="TIdValue"/>, if <paramref name="value"/> is <see langword="null"/>, <see cref="DBNull"/>, or empty or white-space text.</returns>
 	/// <exception cref="OverflowException"><paramref name="value"/> is a number, or text that holds a finite number.</exception>
+	/// <exception cref="FormatException"><paramref name="value"/> is anything else.</exception>
 	private protected static TIdValue DefaultOrThrow(object? value) =>
 		value switch
 		{
+			null or DBNull =>
+				default,
+
+			// a fixed-width text column pads an empty value with spaces
+			string s when string.IsNullOrWhiteSpace(s) =>
+				default,
+
 			sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal =>
 				throw new OverflowException(string.Create(CultureInfo.InvariantCulture, $"Value '{value}' is not a whole number that fits in {typeof(TIdValue).Name} for {typeof(TId).Name}.")),
 
@@ -71,6 +84,6 @@ public abstract class IdTypeHandler<TId, TIdValue> : SqlMapper.TypeHandler<TId>
 				throw new OverflowException(string.Create(CultureInfo.InvariantCulture, $"Value '{value}' is not a whole number that fits in {typeof(TIdValue).Name} for {typeof(TId).Name}.")),
 
 			_ =>
-				default
+				throw new FormatException(string.Create(CultureInfo.InvariantCulture, $"Value '{value}' is not a valid {typeof(TIdValue).Name} for {typeof(TId).Name}."))
 		};
 }
