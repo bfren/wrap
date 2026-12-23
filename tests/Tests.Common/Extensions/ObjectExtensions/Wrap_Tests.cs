@@ -23,42 +23,19 @@ public class Wrap_Tests
 
 	public class Enumerable_Value
 	{
+		// a form for IEnumerable<T> that wraps each item would make the result depend on the variable's declared type,
+		// and would drop null items with no sign (#352)
 		[Fact]
-		public void Wraps_Each_Value()
+		public void Wraps_Whole_List()
 		{
 			// Arrange
-			var v0 = Rnd.Int;
-			var v1 = Rnd.Int;
-			var v2 = Rnd.Int;
-			IEnumerable<int> list = [v0, v1, v2];
+			IEnumerable<string?> list = [Rnd.Str, null, Rnd.Str];
 
 			// Act
 			var result = list.Wrap();
 
 			// Assert
-			Assert.Collection(result,
-				x => Assert.Equal(v0, x.Value),
-				x => Assert.Equal(v1, x.Value),
-				x => Assert.Equal(v2, x.Value)
-			);
-		}
-
-		[Fact]
-		public void Skips_Null_Items()
-		{
-			// Arrange
-			var v0 = Rnd.Str;
-			var v1 = Rnd.Str;
-			IEnumerable<string?> list = [v0, null, v1, null];
-
-			// Act
-			var result = list.Wrap();
-
-			// Assert
-			Assert.Collection(result,
-				x => Assert.Equal(v0, x.Value),
-				x => Assert.Equal(v1, x.Value)
-			);
+			Assert.Same(list, result.Value);
 		}
 	}
 }

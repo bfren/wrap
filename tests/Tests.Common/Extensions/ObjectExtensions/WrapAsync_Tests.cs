@@ -25,53 +25,20 @@ public class WrapAsync_Tests
 
 	public class Enumerable_Value
 	{
+		// see Wrap_Tests (#352)
 		[Fact]
-		public async Task Wraps_Each_Value()
+		public async Task Wraps_Whole_List()
 		{
 			// Arrange
-			var v0 = Rnd.Int;
-			var v1 = Rnd.Int;
-			var v2 = Rnd.Int;
-			IEnumerable<int> list = [v0, v1, v2];
+			IEnumerable<string?> list = [Rnd.Str, null, Rnd.Str];
 
 			// Act
 			var r0 = await list.WrapAsync();
 			var r1 = await Task.FromResult(list).WrapAsync();
 
 			// Assert
-			Assert.Collection(r0,
-				x => Assert.Equal(v0, x.Value),
-				x => Assert.Equal(v1, x.Value),
-				x => Assert.Equal(v2, x.Value)
-			);
-			Assert.Collection(r1,
-				x => Assert.Equal(v0, x.Value),
-				x => Assert.Equal(v1, x.Value),
-				x => Assert.Equal(v2, x.Value)
-			);
-		}
-
-		[Fact]
-		public async Task Skips_Null_Items()
-		{
-			// Arrange
-			var v0 = Rnd.Str;
-			var v1 = Rnd.Str;
-			IEnumerable<string?> list = [v0, null, v1, null];
-
-			// Act
-			var r0 = await list.WrapAsync();
-			var r1 = await Task.FromResult(list).WrapAsync();
-
-			// Assert
-			Assert.Collection(r0,
-				x => Assert.Equal(v0, x.Value),
-				x => Assert.Equal(v1, x.Value)
-			);
-			Assert.Collection(r1,
-				x => Assert.Equal(v0, x.Value),
-				x => Assert.Equal(v1, x.Value)
-			);
+			Assert.Same(list, r0.Value);
+			Assert.Same(list, r1.Value);
 		}
 	}
 }
