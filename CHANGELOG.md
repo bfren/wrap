@@ -75,6 +75,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - Making a `Maybe<T>` from a struct value no longer allocates in code the JIT hasn't optimised yet (#235).
 - Wrap no longer throws `TypeInitializationException` on first use in an app that runs with `InvariantGlobalization` (#175).
 - `F.Format` no longer throws for a placeholder that matches two properties differing only by case, an indexer, or a property getter that throws (#164).
+- `F.Format`, and so `Failure.ToString()`, pads a named placeholder with an alignment, such as `{Total,8}`, as it already did a numbered one. It used to leave the placeholder in the text and give its value to the next one. `[Failure]` counts these too, so write braces that are only text, such as `{1,3}` in a regex, as `{{1,3}}` (#365).
 - The ID type handlers in `Wrap.Id.Dapper` read database text with the invariant culture, so an app's own culture can't make them read a different ID (#247).
 - A failed `Result<T>` has the hash code of its `Failure`. It used to be 0 for every failure, which made sets and dictionaries of failures very slow (#298).
 - `SetValueAsync` on `IWrapCache` throws `ArgumentNullException` if the value factory returns `null`, as `SetValue` does, and keeps any existing entry (#298).
