@@ -39,7 +39,7 @@ public static partial class F
 			}
 
 			// Attempt to use string.Format - named templates always make it throw, so skip it for them
-			if (HasOnlyNumberedTemplates(formatString))
+			if (!TemplateReader.Read(formatString).Exists(p => p.Kind is TemplatePartKind.Named))
 			{
 				try
 				{

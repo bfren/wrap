@@ -4,16 +4,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 
 namespace Wrap;
 
 internal static partial class FailureDiagnostics
 {
-	private static readonly Regex TemplateMatcher =
-		new(TemplatePattern.Value, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
 	/// <summary>
 	/// Check a [Failure] method and its message.
 	/// </summary>
@@ -85,35 +81,23 @@ internal static partial class FailureDiagnostics
 			diagnostics.Add(Diagnostic.Create(EmptyKind, location, method.Name));
 		}
 
-		// Placeholders exactly as F.Format sees them: an odd number of braces, with escaped braces ignored
-		var placeholders = TemplateMatcher.Matches(message).Cast<Match>()
-			.Where(m => m.Groups["template"].Success && m.Groups["start"].Captures.Count % 2 == 1)
-			.Select(m => m.Groups["template"].Value.TrimStart('@'))
-			.ToArray();
-
-		// F.Format fills numbered placeholders by index and named ones in order
-		var numbered = placeholders.Select(p => int.TryParse(p, out var i) ? i : (int?)null).ToArray();
-		var count = numbered.All(i => i is not null) switch
-		{
-			true =>
-				numbered.Select(i => i!.Value + 1).DefaultIfEmpty(0).Max(),
-
-			false =>
-				placeholders.Length
-		};
-
+		// F.Format fills numbered placeholders by index and named ones in order, and a message has only one of the two
+		var placeholders = TemplateReader.Read(message).Where(p => p.Kind is not TemplatePartKind.Text).ToArray();
+		var count = placeholders.Select(p => p.Index + 1).DefaultIfEmpty(0).Max();
 		if (count != parameters.Length)
 		{
 			diagnostics.Add(Diagnostic.Create(PlaceholderCount, location, method.Name, count, parameters.Length));
 		}
 
 		// Names are only labels to F.Format, so a mismatch means the values will be in the wrong place
-		for (var i = 0; i < Math.Min(placeholders.Length, parameters.Length); i++)
+		var named = placeholders.Where(p => p.Kind is TemplatePartKind.Named && p.Index < parameters.Length);
+		foreach (var placeholder in named)
 		{
-			var name = placeholders[i].Split('.', '[')[0];
-			if (numbered[i] is null && !string.Equals(name, parameters[i].Name, StringComparison.OrdinalIgnoreCase))
+			var name = placeholder.GetName(message).TrimStart('@').ToString();
+			var parameter = parameters[placeholder.Index].Name;
+			if (!string.Equals(name.Split('.', '[')[0], parameter, StringComparison.OrdinalIgnoreCase))
 			{
-				diagnostics.Add(Diagnostic.Create(PlaceholderName, location, placeholders[i], parameters[i].Name));
+				diagnostics.Add(Diagnostic.Create(PlaceholderName, location, name, parameter));
 			}
 		}
 

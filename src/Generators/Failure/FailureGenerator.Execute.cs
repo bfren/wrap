@@ -41,7 +41,7 @@ public sealed partial class FailureGenerator
 			.Append($"{indent}{model.Accessibility} static partial {model.ReturnType} @{model.MethodName}({GetParameterList(model.Parameters)})\n")
 			.Append($"{indent}{{\n")
 			// no locals: a local would clash with a parameter of the same name, e.g. 'message'
-			.Append($"{indent}    return {GetFailureExpression(model.Message, model.Parameters)} with\n")
+			.Append($"{indent}    return {GetFailureExpression(GetTemplate(model), model.Parameters)} with\n")
 			.Append($"{indent}    {{\n")
 			.Append(GetLevelAssignment(model.LogLevel, indent))
 			.Append(GetKindAssignment(model.Kind, indent))
@@ -108,6 +108,18 @@ public sealed partial class FailureGenerator
 
 			var text =>
 				SymbolDisplay.FormatLiteral(text + ".", quote: true)
+		};
+
+	// F.Format returns a message with no values as it is, as it could be any text, such as an exception's message.
+	// This one is known to be a template, so halve its escaped braces here (#365)
+	private static string GetTemplate(MethodModel model) =>
+		model.Parameters.All(p => p.IsException) switch
+		{
+			true =>
+				string.Concat(TemplateReader.Read(model.Message).Select(p => p.GetText(model.Message).ToString())),
+
+			false =>
+				model.Message
 		};
 
 	// Start from R.Fail, so level and kind match a hand-written failure; a null exception falls back to the message alone
