@@ -85,6 +85,13 @@ public class Format_Forms_Tests
 	[InlineData("{\"id\":{Id}}", "{\"id\":5}", new object[] { 5 })]
 	[InlineData("{{{A}} and {B}", "{42} and 43", new object[] { 42, 43 })]
 	[InlineData("{{A} and {B}", "{A} and 42", new object[] { 42 })]
+	// two closing braces are always one escaped brace, even with none opened
+	[InlineData("{A {B {Id}}}", "{A {B 5}", new object[] { 5 })]
+	// a number too big for an index is still a number, so it doesn't make the message named (#365)
+	[InlineData("{0} is over {99999999999}", "5 is over {99999999999}", new object[] { 5 })]
+	[InlineData("{0} is over {2147483647}", "5 is over {2147483647}", new object[] { 5 })]
+	[InlineData("{A} is over {99999999999}", "5 is over {99999999999}", new object[] { 5, 6 })]
+	[InlineData("{1st} then {2nd}", "a then b", new object[] { "a", "b" })]
 	// unsupported or invalid input returns the format string unchanged
 	[InlineData("{A,3:Q}|", "{A,3:Q}|", new object[] { 5 })]
 	[InlineData("n={A:Q}", "n={A:Q}", new object[] { 5 })]
