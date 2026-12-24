@@ -15,10 +15,10 @@ namespace Wrap;
 // Also compiled into Generators.csproj, which can't reference Common, so this has to build for netstandard2.0 too
 internal static partial class TemplateReader
 {
-	// A placeholder with its braces, or failing that a doubled (escaped) brace. Spaces, format and alignment (a width
+	// A doubled (escaped) brace, or failing that a placeholder with its braces. Spaces, format and alignment (a width
 	// below 1,000,000) are what string.Format accepts. A name with any other character, as in '{max=5}', is text (#365)
 	private const string Pattern =
-		@"\{+[\w\.\[\]@]+ *(?:, *-?[0-9]{1,6} *)?(?::[^}]*)?\}+|\{\{|\}\}";
+		@"\{\{|\}\}|\{[\w\.\[\]@]+ *(?:, *-?[0-9]{1,6} *)?(?::[^{}]*)?\}";
 
 #if NET
 	[GeneratedRegex(Pattern)]
@@ -37,8 +37,7 @@ internal static partial class TemplateReader
 	/// </remarks>
 	/// <param name="template">Message template.</param>
 	/// <returns>
-	/// The parts, with escaped braces already halved, or the whole template as one text part if a placeholder's braces
-	/// don't balance.
+	/// The parts, with escaped braces already halved. A brace that is not escaped or part of a placeholder is text.
 	/// </returns>
 	internal static List<TemplatePart> Read(string template)
 	{
@@ -56,40 +55,20 @@ internal static partial class TemplateReader
 			AddText(position, m.Index - position);
 			position = m.Index + m.Length;
 
-			var match = template.AsSpan(m.Index, m.Length);
-			var open = match.Length - match.TrimStart('{').Length;
-			var close = match.Length - match.TrimEnd('}').Length;
-			if (open == match.Length || close == match.Length)
+			// Read from left to right, as string.Format does, so '{{{name}}}' is a placeholder between escaped braces
+			if (template[m.Index + 1] is '{' or '}')
 			{
 				AddText(m.Index, 1);
-				continue;
 			}
-
-			if (open % 2 != close % 2)
+			else if (TryParseNumber(template.AsSpan(m.Index + 1), out var number))
 			{
-				return [new(TemplatePartKind.Text, 0, template.Length)];
-			}
-
-			// Each pair of braces is one escaped brace: '{{name}}' is text, '{{{name}}}' is a placeholder inside braces
-			if (open % 2 == 0)
-			{
-				AddText(m.Index + (open / 2), m.Length - (open / 2) - (close / 2));
-				continue;
-			}
-
-			AddText(m.Index, open / 2);
-			var (start, length) = (m.Index + open - 1, m.Length - open - close + 2);
-			if (TryParseNumber(match.Slice(open), out var number))
-			{
-				parts.Add(new(TemplatePartKind.Numbered, start, length, number));
+				parts.Add(new(TemplatePartKind.Numbered, m.Index, m.Length, number));
 				hasNumbers = true;
 			}
 			else
 			{
-				parts.Add(new(TemplatePartKind.Named, start, length, names++));
+				parts.Add(new(TemplatePartKind.Named, m.Index, m.Length, names++));
 			}
-
-			AddText(position - (close / 2), close / 2);
 		}
 
 		AddText(position, template.Length - position);
