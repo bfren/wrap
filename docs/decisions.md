@@ -36,6 +36,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 ## Culture and formatting
 
 - **No `Format` extension methods on `CultureInfo`**: Wrap can't use them in place of `Convert.ToString`, as lists, a `null` from `ToString()` and exceptions come out differently, and each call allocates about 128 B more (#309).
+- **`F.Format` doesn't pass numbered messages to `string.Format`**: it did until 3.0, to be faster, but that made a second reader with its own idea of what a placeholder is, which is how a value ended up in the wrong place. `TemplateReader` now reads every message, in about the same time, though a numbered message with three values allocates about 200 B more (#365).
 
 ## ASP.NET Core
 
