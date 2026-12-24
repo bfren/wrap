@@ -3,6 +3,7 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 
 namespace Wrap;
 
@@ -13,42 +14,43 @@ public static partial class F
 	/// </summary>
 	/// <typeparam name="T">Source type.</typeparam>
 	/// <param name="source">Array of values, or object whose properties hold the values.</param>
-	/// <param name="template">Placeholder name or number, without braces.</param>
-	/// <param name="templateNumber">Placeholder number, or 0 if <paramref name="template"/> is not a number.</param>
-	/// <param name="numberedTemplates">Whether every placeholder in the format string is numbered.</param>
-	/// <param name="replaceIndex">Index of the next array item for a named placeholder, moved on when one is used.</param>
+	/// <param name="formatString">String holding the placeholder.</param>
+	/// <param name="placeholder">Placeholder read from <paramref name="formatString"/>.</param>
 	/// <returns>
-	/// The value from <see cref="GetDisplayValue"/>, or <see langword="null"/> if it is <see langword="null"/> or <paramref name="source"/>
-	/// has none for this placeholder.
+	/// The value from <see cref="GetDisplayValue"/>, or <see langword="null"/> if it is <see langword="null"/> or
+	/// <paramref name="source"/> has none for this placeholder.
 	/// </returns>
 	private static object? GetValue<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(
-		T source, string template, int templateNumber, bool numberedTemplates, ref int replaceIndex
+		T source, string formatString, TemplatePart placeholder
 	) =>
 		source switch
 		{
-			// Source array - get specific item in array for numbered template
-			Array arr when numberedTemplates && templateNumber < arr.Length =>
-				GetDisplayValue(arr.GetValue(templateNumber)),
+			Array arr when placeholder.Index < arr.Length =>
+				GetDisplayValue(GetItem(arr, placeholder.Index)),
 
-			// Source array - get next item in array for named template
-			Array arr when !numberedTemplates && replaceIndex < arr.Length =>
-				GetDisplayValue(arr.GetValue(replaceIndex++)),
-
-			// Source array with no value for this template - stop here, or the arms below would read the array itself,
+			// No value for this placeholder - stop here, or the arms below would read the array itself,
 			// e.g. print its Length for '{Length}'
 			Array =>
 				null,
 
-			// Source value - use it for the first template only, i.e. {0}, formatted below like any other value
-			{ } obj when numberedTemplates && templateNumber == 0 =>
-				GetDisplayValue(obj),
+			// Source value - use it for {0} only
+			{ } obj when placeholder.Kind is TemplatePartKind.Numbered =>
+				placeholder.Index == 0 ? GetDisplayValue(obj) : null,
 
-			// Source object - get matching property value for named template
-			{ } obj when !numberedTemplates && PropertyCache<T>.GetProperty(template) is { } property =>
+			// Source object - get matching property value for named placeholder
+			{ } obj when PropertyCache<T>.GetProperty(GetPropertyName(formatString, placeholder)) is { } property =>
 				GetDisplayValue(property.GetValue(obj)),
 
 			// Nothing matches
 			_ =>
 				null
 		};
+
+	// Array.GetValue(int) throws for an array with more than one dimension, so read that one row by row (#319)
+	private static object? GetItem(Array arr, int index) =>
+		arr.Rank == 1 ? arr.GetValue(index) : arr.Cast<object?>().ElementAt(index);
+
+	// '@' marks an object format in Serilog, and is not part of the name
+	private static string GetPropertyName(string formatString, TemplatePart placeholder) =>
+		placeholder.GetName(formatString).TrimStart('@').ToString();
 }

@@ -9,7 +9,7 @@
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\Common\Functions\TemplatePattern.cs" Link="Failure\TemplatePattern.cs" />
+    <Compile Include="..\Common\Templates\*.cs" LinkBase="Templates" />
   </ItemGroup>
   <ItemGroup>
     <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />

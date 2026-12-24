@@ -48,6 +48,8 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - **Behaviour:** `WrapCache` entries stored without options expire after one hour, where they used to stay until the app restarted. To keep an entry with no expiry, pass options that set only `Size` (#198).
 - **Behaviour:** `M.Parse<decimal>` accepts a trailing sign such as `"1-"` and rejects an exponent such as `"1e10"`, the opposite of `M.ParseDecimal` before. Other number types read as before (#247).
 - **Behaviour:** `F.Format`, and so `Failure.ToString()`, writes a list as its items, such as `[1, 2]`, and leaves `{0}` in the text when its value is `null`. Check any test that compares this text (#305).
+- **Behaviour:** in a message with named placeholders, `F.Format`, logging and `[Failure]` keep a number in braces as text, so `{Code} must match [0-9]{4}` needs no escaping. An array's values used to fill the number too ([more](docs/migration-v3.md#fformat)) (#365).
+- **Behaviour:** `[Failure]` gives `WRAP003` when numbered placeholders skip a parameter, as `Order {1} failed` does with two. Its value used to be left out with no error (#365).
 - **Behaviour:** `MapAsync` and `BindAsync` on a task of a list of `Maybe` or `Result`, with a sync callback, run it once per item before the task completes, not each time the list is read (#176).
 - **Behaviour:** an async callback that throws before it returns a task now throws from the call to `BindAsync` or `MatchAsync`, not from the `await` ([more](docs/migration-v3.md#async-callbacks)) (#251, #254).
 - **Behaviour:** a date or time parse call that passes no culture can now give the warning CA1304. Pass `F.DisplayCulture` to keep reading as before (#272).
@@ -75,6 +77,9 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - Making a `Maybe<T>` from a struct value no longer allocates in code the JIT hasn't optimised yet (#235).
 - Wrap no longer throws `TypeInitializationException` on first use in an app that runs with `InvariantGlobalization` (#175).
 - `F.Format` no longer throws for a placeholder that matches two properties differing only by case, an indexer, or a property getter that throws (#164).
+- `F.Format`, and so `Failure.ToString()`, pads a named placeholder with an alignment, such as `{Total,8}`, as it already did a numbered one. It used to leave the placeholder in the text and give its value to the next one (#365).
+- A stray brace beside a placeholder, as in `{A {Id}}`, no longer stops `F.Format` filling in the message. `}}` is always written as one brace, as in `string.Format` (#365).
+- `[Failure]` on a method with no values turns `{{` and `}}` in its message into single braces, where they used to be written doubled (#365).
 - The ID type handlers in `Wrap.Id.Dapper` read database text with the invariant culture, so an app's own culture can't make them read a different ID (#247).
 - A failed `Result<T>` has the hash code of its `Failure`. It used to be 0 for every failure, which made sets and dictionaries of failures very slow (#298).
 - `SetValueAsync` on `IWrapCache` throws `ArgumentNullException` if the value factory returns `null`, as `SetValue` does, and keeps any existing entry (#298).

@@ -150,7 +150,7 @@ public class ResultBenchmarks
 	public Task<bool> AsyncIsFalse() =>
 		R.False.AsTask().IsFalseAsync();
 
-	// F.Format checks every placeholder before it fills any in: the check should allocate nothing
+	// F.Format reads the message into one list of parts, then writes them with a pooled buffer
 
 	private readonly Failure numbered =
 		R.Fail("{0} has {1} of {2}", "Pen", 5, "x");

@@ -40,13 +40,13 @@ internal static partial class FailureDiagnostics
 		);
 
 	/// <summary>
-	/// The number of placeholders does not match the number of parameters.
+	/// A parameter has no placeholder, or a placeholder has no parameter.
 	/// </summary>
 	internal static readonly DiagnosticDescriptor PlaceholderCount =
 		new(
 			"WRAP003",
 			"Placeholders do not match parameters",
-			"The [Failure] message for '{0}' has {1} placeholder(s) but the method has {2} parameter(s)",
+			"The [Failure] message for '{0}' has {1} placeholder(s) for {2} parameter(s): each needs one, and numbers start at 0",
 			Category,
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true

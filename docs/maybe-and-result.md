@@ -122,6 +122,7 @@ public static partial class Fail
 - The context is set for you, to `Fail.UserNotFound()`.
 - The message ends with one full stop: `"User {UserId} was not found."`. A message ending with `?` or `!` is kept as it is.
 - An `Exception` parameter is stored in the failure rather than used in the message, and makes the level `Error`.
+- A number in braces is text when the message also has named placeholders, so `"{Code} must match [0-9]{4}"` works as it is. Without any, double the braces: `"Must match [0-9]{{4}}"`.
 - Mistakes are build errors, `WRAP001` to `WRAP007`, such as a different number of placeholders and parameters. The exception is `WRAP004`, a placeholder whose name differs from its parameter's, which is a warning.
 
 Next: [Chaining](chaining.md).

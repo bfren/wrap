@@ -144,3 +144,5 @@ A typed ID property is now `null` when its field is empty, which is a ModelState
 The `replaceIfNullOrEmpty` parameter of `F.Format` is now `replaceIfNullOrWhiteSpace`, as it is also used when the format string is white space. Only a call that names the argument needs changing: the compiler gives CS1739 until you rename it.
 
 A list is now written as its items, such as `[1, 2]`, leaving out any that are `null`. A `null` value leaves a numbered placeholder such as `{0}` in the text, as it already did a named one. This changes `Failure.ToString()` too, so check any test that compares its text.
+
+A message is now either numbered or named. If any placeholder has a name, a number in braces is text and takes no value, so `"{Code} must match [0-9]{4}"` keeps its `{4}`. If you mixed the two on purpose, as in `"{Name} has {0}"`, give every placeholder a name.

@@ -306,7 +306,7 @@ public class Format_Tests
 			public void Replaces_With_Formatted_Values()
 			{
 				// Arrange
-				const string format = "{zero:00} , {one:0.00} , {2:0,000.0}";
+				const string format = "{zero:00} , {one:0.00} , {two:0,000.0}";
 				var zero = Rnd.Int;
 				var one = Rnd.Int;
 				var two = Rnd.Int;
@@ -360,38 +360,35 @@ public class Format_Tests
 
 		public class With_Array_Source
 		{
+			// A number in a named message is text, as it always was with an object source (#365)
 			[Fact]
-			public void Replaces_With_Values()
+			public void Name_First__Leaves_Numbers()
 			{
 				// Arrange
 				const string format = "{zero} , {0} , {1}";
 				var zero = Rnd.Int;
-				var v0 = Rnd.Int;
-				var v1 = Rnd.Int;
-				var values = new[] { zero, v0, v1 };
+				var values = new[] { zero, Rnd.Int, Rnd.Int };
 
 				// Act
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal(string.Create(F.DisplayCulture, $"{zero} , {v0} , {v1}"), result);
+				Assert.Equal(string.Create(F.DisplayCulture, $"{zero} , {{0}} , {{1}}"), result);
 			}
 
 			[Fact]
-			public void Number_First__Replaces_With_Values_In_Order()
+			public void Number_First__Gives_First_Value_To_First_Name()
 			{
 				// Arrange
 				const string format = "{0} , {one} , {1}";
-				var v0 = Rnd.Int;
-				var v1 = Rnd.Int;
-				var v2 = Rnd.Int;
-				var values = new[] { v0, v1, v2 };
+				var one = Rnd.Int;
+				var values = new[] { one, Rnd.Int, Rnd.Int };
 
 				// Act
 				var result = F.Format(format, values);
 
 				// Assert
-				Assert.Equal(string.Create(F.DisplayCulture, $"{v0} , {v1} , {v2}"), result);
+				Assert.Equal(string.Create(F.DisplayCulture, $"{{0}} , {one} , {{1}}"), result);
 			}
 		}
 	}

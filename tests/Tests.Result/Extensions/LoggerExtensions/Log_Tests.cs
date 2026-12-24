@@ -164,9 +164,11 @@ public class Log_Tests
 		[InlineData("{{0}} {1}", "{0} b")]
 		[InlineData("{{{1}}} {0}", "{b} a")]
 		[InlineData("{1,3}|{0,-3}|", "  b|a  |")]
+		[InlineData("{First,3}|{Second,-3}|", "  a|b  |")]
 		[InlineData("{@1} then {@0}", "b then a")]
 		[InlineData("{0} then {2}", "a then {2}")]
-		[InlineData("{1} then {Name}", "a then b")]
+		[InlineData("{1} then {Name}", "{1} then a")]
+		[InlineData("{Name} must match [0-9]{4} but was {Value}", "a must match [0-9]{4} but was b")]
 		[InlineData("{max=5} {0}", "{max=5} a")]
 		public void Logs_Same_Text_As_ToString(string message, string expected)
 		{
@@ -227,6 +229,43 @@ public class Log_Tests
 
 			// Assert
 			Assert.Equal("03/04/2026", Assert.Single(logger.Entries).Message);
+		}
+
+		// An aligned placeholder used to be left out, and a named one after it then took its value.
+		// A stray brace must not lose the values either (#365)
+		[Theory]
+		[InlineData("{Total,8} for {Name}", "Total", "Name")]
+		[InlineData("{0,8} for {1}", "0", "1")]
+		[InlineData("{UserId} sent {Body: {Id}}", "UserId", "Id")]
+		public void Passes_Each_Arg_Under_Its_Own_Name(string message, string first, string second)
+		{
+			// Arrange
+			var logger = new TestLogger();
+			var (total, name) = (Rnd.Int, Rnd.Str);
+
+			// Act
+			logger.Log(R.Fail(message, total, name));
+
+			// Assert
+			var state = Assert.Single(logger.Entries).State;
+			Assert.Contains(new(first, total), state);
+			Assert.Contains(new(second, name), state);
+		}
+
+		[Fact]
+		public void Number_In_Named_Message__Is_Not_Passed()
+		{
+			// Arrange
+			var logger = new TestLogger();
+			var (field, value) = (Rnd.Str, Rnd.Str);
+
+			// Act
+			logger.Log(R.Fail("{Field} must match [0-9]{4} but was {Value}", field, value));
+
+			// Assert
+			var state = Assert.Single(logger.Entries).State;
+			Assert.Equal(["Field", "Value", "{OriginalFormat}"], state.Select(x => x.Key));
+			Assert.Equal([field, value], state.Take(2).Select(x => x.Value));
 		}
 
 		[Fact]

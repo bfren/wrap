@@ -2,9 +2,7 @@
 // Copyright (c) bfren - licensed under https://mit.bfren.dev/2019
 
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Text.RegularExpressions;
 
 namespace Wrap;
 
@@ -18,17 +16,8 @@ public static partial class F
 	/// <returns>
 	/// The name or number of each placeholder, including any <c>@</c>, with its value. A placeholder with no value is left out.
 	/// </returns>
-	internal static IEnumerable<KeyValuePair<string, object?>> GetNamedValues(string formatString, object?[] args)
-	{
-		var numbered = HasOnlyNumberedTemplates(formatString);
-		return TemplateMatcherRegex()
-			.Matches(formatString)
-			.Where(m => IsPlaceholder(m.ValueSpan))
-			.Select((m, i) => (Name: m.Groups["template"].Value, Index: numbered ? GetNumber(m) : i))
-			.Where(x => x.Index < args.Length)
-			.Select(x => KeyValuePair.Create(x.Name, args[x.Index]));
-	}
-
-	private static int GetNumber(Match m) =>
-		int.Parse(m.Groups["template"].Value.TrimStart('@'), NumberStyles.Integer, CultureInfo.InvariantCulture);
+	internal static IEnumerable<KeyValuePair<string, object?>> GetNamedValues(string formatString, object?[] args) =>
+		TemplateReader.Read(formatString)
+			.Where(p => p.Kind is not TemplatePartKind.Text && p.Index < args.Length)
+			.Select(p => KeyValuePair.Create(p.GetName(formatString).ToString(), args[p.Index]));
 }
