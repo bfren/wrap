@@ -120,6 +120,37 @@ public class Generate_Tests
 		Assert.Equal("Value \"{Value}\" is not a C:\\ path.", result.Message);
 	}
 
+	// F.Format returns a message with no values as it is, so the generator has to unescape the braces (#365)
+	[Fact]
+	public void No_Values__Unescapes_Braces()
+	{
+		// Arrange
+		const string expected = "Code must match [0-9]{4}.";
+
+		// Act
+		var plain = Failures.EscapedBraces();
+		var withException = Failures.EscapedBracesWithException(new InvalidOperationException());
+		var withNull = Failures.EscapedBracesWithException(null);
+
+		// Assert
+		Assert.Equal(expected, plain.ToString());
+		Assert.Equal(expected, withException.ToString());
+		Assert.Equal(expected, withNull.ToString());
+	}
+
+	[Fact]
+	public void With_Values__Keeps_Escaped_Braces_In_Template()
+	{
+		// Arrange
+
+		// Act
+		var result = Failures.EscapedBracesWithValue("abc");
+
+		// Assert
+		Assert.Equal("Code {Code} must match [0-9]{{4}}.", result.Message);
+		Assert.Equal("Code abc must match [0-9]{4}.", result.ToString());
+	}
+
 	[Fact]
 	public void Sets_Context()
 	{

@@ -52,6 +52,8 @@ public class Diagnostics_Tests
 	[InlineData("""[Failure("Total {Total,8} for {Name,-8:X}")] public static partial Failure F(int total, string name);""")]
 	[InlineData("""[Failure("Values {1,8} and {0}")] public static partial Failure F(int a, int b);""")]
 	[InlineData("""[Failure("{Value} must match [a-z]{{1,3}}")] public static partial Failure F(string value);""")]
+	[InlineData("""[Failure("{Value} must match [a-z]{1,3}")] public static partial Failure F(string value);""")]
+	[InlineData("""[Failure("{Value} must match [0-9]{4}")] public static partial Failure F(string value);""")]
 	[InlineData("""[Failure("Literal {{braces}} only")] public static partial Failure F();""")]
 	[InlineData("""[Failure("From exception.")] public static partial Failure F(System.Exception ex);""")]
 	[InlineData("""[Failure("From exception.")] public static partial Failure F(System.InvalidOperationException ex);""")]
@@ -171,6 +173,8 @@ public class Diagnostics_Tests
 	[InlineData("""[Failure("Value {1}")] public static partial Failure F(int a);""")]
 	[InlineData("""[Failure("Escaped {{UserId}}")] public static partial Failure F(int userId);""")]
 	[InlineData("""[Failure("Invalid {user-id}")] public static partial Failure F(int userId);""")]
+	[InlineData("""[Failure("{A} then {0}")] public static partial Failure F(int a, int b);""")]
+	[InlineData("""[Failure("Unbalanced {{{A}}")] public static partial Failure F(int a);""")]
 	[InlineData("""[Failure("Failed {Ex}")] public static partial Failure F(System.Exception ex);""")]
 	public void Placeholder_Count_Mismatch__Reports_WRAP003(string method)
 	{

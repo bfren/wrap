@@ -37,6 +37,15 @@ public static partial class Failures
 	[Failure("Value {Value} is far too big!")]
 	public static partial Failure Exclamation(int value);
 
+	[Failure("Code must match [0-9]{{4}}")]
+	public static partial Failure EscapedBraces();
+
+	[Failure("Code must match [0-9]{{4}}")]
+	public static partial Failure EscapedBracesWithException(Exception? ex);
+
+	[Failure("Code {Code} must match [0-9]{{4}}")]
+	public static partial Failure EscapedBracesWithValue(string code);
+
 	[Failure("Item {Id} was not found..")]
 	public static partial Failure ExtraStops(int id);
 

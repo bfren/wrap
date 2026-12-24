@@ -6,7 +6,7 @@ namespace Wrap.F_Tests;
 /// <summary>
 /// One row per input form F.Format accepts, so a change to any one form shows its effect on all the others.
 /// Expected values follow string.Format for numbered placeholders and Serilog message templates for named ones.
-/// Mixed numbered and named placeholders are not supported so have no rows, except one that shows how a regex is kept.
+/// A message is either numbered or named: a number in a named message is text, whatever the source.
 /// </summary>
 public class Format_Forms_Tests
 {
@@ -50,7 +50,15 @@ public class Format_Forms_Tests
 	[InlineData("{A,3} and {B}", "{A,3} and b", new object?[] { null, "b" })]
 	[InlineData("{A} and {B,3}", "a and {B,3}", new object[] { "a" })]
 	[InlineData("{0,3} and {5,3}", "  a and {5,3}", new object[] { "a" })]
-	[InlineData("{A} must match [a-z]{1,3}", "a must match [a-z]{1,3}", new object[] { "a" })]
+	// a number in a named message is text and takes no value, so a regex is kept as it is (#365)
+	[InlineData("{A} matches [a-z]{1,3} not {B}", "a matches [a-z]{1,3} not b", new object[] { "a", "b" })]
+	[InlineData("{A} must match [0-9]{4} but was {B}", "a must match [0-9]{4} but was b", new object[] { "a", "b" })]
+	[InlineData("[0-9]{4} is not {A}", "[0-9]{4} is not a", new object[] { "a", "b" })]
+	[InlineData("{A} {@0:00} {{0}} {{{0}}}", "a {@0:00} {0} {{0}}", new object[] { "a", "b" })]
+	// forms string.Format accepts, which numbered placeholders have always taken
+	[InlineData("{0 }|{0:}|{00}", "a|a|a", new object[] { "a" })]
+	[InlineData("{A }|{A:}|", "a|b|", new object[] { "a", "b" })]
+	[InlineData("{0}}}|{{{0}", "a}|{a", new object[] { "a" })]
 	// string.Format allows a width below 1,000,000, so anything longer is not an alignment
 	[InlineData("{A,1000000} and {B}", "{A,1000000} and a", new object[] { "a", "b" })]
 	// a hyphen or space is not valid in a name, so the braces are text and take no value (#365)
@@ -93,6 +101,8 @@ public class Format_Forms_Tests
 	[InlineData("{0}", "thing")]
 	[InlineData("{{Name}} is {Name}", "{Name} is n")]
 	[InlineData("{a=1} {Name}", "{a=1} n")]
+	[InlineData("{0} {4:00} {Name}", "{0} {4:00} n")]
+	[InlineData("{1}", "{1}")]
 	public void Object_Source(string format, string expected)
 	{
 		// Arrange
@@ -161,10 +171,12 @@ public class Format_Forms_Tests
 		var source = new[,] { { 1, 2 }, { 3, 4 } };
 
 		// Act
-		var result = F.Format("{0}, {1}, {2} and {3}", source);
+		var numbered = F.Format("{0}, {1}, {2} and {3}", source);
+		var named = F.Format("{A}, {B}, {C} and {D}", source);
 
 		// Assert
-		Assert.Equal("1, 2, 3 and 4", result);
+		Assert.Equal("1, 2, 3 and 4", numbered);
+		Assert.Equal("1, 2, 3 and 4", named);
 	}
 
 	[Theory]
