@@ -77,6 +77,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - Wrap no longer throws `TypeInitializationException` on first use in an app that runs with `InvariantGlobalization` (#175).
 - `F.Format` no longer throws for a placeholder that matches two properties differing only by case, an indexer, or a property getter that throws (#164).
 - `F.Format`, and so `Failure.ToString()`, pads a named placeholder with an alignment, such as `{Total,8}`, as it already did a numbered one. It used to leave the placeholder in the text and give its value to the next one (#365).
+- A stray brace beside a placeholder, as in `{"id":{Id}}`, no longer stops `F.Format` filling in the message (#365).
 - `[Failure]` on a method with no values turns `{{` and `}}` in its message into single braces, where they used to be written doubled (#365).
 - The ID type handlers in `Wrap.Id.Dapper` read database text with the invariant culture, so an app's own culture can't make them read a different ID (#247).
 - A failed `Result<T>` has the hash code of its `Failure`. It used to be 0 for every failure, which made sets and dictionaries of failures very slow (#298).
