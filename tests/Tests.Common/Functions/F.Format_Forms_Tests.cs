@@ -6,7 +6,7 @@ namespace Wrap.F_Tests;
 /// <summary>
 /// One row per input form F.Format accepts, so a change to any one form shows its effect on all the others.
 /// Expected values follow string.Format for numbered placeholders and Serilog message templates for named ones.
-/// Mixed numbered and named placeholders, and alignment (e.g. {0,3}), are not supported so have no rows.
+/// Mixed numbered and named placeholders are not supported so have no rows, except one that shows how a regex is kept.
 /// </summary>
 public class Format_Forms_Tests
 {
@@ -35,6 +35,28 @@ public class Format_Forms_Tests
 	[InlineData("{A} and {B}", "[] and b", new object?[] { new int[0], "b" })]
 	[InlineData("{0} and {1}", "[] and b", new object?[] { new int[0], "b" })]
 	[InlineData("{A}", "[]", new object?[] { new string?[] { null } })]
+	// alignment pads the value, and the next placeholder still gets its own value (#365)
+	[InlineData("Total {Total,8} for {Name}", "Total       42 for Ann", new object[] { 42, "Ann" })]
+	[InlineData("{A,3}|{B,-3}|", "  a|b  |", new object[] { "a", "b" })]
+	[InlineData("{0,3}|{1,-3}|", "  a|b  |", new object[] { "a", "b" })]
+	[InlineData("{A,8:0.00}|", "    1.50|", new object[] { 1.5 })]
+	[InlineData("{A,2}|", "abc|", new object[] { "abc" })]
+	[InlineData("{@A,3}|", "  a|", new object[] { "a" })]
+	[InlineData("{A , -3 }|", "a  |", new object[] { "a" })]
+	[InlineData("{0 , -3 }|", "a  |", new object[] { "a" })]
+	[InlineData("{A,8}|{B}", "  [1, 2]|b", new object?[] { new[] { 1, 2 }, "b" })]
+	[InlineData("{{A,3}} {{{B,3}}}", "{A,3} {  b}", new object[] { "b" })]
+	// a placeholder with no value keeps its alignment
+	[InlineData("{A,3} and {B}", "{A,3} and b", new object?[] { null, "b" })]
+	[InlineData("{A} and {B,3}", "a and {B,3}", new object[] { "a" })]
+	[InlineData("{0,3} and {5,3}", "  a and {5,3}", new object[] { "a" })]
+	[InlineData("{A} must match [a-z]{1,3}", "a must match [a-z]{1,3}", new object[] { "a" })]
+	// string.Format allows a width below 1,000,000, so anything longer is not an alignment
+	[InlineData("{A,1000000} and {B}", "{A,1000000} and a", new object[] { "a", "b" })]
+	// a hyphen or space is not valid in a name, so the braces are text and take no value (#365)
+	[InlineData("{first-name} is not {Age}", "{first-name} is not 42", new object[] { 42 })]
+	[InlineData("{first name} is not {Age}", "{first name} is not 42", new object[] { 42 })]
+	[InlineData("{Name, please} is not {Age}", "{Name, please} is not 42", new object[] { 42 })]
 	// escaped braces print one brace and take no argument
 	[InlineData("{{0}}", "{0}", new object[] { 42 })]
 	[InlineData("{{literal}} and {A}", "{literal} and 42", new object[] { 42 })]
@@ -47,7 +69,7 @@ public class Format_Forms_Tests
 	[InlineData("{{ and }} around {A}", "{ and } around 42", new object[] { 42 })]
 	[InlineData("{A:x{}|", "a|", new object[] { "a" })]
 	// unsupported or invalid input returns the format string unchanged
-	[InlineData("{A,3}|", "{A,3}|", new object[] { 5 })]
+	[InlineData("{A,3:Q}|", "{A,3:Q}|", new object[] { 5 })]
 	[InlineData("n={A:Q}", "n={A:Q}", new object[] { 5 })]
 	[InlineData("{{{A}} and {B}", "{{{A}} and {B}", new object[] { 42, 43 })]
 	public void Array_Source(string format, string expected, object?[] args)
@@ -66,6 +88,8 @@ public class Format_Forms_Tests
 	[InlineData("{name} has {count}", "n has 5")]
 	[InlineData("n={Count:000}", "n=005")]
 	[InlineData("{Missing} and {Name}", "{Missing} and n")]
+	[InlineData("{Name,3}|{Count,-3:00}|", "  n|05 |")]
+	[InlineData("{Missing,3} and {Name}", "{Missing,3} and n")]
 	[InlineData("{0}", "thing")]
 	[InlineData("{{Name}} is {Name}", "{Name} is n")]
 	[InlineData("{a=1} {Name}", "{a=1} n")]
@@ -84,6 +108,7 @@ public class Format_Forms_Tests
 	[Theory]
 	[InlineData("{0}/", "42/")]
 	[InlineData("{0} {1}", "42 {1}")]
+	[InlineData("{0,4}|{1,4}", "  42|{1,4}")]
 	[InlineData("{bar}/", "{bar}/")]
 	[InlineData("{{0}} {0}", "{0} 42")]
 	public void Single_Value_Source(string format, string expected)
