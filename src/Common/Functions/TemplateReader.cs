@@ -16,7 +16,7 @@ namespace Wrap;
 internal static partial class TemplateReader
 {
 	// A placeholder with its braces, or failing that a doubled (escaped) brace. Spaces, format and alignment (a width
-	// below 1,000,000) are what string.Format accepts. A name with any other character, such as '{max=5}', is text (#365)
+	// below 1,000,000) are what string.Format accepts. A name with any other character, as in '{max=5}', is text (#365)
 	private const string Pattern =
 		@"\{+[\w\.\[\]@]+ *(?:, *-?[0-9]{1,6} *)?(?::[^}]*)?\}+|\{\{|\}\}";
 
@@ -32,8 +32,8 @@ internal static partial class TemplateReader
 	/// Split a template into text and placeholders, in order.
 	/// </summary>
 	/// <remarks>
-	/// A template is either numbered or named: if any placeholder has a name, a number in braces is text, so a regex such
-	/// as <c>[0-9]{4}</c> takes no value.
+	/// A template is either numbered or named: if any placeholder has a name, a number in braces is text, so a regex
+	/// such as <c>[0-9]{4}</c> takes no value.
 	/// </remarks>
 	/// <param name="template">Message template.</param>
 	/// <returns>
@@ -70,7 +70,7 @@ internal static partial class TemplateReader
 				return [new(TemplatePartKind.Text, 0, template.Length)];
 			}
 
-			// Each pair of braces is one escaped brace: '{{name}}' is text, and '{{{name}}}' is a placeholder inside braces
+			// Each pair of braces is one escaped brace: '{{name}}' is text, '{{{name}}}' is a placeholder inside braces
 			if (open % 2 == 0)
 			{
 				AddText(m.Index + (open / 2), m.Length - (open / 2) - (close / 2));

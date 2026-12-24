@@ -56,9 +56,14 @@ public static partial class F
 	/// </returns>
 	public static string Format<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(string formatString, T source, string? replaceIfNullOrWhiteSpace)
 	{
-		if (ShortCircuit(formatString, source, replaceIfNullOrWhiteSpace) is string result)
+		if (string.IsNullOrWhiteSpace(formatString))
 		{
-			return result;
+			return replaceIfNullOrWhiteSpace ?? string.Empty;
+		}
+
+		if (source is null or Array { Length: 0 })
+		{
+			return replaceIfNullOrWhiteSpace ?? formatString;
 		}
 
 		try

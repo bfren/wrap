@@ -48,6 +48,7 @@ public class Format_Forms_Tests
 	[InlineData("{{A,3}} {{{B,3}}}", "{A,3} {  b}", new object[] { "b" })]
 	// a placeholder with no value keeps its alignment
 	[InlineData("{A,3} and {B}", "{A,3} and b", new object?[] { null, "b" })]
+	[InlineData("{0,8}/{1}", "{0,8}/b", new object?[] { null, "b" })]
 	[InlineData("{A} and {B,3}", "a and {B,3}", new object[] { "a" })]
 	[InlineData("{0,3} and {5,3}", "  a and {5,3}", new object[] { "a" })]
 	// a number in a named message is text and takes no value, so a regex is kept as it is (#365)
