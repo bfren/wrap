@@ -29,7 +29,15 @@ public static partial class F
 	/// </para>
 	/// <para>
 	/// Format specifiers (<c>{A:0.00}</c>) use <see cref="DisplayCulture"/>. Braces outside placeholders are kept as written,
-	/// and <c>{{name}}</c> is literal text. Alignment (<c>{A,3}</c>) and mixed numbered and named placeholders are not supported.
+	/// and <c>{{name}}</c> is literal text. Alignment (<c>{A,8}</c> or <c>{A,-8}</c>) pads the value with spaces, as in
+	/// <see cref="string.Format(IFormatProvider, string, object?[])"/>. Mixed numbered and named placeholders are not
+	/// supported.
+	/// </para>
+	/// <para>
+	/// A name can hold only letters, digits and the characters <c>_ . [ ] @</c>. Anything else in braces, such as
+	/// <c>{first-name}</c> or <c>{max=5}</c>, is text: it is kept as written and uses up no value from an array.
+	/// </para>
+	/// <para>
 	/// This method never throws: unsupported or invalid input, or a property getter, list or <c>ToString()</c> that throws, returns <paramref name="formatString"/> unchanged.
 	/// </para>
 	/// <para>
@@ -95,10 +103,15 @@ public static partial class F
 				}
 				else
 				{
-					// Split the value inside the braces, e.g. "A:0.00", into its name or number and any format
+					// Split the value inside the braces, e.g. "A,8:0.00", into its name or number, alignment and format
 					// Remove any @ symbols from the start - used by Serilog to denote an object format but breaks the following
 					var colon = inner.IndexOf(':');
-					var template = (colon < 0 ? inner : inner[..colon]).TrimStart('@').ToString();
+					var aligned = (colon < 0 ? inner : inner[..colon]).TrimStart('@');
+					var comma = aligned.IndexOf(',');
+					var template = (comma < 0 ? aligned : aligned[..comma]).TrimEnd(' ').ToString();
+					var width = comma < 0
+						? 0
+						: int.Parse(aligned[(comma + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture);
 					var format = colon < 0 ? null : inner[(colon + 1)..].ToString();
 					_ = int.TryParse(template, NumberStyles.Integer, CultureInfo.InvariantCulture, out var templateNumber);
 
@@ -106,13 +119,13 @@ public static partial class F
 					_ = GetValue(source, template, templateNumber, numberedTemplates, ref replaceIndex) switch
 					{
 						IFormattable x =>
-							text.Append(x.ToString(format, DisplayCulture)),
+							text.Append(Align(x.ToString(format, DisplayCulture), width)),
 
 						{ } x =>
-							text.Append(x.ToString()),
+							text.Append(Align(x.ToString(), width)),
 
 						null =>
-							text.Append('{').Append(template).Append('}')
+							text.Append('{').Append(aligned).Append('}')
 					};
 				}
 
@@ -128,4 +141,16 @@ public static partial class F
 			return formatString;
 		}
 	}
+
+	/// <summary>
+	/// Pad <paramref name="value"/> with spaces, as the alignment in <c>{0,8}</c> does.
+	/// </summary>
+	/// <param name="value">Text to pad.</param>
+	/// <param name="width">Shortest length to return: negative pads on the right, and <c>0</c> does not pad.</param>
+	/// <returns>
+	/// The padded text, or <paramref name="value"/> unchanged if it is already long enough. A <see langword="null"/>
+	/// <paramref name="value"/> counts as an empty string.
+	/// </returns>
+	private static string Align(string? value, int width) =>
+		width < 0 ? (value ?? string.Empty).PadRight(-width) : (value ?? string.Empty).PadLeft(width);
 }

@@ -34,7 +34,8 @@ public static partial class F
 	private static bool IsNumbered(ReadOnlySpan<char> match)
 	{
 		var template = match.TrimStart('{').TrimStart('@');
-		return int.TryParse(template[..template.IndexOfAny(':', '}')], NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
+		var number = template[..template.IndexOfAny(',', ':', '}')];
+		return int.TryParse(number, NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
 	}
 
 	/// <summary>
