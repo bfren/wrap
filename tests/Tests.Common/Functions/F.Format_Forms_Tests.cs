@@ -76,11 +76,18 @@ public class Format_Forms_Tests
 	[InlineData("a { b {A}", "a { b 42", new object[] { 42 })]
 	[InlineData("a } b {A}", "a } b 42", new object[] { 42 })]
 	[InlineData("{{ and }} around {A}", "{ and } around 42", new object[] { 42 })]
-	[InlineData("{A:x{}|", "a|", new object[] { "a" })]
+	[InlineData("{A:x{}|", "{A:x{}|", new object[] { "a" })]
+	// braces are read from left to right, as string.Format does, so one that is left over is text (#365)
+	[InlineData("{{Id:{0}}}", "{Id:5}", new object[] { 5 })]
+	[InlineData("{{Id: {0}, Name: {1}}}", "{Id: 5, Name: x}", new object[] { 5, "x" })]
+	[InlineData("{{Id:{A}}}", "{Id:5}", new object[] { 5 })]
+	[InlineData("{A} sent {Body: {B}}", "42 sent {Body: x}", new object[] { 42, "x" })]
+	[InlineData("{\"id\":{Id}}", "{\"id\":5}", new object[] { 5 })]
+	[InlineData("{{{A}} and {B}", "{42} and 43", new object[] { 42, 43 })]
+	[InlineData("{{A} and {B}", "{A} and 42", new object[] { 42 })]
 	// unsupported or invalid input returns the format string unchanged
 	[InlineData("{A,3:Q}|", "{A,3:Q}|", new object[] { 5 })]
 	[InlineData("n={A:Q}", "n={A:Q}", new object[] { 5 })]
-	[InlineData("{{{A}} and {B}", "{{{A}} and {B}", new object[] { 42, 43 })]
 	public void Array_Source(string format, string expected, object?[] args)
 	{
 		// Arrange

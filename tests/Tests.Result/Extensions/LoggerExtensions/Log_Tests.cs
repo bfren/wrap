@@ -231,11 +231,13 @@ public class Log_Tests
 			Assert.Equal("03/04/2026", Assert.Single(logger.Entries).Message);
 		}
 
-		// An aligned placeholder used to be left out, and a named one after it then took its value (#365)
+		// An aligned placeholder used to be left out, and a named one after it then took its value.
+		// A stray brace must not lose the values either (#365)
 		[Theory]
 		[InlineData("{Total,8} for {Name}", "Total", "Name")]
 		[InlineData("{0,8} for {1}", "0", "1")]
-		public void Aligned__Passes_Each_Arg_Under_Its_Own_Name(string message, string first, string second)
+		[InlineData("{UserId} sent {Body: {Id}}", "UserId", "Id")]
+		public void Passes_Each_Arg_Under_Its_Own_Name(string message, string first, string second)
 		{
 			// Arrange
 			var logger = new TestLogger();
