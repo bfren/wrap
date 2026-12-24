@@ -28,8 +28,9 @@ public static partial class F
 	/// </para>
 	/// <para>
 	/// Format specifiers (<c>{A:0.00}</c>) use <see cref="DisplayCulture"/>. Braces outside placeholders are kept as written,
-	/// and <c>{{name}}</c> is literal text. Alignment (<c>{A,8}</c> or <c>{A,-8}</c>) pads the value with spaces, as in
-	/// <see cref="string.Format(IFormatProvider, string, object?[])"/>.
+	/// and <c>{{name}}</c> is literal text. As in <c>string.Format</c>, <c>}}</c> is always written as one
+	/// brace, so double any that should be kept. Alignment (<c>{A,8}</c> or <c>{A,-8}</c>) pads the value with spaces, as
+	/// in <see cref="string.Format(IFormatProvider, string, object?[])"/>.
 	/// </para>
 	/// <para>
 	/// A name can hold only letters, digits and the characters <c>_ . [ ] @</c>. Anything else in braces, such as

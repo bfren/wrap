@@ -83,10 +83,13 @@ internal static partial class FailureDiagnostics
 
 		// F.Format fills numbered placeholders by index and named ones in order, and a message has only one of the two
 		var placeholders = TemplateReader.Read(message).Where(p => p.Kind is not TemplatePartKind.Text).ToArray();
-		var count = placeholders.Select(p => p.Index + 1).DefaultIfEmpty(0).Max();
-		if (count != parameters.Length)
+		var indexes = placeholders.Select(p => p.Index).Distinct().ToArray();
+		var (used, needed) = (indexes.Length, parameters.Length);
+
+		// Each parameter needs a placeholder, so a gap such as '{0} and {2}' is a mistake: a value would never be seen
+		if (used != needed || indexes.Any(i => i >= needed))
 		{
-			diagnostics.Add(Diagnostic.Create(PlaceholderCount, location, method.Name, count, parameters.Length));
+			diagnostics.Add(Diagnostic.Create(PlaceholderCount, location, method.Name, used, needed));
 		}
 
 		// Names are only labels to F.Format, so a mismatch means the values will be in the wrong place

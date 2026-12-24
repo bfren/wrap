@@ -91,14 +91,19 @@ internal static partial class TemplateReader
 	private static bool TryParseNumber(ReadOnlySpan<char> contents, out int number)
 	{
 		number = 0;
-		var name = contents.TrimStart('@');
+		var text = contents.TrimStart('@');
+		var name = text.Slice(0, text.IndexOfAny(',', ':', '}')).TrimEnd(' ');
+		if (name.IsEmpty || !name.TrimStart("0123456789".AsSpan()).IsEmpty)
+		{
+			return false;
+		}
 
-		// Check the first character, so a name isn't copied to a string only to find that it isn't a number
-		return name[0] is >= '0' and <= '9' && int.TryParse(
-			name.Slice(0, name.IndexOfAny(',', ':', '}')).TrimEnd(' ').ToString(),
-			NumberStyles.None,
-			CultureInfo.InvariantCulture,
-			out number
-		);
+		// Too big for an int is still a number, but no array is long enough to have a value for it
+		if (!int.TryParse(name.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out number))
+		{
+			number = int.MaxValue;
+		}
+
+		return true;
 	}
 }
