@@ -31,4 +31,27 @@ public readonly partial struct Result<T>
 			_ =>
 				R.Fail(Failure.NullValue)
 		};
+
+	// the union already converts its cases, but when a case also converts to T, such as when T is object, the compiler
+	// picks the T operator instead and wraps the case as a value: an operator for each case is more specific, so it wins
+	// (bfren/wrap#375)
+
+	/// <summary>
+	/// Convert <paramref name="ok"/> to a <see cref="Result{T}"/>.
+	/// </summary>
+	/// <param name="ok">Ok value.</param>
+	/// <returns>
+	/// An <see cref="Ok{T}"/> holding the value of <paramref name="ok"/>, or a <see cref="Failure"/>
+	/// if that value is <see langword="null"/>.
+	/// </returns>
+	public static implicit operator Result<T>(Ok<T> ok) =>
+		new(ok);
+
+	/// <summary>
+	/// Convert <paramref name="failure"/> to a <see cref="Result{T}"/>.
+	/// </summary>
+	/// <param name="failure">Failure value.</param>
+	/// <returns>A <see cref="Failure"/> holding <paramref name="failure"/>.</returns>
+	public static implicit operator Result<T>(Failure failure) =>
+		new(failure);
 }
