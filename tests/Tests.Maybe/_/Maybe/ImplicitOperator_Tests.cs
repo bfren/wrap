@@ -99,4 +99,132 @@ public class ImplicitOperator_Tests
 			result.AssertNone();
 		}
 	}
+
+	// a case also converts to T here, so without its own operator it is wrapped as a value (#375)
+	public class Where_T_Is_A_Base_Of_The_Case
+	{
+		[Fact]
+		public void Some_Assigned_To_Object()
+		{
+			// Arrange
+			var value = Rnd.Str;
+			var some = new Some<object>(value);
+
+			// Act
+			Maybe<object> result = some;
+
+			// Assert
+			result.AssertSome(value);
+		}
+
+		[Fact]
+		public void Some_Returned()
+		{
+			// Arrange
+			var value = Rnd.Str;
+			var some = new Some<object>(value);
+			Maybe<object> act() => some;
+
+			// Act
+			var result = act();
+
+			// Assert
+			result.AssertSome(value);
+		}
+
+		[Fact]
+		public void Some_Passed_As_Argument()
+		{
+			// Arrange
+			var value = Rnd.Str;
+			var some = new Some<object>(value);
+			static Maybe<object> act(Maybe<object> maybe) => maybe;
+
+			// Act
+			var result = act(some);
+
+			// Assert
+			result.AssertSome(value);
+		}
+
+		[Fact]
+		public void None_Assigned_To_Object()
+		{
+			// Arrange
+			var value = M.None;
+
+			// Act
+			Maybe<object> result = value;
+
+			// Assert
+			result.AssertNone();
+		}
+
+		[Fact]
+		public void None_Assigned_To_ValueType()
+		{
+			// Arrange
+			var value = M.None;
+
+			// Act
+			Maybe<ValueType> result = value;
+
+			// Assert
+			result.AssertNone();
+		}
+
+		[Fact]
+		public void None_Assigned_To_Interface()
+		{
+			// Arrange
+			var value = M.None;
+
+			// Act
+			Maybe<IEquatable<None>> result = value;
+
+			// Assert
+			result.AssertNone();
+		}
+
+		[Fact]
+		public void None_Returned()
+		{
+			// Arrange
+			var value = M.None;
+			Maybe<object> act() => value;
+
+			// Act
+			var result = act();
+
+			// Assert
+			result.AssertNone();
+		}
+
+		[Fact]
+		public void None_Passed_As_Argument()
+		{
+			// Arrange
+			var value = M.None;
+			static Maybe<object> act(Maybe<object> maybe) => maybe;
+
+			// Act
+			var result = act(value);
+
+			// Assert
+			result.AssertNone();
+		}
+
+		[Fact]
+		public void Value_Is_Still_Wrapped()
+		{
+			// Arrange
+			var value = Rnd.Str;
+
+			// Act
+			Maybe<object> result = value;
+
+			// Assert
+			result.AssertSome(value);
+		}
+	}
 }
