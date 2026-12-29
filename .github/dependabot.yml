@@ -14,6 +14,13 @@ updates:
     groups:
       nuget:
         patterns: ['*']
+    ignore:
+      # pinned by hand to the Roslyn version in the lowest SDK we support (Directory.Packages.props): the SDK's
+      # compiler won't load the [Failure] generator when it is built against a newer one (#373)
+      - dependency-name: Microsoft.CodeAnalysis.CSharp
+      # Dependabot raises Microsoft.CodeAnalysis.CSharp together with this one, whatever the entry above says
+      # (bfren/merlin#229)
+      - dependency-name: Microsoft.CodeAnalysis.Analyzers
 
   - package-ecosystem: github-actions
     directory: "/"
