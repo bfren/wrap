@@ -42,6 +42,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 - **Breaking:** `F.DefaultCulture` is now `F.DisplayCulture`, and is only for text people read or type. Rename it where you set it: IDs and database text now always use the invariant culture ([more](docs/migration-v3.md#culture)) (#232).
 - **Breaking:** the `replaceIfNullOrEmpty` parameter of `F.Format` is now `replaceIfNullOrWhiteSpace`. Only a call that names the argument needs changing (#277).
 - **Breaking:** `Wrap.Id` no longer depends on `Wrap.Maybe`. If your project got `Wrap.Maybe` only through `Wrap.Id` or `Wrap.Id.Testing`, add a reference to it (#305).
+- **Breaking:** assigning `M.None` to a `Maybe<None>`, or a `Failure` to a `Result<Failure>`, gives the compiler error CS0457, where it used to be wrapped as a value with no error ([more](docs/migration-v3.md#maybe-and-result)) (#375).
 - **Behaviour:** the default `F.DisplayCulture` is now Wrap's own fixed en-GB culture, not the operating system's, so some dates and numbers are written differently. [Culture](docs/migration-v3.md#culture) lists the differences, and how to keep the old output (#175).
 - **Behaviour:** `Maybe<T>` is written to JSON as its value or `null` without `AddWrapConverters`, where it used to be written as `{"Value":42}` or `{}` ([more](docs/migration-v3.md#json)) (#164).
 - **Behaviour:** an `Ok` holding a default value, such as `Ok(0)`, is written to JSON with its `Value` when you use `JsonIgnoreCondition.WhenWritingDefault`, where it used to be written as `{}` ([more](docs/migration-v3.md#json)) (#342).
@@ -73,6 +74,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 
 ### Fixed
 
+- `M.None` converts to `None`, and `R.Fail(…)` to a `Failure`, when `T` is `object` or another type they convert to, such as `ValueType`. They used to be wrapped as values, so a failure became an `Ok`. `Some<object>` and `Ok<object>` are no longer wrapped twice (#375).
 - A `JsonException` for an invalid `Maybe<T>`, typed ID or other `Monad` property names the property in `Path`, such as `$.page`, where it used to give `$` (#294).
 - Making a `Maybe<T>` from a struct value no longer allocates in code the JIT hasn't optimised yet (#235).
 - Wrap no longer throws `TypeInitializationException` on first use in an app that runs with `InvariantGlobalization` (#175).

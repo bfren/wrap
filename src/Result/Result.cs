@@ -94,7 +94,7 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	/// is a <see cref="Failure"/>, so an <see cref="Ok{T}"/> case never holds <see langword="null"/>.
 	/// </para>
 	/// <para>
-	/// The compiler also uses this constructor for the implicit conversion from <see cref="Ok{T}"/>.
+	/// The implicit conversion from <see cref="Ok{T}"/> also uses this constructor.
 	/// </para>
 	/// </remarks>
 	/// <param name="ok">Ok value.</param>
@@ -119,7 +119,7 @@ public readonly partial struct Result<T> : IEquatable<Result<T>>
 	/// and the <see cref="Ok{T}"/> path stays fast and allocation-free.
 	/// </para>
 	/// <para>
-	/// The compiler also uses this constructor for the implicit conversion from <see cref="Failure"/>.
+	/// The implicit conversion from <see cref="Failure"/> also uses this constructor.
 	/// </para>
 	/// </remarks>
 	/// <param name="failure">Failure value.</param>

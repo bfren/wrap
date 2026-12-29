@@ -22,6 +22,7 @@ Earlier plans are in the git history at [`06396aa`](https://github.com/bfren/wra
 - **`ToMaybeAsync` and `ToResultAsync` have no form for a task of a typed ID, or of a list of `Monad<T>`**: C# can't infer the value type from a `Task<UserId>`, and `WrapAsync` never returns a task of a list of monads. `(await task).ToMaybe()` works for both (#354).
 - **Async callbacks take no `CancellationToken`**: it would double every `…Async` family. Capture the token in the lambda (#274).
 - **Only `M.Wrap` and the implicit conversions turn a nullable value into a `Maybe` of the non-null type.** Every other method keeps the `T` it is given, so `Map(x => x.Nick)` on a `string?` gives a `Maybe<string?>`. Some could drop the `?`, but `MapAsync`, `GetValueOrNone` and others can't without warnings for callers that have no nulls, so you would have to remember which (#332).
+- **A `Maybe<string>` assigned to a `Maybe<object>` is wrapped as a value**, giving `Some(Maybe<string>)`, and `Result` does the same: C# can't declare an operator for every other `T`, so it would need a type check on every conversion. `maybe.Map(x => (object)x)` does what you want (#375).
 
 ## API names
 
