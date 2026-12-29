@@ -74,7 +74,7 @@ Upgrading from 2.x? Start with [Moving from Wrap 2.x to 3.0](docs/migration-v3.m
 
 ### Fixed
 
-- `M.None` converts to `None`, and `R.Fail(…)` to a `Failure`, when `T` is `object` or another type they convert to, such as `ValueType`. They used to be wrapped as values, so a failure became an `Ok`. `Some<object>` and `Ok<object>` are no longer wrapped twice (#375).
+- `M.None` converts to `None`, and `R.Fail(…)` to a `Failure`, when `T` is `object` or another type they convert to, such as `ValueType`. They used to be wrapped as values, so a failure became an `Ok`, and `Some<object>` and `Ok<object>` were wrapped twice (#375).
 - A `JsonException` for an invalid `Maybe<T>`, typed ID or other `Monad` property names the property in `Path`, such as `$.page`, where it used to give `$` (#294).
 - Making a `Maybe<T>` from a struct value no longer allocates in code the JIT hasn't optimised yet (#235).
 - Wrap no longer throws `TypeInitializationException` on first use in an app that runs with `InvariantGlobalization` (#175).
