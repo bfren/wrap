@@ -32,6 +32,8 @@ A library built against Wrap 2.x that calls one of the removed names must be reb
 
 `M.ParseBool`, `M.ParseInt32` and the other parse functions for a single type are replaced by `M.Parse<T>`, so `M.ParseInt32(s)` becomes `M.Parse<int>(s)`. Each type now reads with its own default number styles, so `M.Parse<decimal>` accepts a trailing sign such as `"1-"` and rejects an exponent such as `"1e10"`. The date and time functions read as before, but now take a culture as a second argument, so CA1304 (Specify CultureInfo), which the `recommended` analysis level turns on, warns on each call that passes none. Pass `F.DisplayCulture` to keep reading as before, or turn the rule off with `dotnet_diagnostic.CA1304.severity = none`.
 
+`Maybe<None> m = M.None;` and `Result<Failure> r = R.Fail("…");` now give the compiler error CS0457, as the case and the value have the same type. They used to give `Some` and `Ok`: write `M.Wrap(M.None)` and `R.Wrap(failure)` to keep that, or `new Maybe<None>(M.None)` and `R.Fail<Failure>("…")` for `None` and a failure.
+
 ## Async callbacks
 
 With async callbacks, `BindAsync` and `MatchAsync` on a `Maybe<T>` or `Result<T>` now return the callback's own task. A callback that throws before it returns a task, such as one that isn't marked `async`, so throws from the call, not from the `await`. This matters only if you store the task and await it later: put the call inside the `try` too.
