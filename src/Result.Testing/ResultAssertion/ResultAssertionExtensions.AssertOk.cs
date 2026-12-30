@@ -20,6 +20,11 @@ public static partial class ResultAssertionExtensions
 	/// <typeparam name="T">Ok value type.</typeparam>
 	/// <param name="this">Result object.</param>
 	/// <param name="expected">Expected value.</param>
-	public static void AssertOk<T>(this Result<T> @this, T expected) =>
-		Assert.Equal(expected, AssertOk(@this));
+	/// <returns>The value of <paramref name="this"/>.</returns>
+	public static T AssertOk<T>(this Result<T> @this, T expected)
+	{
+		var actual = AssertOk(@this);
+		Assert.Equal(expected, actual);
+		return actual;
+	}
 }
