@@ -28,7 +28,8 @@ public readonly partial record struct Failure
 	internal static Failure Default =>
 		new("Uninitialised Failure", [])
 		{
-			Level = DefaultFailureLevel
+			Level = DefaultFailureLevel,
+			Kind = FailureKind.Unexpected
 		};
 
 	/// <summary>
@@ -37,7 +38,8 @@ public readonly partial record struct Failure
 	internal static Failure NullValue =>
 		new("Null Result value - try using Maybe<T> to wrap null values safely.", [])
 		{
-			Level = DefaultFailureLevel
+			Level = DefaultFailureLevel,
+			Kind = FailureKind.Unexpected
 		};
 
 	internal const LogLevel DefaultFailureLevel =
