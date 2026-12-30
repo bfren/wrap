@@ -34,6 +34,8 @@ A library built against Wrap 2.x that calls one of the removed names must be reb
 
 `Maybe<None> m = M.None;` and `Result<Failure> r = R.Fail("…");` now give the compiler error CS0457, as the case and the value have the same type. They used to give `Some` and `Ok`: write `M.Wrap(M.None)` and `R.Wrap(failure)` to keep that, or `new Maybe<None>(M.None)` and `R.Fail<Failure>("…")` for `None` and a failure.
 
+In the testing packages, `AssertOk(expected)` and `AssertSome(expected)` now return the value. Existing calls compile unchanged, but passing the method itself as an `Action<T>` doesn't: write `x => result.AssertOk(x)` instead of `result.AssertOk`.
+
 ## Async callbacks
 
 With async callbacks, `BindAsync` and `MatchAsync` on a `Maybe<T>` or `Result<T>` now return the callback's own task. A callback that throws before it returns a task, such as one that isn't marked `async`, so throws from the call, not from the `await`. This matters only if you store the task and await it later: put the call inside the `try` too.
