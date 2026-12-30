@@ -35,7 +35,12 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 				x,
 
 			None =>
-				Fail(nameof(GetValue), "Cache entry '{Key}' not found.", key)
+				CreateFailure<TValue>(
+					nameof(GetValue),
+					FailureKind.Unspecified,
+					"Cache entry '{Key}' not found.",
+					key
+				)
 		};
 
 	/// <inheritdoc/>
@@ -122,7 +127,11 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 	{
 		if (key is null)
 		{
-			return M.Wrap<Result<TValue>>(Fail(function, "Key cannot be null."));
+			return CreateFailure<TValue>(
+				function,
+				FailureKind.Unexpected,
+				"Key cannot be null."
+			);
 		}
 
 		if (!Cache.TryGetValue(key, out var value) || value is null)
@@ -133,13 +142,17 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 		return value switch
 		{
 			TValue x =>
-				M.Wrap(R.Wrap(x)),
+				R.Wrap(x),
 
 			_ =>
-				M.Wrap<Result<TValue>>(Fail(function,
+				CreateFailure<TValue>(
+					function,
+					FailureKind.Unexpected,
 					"Requested cache entry '{Key}' is of type '{IncorrectType}' not the requested type '{RequestedType}'.",
-					key, value.GetType().Name, typeof(TValue).Name
-				))
+					key,
+					value.GetType().Name,
+					typeof(TValue).Name
+				)
 		};
 	}
 
@@ -174,7 +187,9 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 		}
 		catch (Exception ex)
 		{
-			return R.Fail(ex).WithMessage("Error creating cache value.").WithContext(nameof(WrapCache<>), nameof(GetOrCreate));
+			return R.Fail(ex)
+				.WithMessage("Error creating cache value.")
+				.WithContext(nameof(WrapCache<>), nameof(GetOrCreate));
 		}
 	}
 
@@ -196,7 +211,9 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 		}
 		catch (Exception ex)
 		{
-			return R.Fail(ex).WithMessage("Error creating cache value.").WithContext(nameof(WrapCache<>), nameof(GetOrCreateAsync));
+			return R.Fail(ex)
+				.WithMessage("Error creating cache value.")
+				.WithContext(nameof(WrapCache<>), nameof(GetOrCreateAsync));
 		}
 	}
 
@@ -220,14 +237,16 @@ public sealed class WrapCache<TKey>(IMemoryCache cache) : IWrapCache<TKey>
 		};
 
 	/// <summary>
-	/// Create a <see cref="Failure"/> with the cache as its context.
+	/// Create a failed <see cref="Result{T}"/> with the cache as its context.
 	/// </summary>
+	/// <typeparam name="T">Ok value type.</typeparam>
 	/// <param name="function">Calling function.</param>
+	/// <param name="kind">Failure kind.</param>
 	/// <param name="message">Failure message.</param>
 	/// <param name="args">Failure message arguments.</param>
-	/// <returns>Failure object.</returns>
-	// function is passed in, not a [CallerMemberName], which can't come after params and would give the name of a
-	// helper such as Find (#277)
-	private static Failure Fail(string function, string message, params object?[] args) =>
-		R.Fail(message, args).WithContext(nameof(WrapCache<>), function);
+	/// <returns>A <see cref="Result{T}"/> holding the failure.</returns>
+	private static Result<T> CreateFailure<T>(string function, FailureKind kind, string message, params object?[] args) =>
+		R.Fail(message, args)
+			.WithContext(nameof(WrapCache<>), function)
+			.WithKind(kind);
 }

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace Wrap.Caching.WrapCache_Tests;
 
+// the calling function is passed to CreateFailure by name: a [CallerMemberName] would give a helper such as Find (#277)
 public class Context_Tests
 {
 	private static WrapCache<string> Create() =>
