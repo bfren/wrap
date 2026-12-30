@@ -20,6 +20,11 @@ public static partial class MaybeAssertionExtensions
 	/// <typeparam name="T">Some value type.</typeparam>
 	/// <param name="this">Maybe object.</param>
 	/// <param name="expected">Expected value.</param>
-	public static void AssertSome<T>(this Maybe<T> @this, T expected) =>
-		Assert.Equal(expected, AssertSome(@this));
+	/// <returns>The <see cref="Some{T}"/> value.</returns>
+	public static T AssertSome<T>(this Maybe<T> @this, T expected)
+	{
+		var actual = AssertSome(@this);
+		Assert.Equal(expected, actual);
+		return actual;
+	}
 }
