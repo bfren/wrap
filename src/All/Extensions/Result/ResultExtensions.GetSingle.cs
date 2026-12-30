@@ -45,15 +45,29 @@ public static partial class ResultExtensions
 							R.Wrap(single),
 
 						(0, _) =>
-							onError?.Invoke(C.GetSingle.EmptyList) ?? R.Fail(C.GetSingle.EmptyList) with { Context = GetSingleContext },
+							onError?.Invoke(C.GetSingle.EmptyList) ?? R.Fail(C.GetSingle.EmptyList)
+							with
+							{
+								Context = GetSingleContext
+							},
 
 						_ =>
-							onError?.Invoke(C.GetSingle.MultipleValues) ?? R.Fail(C.GetSingle.MultipleValues) with { Context = GetSingleContext }
+							onError?.Invoke(C.GetSingle.MultipleValues) ?? R.Fail(C.GetSingle.MultipleValues)
+							with
+							{
+								Context = GetSingleContext
+							}
 					},
 
 					// T is always an IEnumerable, so anything that isn't a list of TSingle holds the wrong item type
 					_ =>
-						onError?.Invoke(C.GetSingle.IncorrectType, typeof(TSingle).Name, typeof(T).Name) ?? R.Fail(C.GetSingle.IncorrectType, typeof(TSingle).Name, typeof(T).Name) with { Context = GetSingleContext }
+						onError?.Invoke(C.GetSingle.IncorrectType, typeof(TSingle).Name, typeof(T).Name)
+							?? R.Fail(C.GetSingle.IncorrectType, typeof(TSingle).Name, typeof(T).Name)
+							with
+							{
+								Context = GetSingleContext,
+								Kind = FailureKind.Unexpected
+							}
 				},
 
 			{ } x =>

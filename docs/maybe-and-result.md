@@ -88,7 +88,13 @@ var failure = R.Fail("Order {Id} was not found", 7)
     .WithLevel(LogLevel.Information);
 ```
 
-The kinds are `Invalid`, `NotFound`, `Conflict`, `Unauthenticated`, `Forbidden`, `Unavailable`, `Timeout`, `Cancelled` and `Unexpected`. A failure made from an exception gets `Timeout`, `Cancelled` or `Unexpected` on its own. To add your own kind, prefix it with your app's name:
+The kinds are `Invalid`, `NotFound`, `Conflict`, `Unauthenticated`, `Forbidden`, `Unavailable`, `Timeout`, `Cancelled` and `Unexpected`. A failure made from an exception gets `Timeout`, `Cancelled` or `Unexpected` on its own.
+
+The `R.Parse…` functions give `Invalid`, and a bug in the calling code, such as wrapping `null` as a `Result`, gives `Unexpected`. A parse failure's message includes the text, and an app may show the message of an `Invalid` failure to the client. If the text didn't come from the user, change the kind with `MapFailure`.
+
+Wrap's other failures have no kind, because only your app knows what they mean: a missing cache entry, for example, or a `None` turned into a `Result`.
+
+To add your own kind, prefix it with your app's name:
 
 ```csharp
 public static readonly FailureKind PayloadTooLarge =
