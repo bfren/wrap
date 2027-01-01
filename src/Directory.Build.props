@@ -91,15 +91,15 @@
     Create Local Packages
     Use 'DispatchToInnerBuilds' target to run after builds are completed for all frameworks
       1. Import local repo
-      2. Package validation (off: 3.0 breaks the 2.0.0 baseline on purpose, #345)
+      2. Package validation (raise the baseline after each release; a new package turns it off until it is on NuGet, #345)
       3. Create package
       4. Publish package to local repository
       5. Cleanup
   -->
   <Import Project="$(LocalPackPath)" Condition="Exists('$(LocalPackPath)') and '$(Configuration)'=='Release'" />
   <PropertyGroup Label="Local Package Validation" Condition="Exists('$(LocalPackPath)') and '$(Configuration)'=='Release'">
-    <EnablePackageValidation>false</EnablePackageValidation>
-    <PackageValidationBaselineVersion>2.0.0</PackageValidationBaselineVersion>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>3.0.0</PackageValidationBaselineVersion>
   </PropertyGroup>
   <Target Name="PackAndPushToLocalNuget" AfterTargets="DispatchToInnerBuilds" Condition="Exists('$(LocalPackPath)') and '$(Configuration)'=='Release'">
     <Exec Command="dotnet pack &quot;$(ProjectFileName)&quot; -p:PackageVersion=$(WrapVersion) --no-build --configuration Release" />
