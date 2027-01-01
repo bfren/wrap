@@ -87,4 +87,4 @@ Version 2 rebuilds the core types on the union types introduced in C# 15. Versio
 
 ## Copyright
 
-> Copyright (c) 2019-2026 [bfren](https://bfren.dev) (unless otherwise stated)
+> Copyright (c) 2019-2027 [bfren](https://bfren.dev) (unless otherwise stated)
