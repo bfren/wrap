@@ -114,4 +114,4 @@ dotnet format style -v d "Wrap (v1).slnx" --no-restore
 
 ## License
 
-MIT - Copyright (c) 2019-2026 bfren (unless otherwise stated)
+MIT - Copyright (c) 2019-2027 bfren (unless otherwise stated)

@@ -26,4 +26,4 @@ At the same time I was maintaining a StrongId library - which reached v8.5 in No
 
 ## Copyright
 
-> Copyright (c) 2019-2026 [bfren](https://bfren.dev) (unless otherwise stated)
+> Copyright (c) 2019-2027 [bfren](https://bfren.dev) (unless otherwise stated)
