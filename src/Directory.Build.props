@@ -91,17 +91,20 @@
     Create Local Packages
     Use 'DispatchToInnerBuilds' target to run after builds are completed for all frameworks
       1. Import local repo
-      2. Package validation (off: 3.0 breaks the 2.0.0 baseline on purpose, #345)
-      3. Create package
-      4. Publish package to local repository
-      5. Cleanup
+      2. Package validation (raise the baseline after each release; a new package turns it off until it is on NuGet, #345)
+      3. Delete packages left by a failed run
+      4. Create package
+      5. Publish package to local repository
+      6. Cleanup
   -->
   <Import Project="$(LocalPackPath)" Condition="Exists('$(LocalPackPath)') and '$(Configuration)'=='Release'" />
   <PropertyGroup Label="Local Package Validation" Condition="Exists('$(LocalPackPath)') and '$(Configuration)'=='Release'">
-    <EnablePackageValidation>false</EnablePackageValidation>
-    <PackageValidationBaselineVersion>2.0.0</PackageValidationBaselineVersion>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>3.0.0</PackageValidationBaselineVersion>
   </PropertyGroup>
   <Target Name="PackAndPushToLocalNuget" AfterTargets="DispatchToInnerBuilds" Condition="Exists('$(LocalPackPath)') and '$(Configuration)'=='Release'">
+    <!-- a package that failed validation is still in this folder, and nuget init would push it (#345) -->
+    <Exec Command="del &quot;$(MSBuildProjectDirectory)\bin\Release\*.nupkg&quot;" />
     <Exec Command="dotnet pack &quot;$(ProjectFileName)&quot; -p:PackageVersion=$(WrapVersion) --no-build --configuration Release" />
     <Exec Command="nuget init &quot;$(MSBuildProjectDirectory)\bin\Release&quot; &quot;$(LocalNugetRepository)&quot;" />
     <Exec Command="del &quot;$(MSBuildProjectDirectory)\bin\Release\*.nupkg&quot;" />
