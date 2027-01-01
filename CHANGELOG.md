@@ -8,6 +8,8 @@ Wrap 1.x is maintained on the `v1` branch: releases after 1.4.1 are listed in it
 
 ## [Unreleased]
 
+## [3.0.0] - 2027-01-01
+
 Wrap 3 follows Rust's `Option` and `Result` more closely, with fewer ways to do the same thing. It removes `Either` and `Wrap.Mvc`, uses less memory, and supports trimming and native AOT.
 
 Upgrading from 2.x? [Moving from Wrap 2.x to 3.0](docs/migration-v3.md) lists what replaces each removed name, and what compiles but behaves differently.
@@ -288,7 +290,8 @@ These fixes are back-ported from 2.0.0.
 
 First release. Wrap C# values in monads: `Maybe<T>` (`Some<T>` or `None`), `Result<T>` (`Ok<T>` or `Failure`) and `Id<T>` strong IDs, composed with `Map`, `Bind` and LINQ query syntax. It followed 28 beta releases, from `1.0.0-beta.23092207` (22 September 2023) to `1.0.0-beta.26012610` (27 January 2026), which had no release notes.
 
-[Unreleased]: https://github.com/bfren/wrap/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/bfren/wrap/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/bfren/wrap/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/bfren/wrap/compare/v1.4.0...v2.0.0
 [1.4.1]: https://github.com/bfren/wrap/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/bfren/wrap/compare/v1.3.0...v1.4.0
