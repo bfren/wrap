@@ -14,60 +14,60 @@ Upgrading from 2.x? [Moving from Wrap 2.x to 3.0](docs/migration-v3.md) lists wh
 
 ### Removed
 
-- **Breaking:** `If`, `IfNot`, `MapIf`, `BindIf`, `MatchIf`, `IfSome`, `IfNone`, `IfOk`, `IfFailed`, `Unsafe()` and `Unwrap` with a fallback ([replacements](docs/migration-v3.md#maybe-and-result)) (#176, #182).
-- **Breaking:** `Filter`, `FilterMap(fTest, f)`, `FilterBind`, `Iterate` and `IterateAsync` on lists of `Maybe` and `Result` ([replacements](docs/migration-v3.md#lists-of-maybe-and-result)) (#176, #182, #271).
-- **Breaking:** `M.ParseInt32` and the other parse functions for a single type, except dates and times. Use `M.Parse<T>` (#247).
-- **Breaking:** `Either` and the `Wrap.Either` packages. [Declare a C# union](docs/migration-v3.md#either) instead (#183).
-- **Breaking:** the `Wrap.Mvc` package, as MVC binds typed IDs itself. [Read this first](docs/migration-v3.md#mvc) if you use it, as a `Maybe<T>` in a form model loses its value with no error (#318).
-- **Breaking:** `MaybeJsonConverterFactory`, which `Maybe<T>` no longer needs (#270).
+- **Breaking:** `If`, `IfNot`, `MapIf`, `BindIf`, `MatchIf`, `IfSome`, `IfNone`, `IfOk`, `IfFailed`, `Unsafe()` and `Unwrap` with a fallback ([replacements](docs/migration-v3.md#maybe-and-result)) ([#176], [#182]).
+- **Breaking:** `Filter`, `FilterMap(fTest, f)`, `FilterBind`, `Iterate` and `IterateAsync` on lists of `Maybe` and `Result` ([replacements](docs/migration-v3.md#lists-of-maybe-and-result)) ([#176], [#182], [#271]).
+- **Breaking:** `M.ParseInt32` and the other parse functions for a single type, except dates and times. Use `M.Parse<T>` ([#247]).
+- **Breaking:** `Either` and the `Wrap.Either` packages. [Declare a C# union](docs/migration-v3.md#either) instead ([#183]).
+- **Breaking:** the `Wrap.Mvc` package, as MVC binds typed IDs itself. [Read this first](docs/migration-v3.md#mvc) if you use it, as a `Maybe<T>` in a form model loses its value with no error ([#318]).
+- **Breaking:** `MaybeJsonConverterFactory`, which `Maybe<T>` no longer needs ([#270]).
 
 ### Changed
 
-- **Breaking:** `F.DefaultCulture` is now `F.DisplayCulture`, and is only for text people read or type. IDs and database text always use the invariant culture. The default is a fixed en-GB culture, the same on every server ([more](docs/migration-v3.md#culture)) (#175, #232).
-- **Breaking:** `Wrap()` and `WrapAsync()` on an `IEnumerable<T>` wrap the whole list, not each item ([more](docs/migration-v3.md#wrap-on-a-list)) (#352).
-- **Breaking:** assigning `M.None` to a `Maybe<None>`, or a `Failure` to a `Result<Failure>`, is a compiler error (#375).
-- **Breaking:** `AssertOk(expected)` and `AssertSome(expected)` return the value (#380).
-- **Breaking:** the `replaceIfNullOrEmpty` parameter of `F.Format` is now `replaceIfNullOrWhiteSpace` (#277).
-- **Breaking:** `Wrap.Id` no longer depends on `Wrap.Maybe` (#305).
-- **Behaviour:** `Maybe<T>` is written to JSON as its value or `null` with no setup, and `Ok(0)` keeps its `Value` when default values are ignored ([more](docs/migration-v3.md#json)) (#164, #342).
-- **Behaviour:** `WrapCache` entries stored without options expire after one hour (#198).
-- **Behaviour:** the `Wrap.Id.Dapper` handlers throw `FormatException` for a value that isn't an ID, where they used to return the default ID ([more](docs/migration-v3.md#dapper)) (#351).
-- **Behaviour:** `F.Format` and `Failure.ToString()` write a list as its items, such as `[1, 2]`, and leave `{0}` in the text when its value is `null`. A message with named placeholders keeps a number in braces as text ([more](docs/migration-v3.md#fformat)) (#305, #365).
-- **Behaviour:** `[Failure]` gives `WRAP003` when numbered placeholders skip a parameter (#365).
-- **Behaviour:** more of Wrap's own failures set `Kind`: `Invalid` for text that can't be parsed, and `Unexpected` for a bug in the calling code ([more](docs/maybe-and-result.md#what-a-failure-holds)) (#379).
-- **Behaviour:** a callback that throws before it returns a task throws from the call to `BindAsync` or `MatchAsync`, not from the `await` ([more](docs/migration-v3.md#async-callbacks)) (#251, #254).
-- **Behaviour:** `MapAsync` and `BindAsync` on a task of a list, with a sync callback, run it once per item before the task completes (#176).
-- **Behaviour:** `M.Parse<decimal>` accepts `"1-"` and rejects `"1e10"`, the opposite of `M.ParseDecimal` (#247).
-- `M.Wrap` and the implicit conversions to `Maybe<T>` accept a nullable value without a warning (#332).
-- Faster, with fewer allocations, above all in `Map`, `BindAsync`, `MatchAsync`, `F.Format` and `WrapCache` (#194, #235, #251, #254, #309, #341).
-- The testing packages need `xunit.v3` 4.0.4 or later, and `Wrap.Id.Testing` uses [`Rnd` 11.0.5](https://github.com/bfren/rnd/releases/tag/v11.0.5) (#223, #237, #310, #395).
-- A new logo, and a description for each package on NuGet (#340, #385).
+- **Breaking:** `F.DefaultCulture` is now `F.DisplayCulture`, and is only for text people read or type. IDs and database text always use the invariant culture. The default is a fixed en-GB culture, the same on every server ([more](docs/migration-v3.md#culture)) ([#175], [#232]).
+- **Breaking:** `Wrap()` and `WrapAsync()` on an `IEnumerable<T>` wrap the whole list, not each item ([more](docs/migration-v3.md#wrap-on-a-list)) ([#352]).
+- **Breaking:** assigning `M.None` to a `Maybe<None>`, or a `Failure` to a `Result<Failure>`, is a compiler error ([#375]).
+- **Breaking:** `AssertOk(expected)` and `AssertSome(expected)` return the value ([#380]).
+- **Breaking:** the `replaceIfNullOrEmpty` parameter of `F.Format` is now `replaceIfNullOrWhiteSpace` ([#277]).
+- **Breaking:** `Wrap.Id` no longer depends on `Wrap.Maybe` ([#305]).
+- **Behaviour:** `Maybe<T>` is written to JSON as its value or `null` with no setup, and `Ok(0)` keeps its `Value` when default values are ignored ([more](docs/migration-v3.md#json)) ([#164], [#342]).
+- **Behaviour:** `WrapCache` entries stored without options expire after one hour ([#198]).
+- **Behaviour:** the `Wrap.Id.Dapper` handlers throw `FormatException` for a value that isn't an ID, where they used to return the default ID ([more](docs/migration-v3.md#dapper)) ([#351]).
+- **Behaviour:** `F.Format` and `Failure.ToString()` write a list as its items, such as `[1, 2]`, and leave `{0}` in the text when its value is `null`. A message with named placeholders keeps a number in braces as text ([more](docs/migration-v3.md#fformat)) ([#305], [#365]).
+- **Behaviour:** `[Failure]` gives `WRAP003` when numbered placeholders skip a parameter ([#365]).
+- **Behaviour:** more of Wrap's own failures set `Kind`: `Invalid` for text that can't be parsed, and `Unexpected` for a bug in the calling code ([more](docs/maybe-and-result.md#what-a-failure-holds)) ([#379]).
+- **Behaviour:** a callback that throws before it returns a task throws from the call to `BindAsync` or `MatchAsync`, not from the `await` ([more](docs/migration-v3.md#async-callbacks)) ([#251], [#254]).
+- **Behaviour:** `MapAsync` and `BindAsync` on a task of a list, with a sync callback, run it once per item before the task completes ([#176]).
+- **Behaviour:** `M.Parse<decimal>` accepts `"1-"` and rejects `"1e10"`, the opposite of `M.ParseDecimal` ([#247]).
+- `M.Wrap` and the implicit conversions to `Maybe<T>` accept a nullable value without a warning ([#332]).
+- Faster, with fewer allocations, above all in `Map`, `BindAsync`, `MatchAsync`, `F.Format` and `WrapCache` ([#194], [#235], [#251], [#254], [#309], [#341]).
+- The testing packages need `xunit.v3` 4.0.4 or later, and `Wrap.Id.Testing` uses [`Rnd` 11.0.5](https://github.com/bfren/rnd/releases/tag/v11.0.5) ([#223], [#237], [#310], [#395]).
+- A new logo, and a description for each package on NuGet ([#340], [#385]).
 
 ### Added
 
-- **Getting the value out:** `Unwrap()`, `Expect(message)`, `UnwrapOr(value)` and `UnwrapOrElse(f)`, and `foreach` on a `Result<T>` (#176).
-- **Chaining:** `OrElse`, `Inspect`, `InspectNone`, `InspectFailure`, `MapFailure`, `Transpose`, `FailureOrNone`, `ToMaybe()` with no callback, and `result.Filter(fTest, fFail)` to choose the failure. `ToMaybeAsync` and `ToResultAsync` work straight after `WrapAsync` (#166, #168, #176, #250, #264, #354).
-- **Testing the value:** `IsSomeAnd`, `IsNoneOr`, `IsOkAnd` and `IsFailureAnd` (#176, #249, #251).
-- **Lists of `Maybe` and `Result`:** `Values`, `Failures`, `Partition`, `Collect` and `CollectAsync` (#176).
-- **Any list:** `FilterMap(f)`, `MaxOrNone`, `MinOrNone`, `MaxByOrNone`, `MinByOrNone` and `AggregateOrNone`. `FirstOrNone`, `LastOrNone` and `SingleOrNone` take a test, and `GetValueOrNone` works on an `IReadOnlyDictionary` (#176, #182, #248, #265, #266).
-- **Parsing:** `M.Parse<T>` and `R.Parse<T>` for any `IParsable<T>` type, `M.ParseEnum` and `R.ParseEnum`, and date and time functions on `R`. The date and time functions take a culture (#176, #192, #247, #272).
-- **JSON:** a `Result<T>` can be read back ([more](docs/json-and-caching.md#json)) (#342).
-- **Typed IDs:** ASP.NET Core binds them from a route or query string with no setup, and the Dapper handlers [work with Dapper.AOT](docs/ids.md#using-with-dapperaot) (#186, #196, #232).
-- **Logging:** `logger.Log(failure)` and `logger.TryLog(failure)` log a `Failure` to your own `ILogger` (#239, #241, #305).
-- **Trimming and native AOT:** every package except the testing ones supports both, apart from [`AddWrapConverters`](docs/json-and-caching.md#trimming-and-native-aot) (#164).
+- **Getting the value out:** `Unwrap()`, `Expect(message)`, `UnwrapOr(value)` and `UnwrapOrElse(f)`, and `foreach` on a `Result<T>` ([#176]).
+- **Chaining:** `OrElse`, `Inspect`, `InspectNone`, `InspectFailure`, `MapFailure`, `Transpose`, `FailureOrNone`, `ToMaybe()` with no callback, and `result.Filter(fTest, fFail)` to choose the failure. `ToMaybeAsync` and `ToResultAsync` work straight after `WrapAsync` ([#166], [#168], [#176], [#250], [#264], [#354]).
+- **Testing the value:** `IsSomeAnd`, `IsNoneOr`, `IsOkAnd` and `IsFailureAnd` ([#176], [#249], [#251]).
+- **Lists of `Maybe` and `Result`:** `Values`, `Failures`, `Partition`, `Collect` and `CollectAsync` ([#176]).
+- **Any list:** `FilterMap(f)`, `MaxOrNone`, `MinOrNone`, `MaxByOrNone`, `MinByOrNone` and `AggregateOrNone`. `FirstOrNone`, `LastOrNone` and `SingleOrNone` take a test, and `GetValueOrNone` works on an `IReadOnlyDictionary` ([#176], [#182], [#248], [#265], [#266]).
+- **Parsing:** `M.Parse<T>` and `R.Parse<T>` for any `IParsable<T>` type, `M.ParseEnum` and `R.ParseEnum`, and date and time functions on `R`. The date and time functions take a culture ([#176], [#192], [#247], [#272]).
+- **JSON:** a `Result<T>` can be read back ([more](docs/json-and-caching.md#json)) ([#342]).
+- **Typed IDs:** ASP.NET Core binds them from a route or query string with no setup, and the Dapper handlers [work with Dapper.AOT](docs/ids.md#using-with-dapperaot) ([#186], [#196], [#232]).
+- **Logging:** `logger.Log(failure)` and `logger.TryLog(failure)` log a `Failure` to your own `ILogger` ([#239], [#241], [#305]).
+- **Trimming and native AOT:** every package except the testing ones supports both, apart from [`AddWrapConverters`](docs/json-and-caching.md#trimming-and-native-aot) ([#164]).
 
 ### Fixed
 
-- `M.None` and `R.Fail(…)` convert correctly to `Maybe<object>` and `Result<object>`. A failure used to become an `Ok` (#375).
-- Wrap no longer throws on first use in an app that runs with `InvariantGlobalization` (#175).
-- `F.Format` and `Failure.ToString()` apply the alignment in `{Total,8}`, cope with a stray brace, and no longer throw for a property that can't be read (#164, #365).
-- `[Failure]` on a method with no values writes `{{` and `}}` as single braces (#365).
-- `[Failure]` on an extension method reports `WRAP005`, not an unclear compiler error (#305).
-- The `Wrap.Id.Dapper` handlers no longer read database text with the app's own culture, which could give a different ID (#247).
-- A `JsonException` for a `Maybe<T>` or typed ID property names the property in `Path` (#294).
-- `SetValueAsync` on `IWrapCache` throws if the factory returns `null`, and keeps the existing entry (#298).
-- Failed results no longer all have the same hash code (#298).
-- `Message` and `Args` are empty in `default(Failure)`, not `null` (#342).
+- `M.None` and `R.Fail(…)` convert correctly to `Maybe<object>` and `Result<object>`. A failure used to become an `Ok` ([#375]).
+- Wrap no longer throws on first use in an app that runs with `InvariantGlobalization` ([#175]).
+- `F.Format` and `Failure.ToString()` apply the alignment in `{Total,8}`, cope with a stray brace, and no longer throw for a property that can't be read ([#164], [#365]).
+- `[Failure]` on a method with no values writes `{{` and `}}` as single braces ([#365]).
+- `[Failure]` on an extension method reports `WRAP005`, not an unclear compiler error ([#305]).
+- The `Wrap.Id.Dapper` handlers no longer read database text with the app's own culture, which could give a different ID ([#247]).
+- A `JsonException` for a `Maybe<T>` or typed ID property names the property in `Path` ([#294]).
+- `SetValueAsync` on `IWrapCache` throws if the factory returns `null`, and keeps the existing entry ([#298]).
+- Failed results no longer all have the same hash code ([#298]).
+- `Message` and `Args` are empty in `default(Failure)`, not `null` ([#342]).
 
 ## [2.0.0] - 2026-11-29
 
@@ -306,3 +306,54 @@ First release. Wrap C# values in monads: `Maybe<T>` (`Some<T>` or `None`), `Resu
 [1.2.0]: https://github.com/bfren/wrap/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/bfren/wrap/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bfren/wrap/releases/tag/v1.0.0
+
+[#164]: https://github.com/bfren/wrap/issues/164
+[#166]: https://github.com/bfren/wrap/issues/166
+[#168]: https://github.com/bfren/wrap/issues/168
+[#175]: https://github.com/bfren/wrap/issues/175
+[#176]: https://github.com/bfren/wrap/issues/176
+[#182]: https://github.com/bfren/wrap/issues/182
+[#183]: https://github.com/bfren/wrap/issues/183
+[#186]: https://github.com/bfren/wrap/issues/186
+[#192]: https://github.com/bfren/wrap/issues/192
+[#194]: https://github.com/bfren/wrap/issues/194
+[#196]: https://github.com/bfren/wrap/issues/196
+[#198]: https://github.com/bfren/wrap/issues/198
+[#223]: https://github.com/bfren/wrap/issues/223
+[#232]: https://github.com/bfren/wrap/issues/232
+[#235]: https://github.com/bfren/wrap/issues/235
+[#237]: https://github.com/bfren/wrap/issues/237
+[#239]: https://github.com/bfren/wrap/issues/239
+[#241]: https://github.com/bfren/wrap/issues/241
+[#247]: https://github.com/bfren/wrap/issues/247
+[#248]: https://github.com/bfren/wrap/issues/248
+[#249]: https://github.com/bfren/wrap/issues/249
+[#250]: https://github.com/bfren/wrap/issues/250
+[#251]: https://github.com/bfren/wrap/issues/251
+[#254]: https://github.com/bfren/wrap/issues/254
+[#264]: https://github.com/bfren/wrap/issues/264
+[#265]: https://github.com/bfren/wrap/issues/265
+[#266]: https://github.com/bfren/wrap/issues/266
+[#270]: https://github.com/bfren/wrap/issues/270
+[#271]: https://github.com/bfren/wrap/issues/271
+[#272]: https://github.com/bfren/wrap/issues/272
+[#277]: https://github.com/bfren/wrap/issues/277
+[#294]: https://github.com/bfren/wrap/issues/294
+[#298]: https://github.com/bfren/wrap/issues/298
+[#305]: https://github.com/bfren/wrap/issues/305
+[#309]: https://github.com/bfren/wrap/issues/309
+[#310]: https://github.com/bfren/wrap/issues/310
+[#318]: https://github.com/bfren/wrap/issues/318
+[#332]: https://github.com/bfren/wrap/issues/332
+[#340]: https://github.com/bfren/wrap/issues/340
+[#341]: https://github.com/bfren/wrap/issues/341
+[#342]: https://github.com/bfren/wrap/issues/342
+[#351]: https://github.com/bfren/wrap/issues/351
+[#352]: https://github.com/bfren/wrap/issues/352
+[#354]: https://github.com/bfren/wrap/issues/354
+[#365]: https://github.com/bfren/wrap/issues/365
+[#375]: https://github.com/bfren/wrap/issues/375
+[#379]: https://github.com/bfren/wrap/issues/379
+[#380]: https://github.com/bfren/wrap/issues/380
+[#385]: https://github.com/bfren/wrap/issues/385
+[#395]: https://github.com/bfren/wrap/issues/395
